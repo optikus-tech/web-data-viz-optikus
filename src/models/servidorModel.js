@@ -149,6 +149,159 @@ function listar(empresa) {
   return database.executar(instrucaoSql, [empresa]);
 }
 
+function calcularMediana(valores) {
+  var ordenados = valores.slice().sort(function (a, b) {
+    return a - b;
+  });
+  var meio = Math.floor(ordenados.length / 2);
+
+  if (ordenados.length % 2) return ordenados[meio];
+  return (ordenados[meio - 1] + ordenados[meio]) / 2;
+}
+
+function agruparLatenciasPorPeriodo(linhas) {
+  var valoresPorPeriodo = {};
+
+  linhas.forEach(function (linha) {
+    var valor = Number(linha.valor);
+    if (!Number.isFinite(valor)) return;
+
+    var periodo = linha.periodo;
+    if (!valoresPorPeriodo[periodo]) valoresPorPeriodo[periodo] = [];
+    valoresPorPeriodo[periodo].push(valor);
+  });
+
+  return Object.keys(valoresPorPeriodo).sort().map(function (periodo) {
+    return {
+      valor: calcularMediana(valoresPorPeriodo[periodo]),
+      criado_em: periodo,
+      unidade_medida: "ms"
+    };
+  });
+}
+
+function obterDadosRede(empresa, idServidor, intervaloMinutos) {
+  var inicioJanela = `
+    DATE_SUB(
+      TIMESTAMP(DATE(CURRENT_TIMESTAMP))
+        + INTERVAL (
+          FLOOR(TIME_TO_SEC(TIME(CURRENT_TIMESTAMP)) / (? * 60)) * ?
+        ) MINUTE,
+      INTERVAL (? * 23) MINUTE
+    )
+  `;
+  var instrucaoPicoJitter = `
+    SELECT
+      captura.valor AS pico_jitter,
+      parametro_limite.criticidade AS criticidade_jitter,
+      (
+        SELECT MIN(limite_critico.valor_minimo)
+        FROM parametro_limite limite_critico
+        WHERE limite_critico.id_componente = componente.id
+          AND limite_critico.criticidade = 'CRITICO'
+          AND limite_critico.ativo = 1
+      ) AS limite_critico_jitter
+    FROM captura
+    JOIN componente ON captura.id_componente = componente.id
+    JOIN tipo_componente ON componente.id_tipo = tipo_componente.id
+    JOIN servidor ON componente.id_servidor = servidor.id
+    JOIN equipamento ON servidor.id_equipamento = equipamento.id
+    JOIN empresa ON equipamento.id_empresa = empresa.id
+    JOIN parametro_limite ON captura.parametroId = parametro_limite.id
+    WHERE empresa.razao_social = ?
+      AND servidor.id = ?
+      AND componente.status = 'ATIVO'
+      AND tipo_componente.nome = 'REDE'
+      AND componente.nome = 'Jitter'
+      AND captura.criado_em >= ${inicioJanela}
+      AND captura.criado_em <= CURRENT_TIMESTAMP
+    ORDER BY captura.valor DESC, captura.criado_em DESC, captura.id DESC
+    LIMIT 1;
+  `;
+  var instrucaoLatencia = `
+    SELECT
+      captura.valor,
+      DATE_FORMAT(
+        TIMESTAMP(DATE(captura.criado_em))
+          + INTERVAL (
+            FLOOR(TIME_TO_SEC(TIME(captura.criado_em)) / (? * 60)) * ?
+          ) MINUTE,
+        '%Y-%m-%d %H:%i:00'
+      ) AS periodo
+    FROM captura
+    JOIN componente ON captura.id_componente = componente.id
+    JOIN tipo_componente ON componente.id_tipo = tipo_componente.id
+    JOIN servidor ON componente.id_servidor = servidor.id
+    JOIN equipamento ON servidor.id_equipamento = equipamento.id
+    JOIN empresa ON equipamento.id_empresa = empresa.id
+    WHERE empresa.razao_social = ?
+      AND servidor.id = ?
+      AND componente.status = 'ATIVO'
+      AND tipo_componente.nome = 'REDE'
+      AND componente.nome = 'Latência'
+      AND captura.criado_em >= ${inicioJanela}
+      AND captura.criado_em <= CURRENT_TIMESTAMP
+    ORDER BY periodo, captura.criado_em, captura.id;
+  `;
+  var instrucaoHistoricoJitter = `
+    SELECT
+      captura.valor,
+      DATE_FORMAT(captura.criado_em, '%Y-%m-%d %H:%i:%s') AS criado_em
+    FROM captura
+    JOIN componente ON captura.id_componente = componente.id
+    JOIN tipo_componente ON componente.id_tipo = tipo_componente.id
+    JOIN servidor ON componente.id_servidor = servidor.id
+    JOIN equipamento ON servidor.id_equipamento = equipamento.id
+    JOIN empresa ON equipamento.id_empresa = empresa.id
+    WHERE empresa.razao_social = ?
+      AND servidor.id = ?
+      AND componente.status = 'ATIVO'
+      AND tipo_componente.nome = 'REDE'
+      AND componente.nome = 'Jitter'
+      AND captura.criado_em >= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 48 HOUR)
+      AND captura.criado_em <= CURRENT_TIMESTAMP
+    ORDER BY captura.criado_em, captura.id;
+  `;
+  return Promise.all([
+    database.executar(instrucaoPicoJitter, [
+      empresa,
+      idServidor,
+      intervaloMinutos,
+      intervaloMinutos,
+      intervaloMinutos
+    ]),
+    database.executar(instrucaoLatencia, [
+      intervaloMinutos,
+      intervaloMinutos,
+      empresa,
+      idServidor,
+      intervaloMinutos,
+      intervaloMinutos,
+      intervaloMinutos
+    ]),
+    database.executar(instrucaoHistoricoJitter, [empresa, idServidor])
+  ]).then(function (resultados) {
+    var pico = resultados[0][0] || null;
+    return {
+      pico_jitter: pico ? Number(pico.pico_jitter) : null,
+      criticidade_jitter: pico ? pico.criticidade_jitter : null,
+      limite_critico_jitter: !pico || pico.limite_critico_jitter === null
+        ? null
+        : Number(pico.limite_critico_jitter),
+      historico_latencia: agruparLatenciasPorPeriodo(resultados[1]),
+      historico_jitter: resultados[2].map(function (leitura) {
+        var valor = Number(leitura.valor);
+        return {
+          valor: valor,
+          pico_hora: valor,
+          criado_em: leitura.criado_em,
+          unidade_medida: "ms"
+        };
+      })
+    };
+  });
+}
+
 function obterDadosDashboard(empresa, idServidor, tipoComponente, intervaloMinutos) {
   var instrucaoServidores = `
     SELECT
@@ -252,7 +405,18 @@ function obterDadosDashboard(empresa, idServidor, tipoComponente, intervaloMinut
       });
       if (!idServidor || !tipoComponente
         || !servidoresPorId[String(idServidor)]) {
-        return { servidores: servidores, historico: [] };
+        return { servidores: servidores, historico: [], rede: null };
+      }
+
+      if (tipoComponente === "REDE") {
+        return obterDadosRede(empresa, idServidor, intervaloMinutos)
+          .then(function (rede) {
+            return {
+              servidores: servidores,
+              historico: rede.historico_jitter,
+              rede: rede
+            };
+          });
       }
 
       var instrucaoHistorico = `
@@ -295,6 +459,7 @@ function obterDadosDashboard(empresa, idServidor, tipoComponente, intervaloMinut
         .then(function (historico) {
           return {
             servidores: servidores,
+            rede: null,
             historico: historico.map(function (leitura) {
               return {
                 valor: Number(leitura.valor),

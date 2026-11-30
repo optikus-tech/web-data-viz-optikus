@@ -56,7 +56,7 @@
         <p class="manager-kpi-foot" id="operational-detail">Aguardando dados</p>
       </article>
       <article class="manager-kpi">
-        <p class="manager-kpi-title">Pico da métrica principal</p>
+        <p class="manager-kpi-title" id="metric-peak-title">Pico da métrica principal</p>
         <p class="manager-kpi-value" id="metric-peak">—</p>
         <p class="manager-kpi-foot" id="metric-status">Sem leitura</p>
       </article>
@@ -98,9 +98,9 @@
           </div>
         </div>
         <div class="manager-legend" aria-label="Legenda do gráfico">
-          <span><i class="manager-legend-line manager-blue-line"></i>Período recente</span>
-          <span><i class="manager-legend-line manager-history-line"></i>Mesmo período no dia anterior</span>
-          <span><i class="manager-legend-line manager-limit-line"></i>Limite crítico</span>
+          <span id="history-legend-current"><i class="manager-legend-line manager-blue-line"></i><span id="history-legend-current-label">Período recente</span></span>
+          <span id="history-legend-previous"><i class="manager-legend-line manager-history-line"></i><span id="history-legend-previous-label">Mesmo período no dia anterior</span></span>
+          <span id="history-legend-limit"><i class="manager-legend-line manager-limit-line"></i><span id="history-legend-limit-label">Limite crítico</span></span>
         </div>
         <div class="grafico-linha manager-chart">
           <canvas id="history-chart" role="img" aria-label="Histórico de leituras do componente selecionado"></canvas>
@@ -119,6 +119,10 @@
           <span><i class="manager-dot manager-critical"></i>Crítico</span>
           <span><i class="manager-dot manager-warning"></i>Alerta</span>
           <span><i class="manager-dot manager-healthy"></i>Normal</span>
+        </div>
+        <div class="manager-comparison-scale" id="comparison-scale" aria-label="Escala de latência de 0 a 1000 ms" hidden>
+          <span>0 ms</span>
+          <span>1000 ms</span>
         </div>
         <div class="manager-comparison-list" id="server-comparison"></div>
         <p class="manager-comparison-note">Selecione um servidor para atualizar o contexto do painel.</p>
@@ -148,7 +152,7 @@
       var listaComparativo = document.getElementById("server-comparison");
       var listaAlertas = document.getElementById("alert-list");
       var graficoHistorico = null;
-      var dadosDashboard = { servidores: [], historico: [] };
+      var dadosDashboard = { servidores: [], historico: [], rede: null };
       var servidorSelecionadoId = "";
       var componenteSelecionado = "";
       var intervaloHistoricoMinutos = Number(intervaloHistoricoSelect.value);
@@ -202,9 +206,28 @@
 
       function obterMetrica(servidor) {
         if (!servidor) return null;
+        if (normalizarTexto(componenteSelecionado) === "REDE") {
+          return obterMetricaRede(servidor, "Jitter")
+            || servidor.metricas.find(function (metrica) {
+              return normalizarTexto(metrica.tipo) === "REDE";
+            })
+            || null;
+        }
         return servidor.metricas.find(function (metrica) {
           return normalizarTexto(metrica.tipo) === normalizarTexto(componenteSelecionado);
         }) || null;
+      }
+
+      function obterMetricaRede(servidor, nome) {
+        if (!servidor) return null;
+        return servidor.metricas.find(function (metrica) {
+          return normalizarTexto(metrica.tipo) === "REDE"
+            && normalizarTexto(metrica.nome) === normalizarTexto(nome);
+        }) || null;
+      }
+
+      function redeSelecionada() {
+        return normalizarTexto(componenteSelecionado) === "REDE";
       }
 
       function severidadeDaMetrica(metrica) {
@@ -358,7 +381,27 @@
         var servidor = obterServidorSelecionado();
         var metrica = obterMetrica(servidor);
         var severidade = servidor ? formatarSeveridadeServidor(servidor) : null;
-        var statusMetrica = severidadeDaMetrica(metrica);
+        var usarMetricasRede = redeSelecionada();
+        var dadosRede = dadosDashboard.rede || {};
+        var pico;
+        var metricaKpi = metrica;
+        if (usarMetricasRede) {
+          pico = dadosRede.pico_jitter === null || dadosRede.pico_jitter === undefined
+            ? null
+            : Number(dadosRede.pico_jitter);
+          metricaKpi = pico === null ? null : {
+            valor: pico,
+            criticidade: dadosRede.criticidade_jitter,
+            limite_critico: dadosRede.limite_critico_jitter,
+            unidade_medida: metrica ? metrica.unidade_medida : "ms"
+          };
+        } else {
+          var leiturasHoje = obterLeiturasDoDia(dadosDashboard.historico, new Date());
+          pico = leiturasHoje.length
+            ? Math.max.apply(null, leiturasHoje.map(function (leitura) { return leitura.pico; }))
+            : (metrica && metrica.valor !== null ? Number(metrica.valor) : null);
+        }
+        var statusMetrica = severidadeDaMetrica(metricaKpi);
         var titulo = document.getElementById("selected-server-name");
         var meta = document.getElementById("selected-server-meta");
         var foco = document.getElementById("selected-server-focus");
@@ -375,23 +418,33 @@
         severidadeEl.textContent = severidade ? severidade.texto : "—";
         severidadeEl.className = "manager-severity " + (severidade ? severidade.classe : "manager-no-data");
 
-        var leiturasHoje = obterLeiturasDoDia(dadosDashboard.historico, new Date());
-        var pico = leiturasHoje.length
-          ? Math.max.apply(null, leiturasHoje.map(function (leitura) { return leitura.pico; }))
-          : (metrica && metrica.valor !== null ? Number(metrica.valor) : null);
+        document.getElementById("metric-peak-title").textContent = usarMetricasRede
+          ? "Maior pico de Jitter no intervalo"
+          : "Pico da métrica principal";
         var picoEl = document.getElementById("metric-peak");
-        picoEl.textContent = pico === null || !metrica ? "—" : formatarValor(pico, metrica.unidade_medida);
+        picoEl.textContent = pico === null || !metricaKpi
+          ? "—"
+          : formatarValor(pico, metricaKpi.unidade_medida);
         picoEl.className = "manager-kpi-value " + statusMetrica.classe;
-        document.getElementById("metric-status").textContent = metrica
-          ? statusMetrica.texto + (metrica.limite_critico !== null ? " · Limite crítico " + formatarValor(metrica.limite_critico, metrica.unidade_medida) : "")
-          : "Sem leitura disponível";
+        var limiteCritico = usarMetricasRede
+          ? dadosRede.limite_critico_jitter
+          : metrica && metrica.limite_critico;
+        document.getElementById("metric-status").textContent = metricaKpi
+          ? statusMetrica.texto + (limiteCritico !== null && limiteCritico !== undefined
+            ? " · Limite crítico " + formatarValor(limiteCritico, metricaKpi.unidade_medida)
+            : "")
+          : usarMetricasRede ? "Sem captura de jitter no intervalo" : "Sem leitura disponível";
         document.getElementById("metric-comparison").textContent =
           calcularComparacao(dadosDashboard.historico, metrica);
         document.getElementById("history-title").textContent = metrica
-          ? "Servidor vs. próprio histórico · " + rotuloComponente(metrica.tipo)
+          ? usarMetricasRede
+            ? "Latência mediana por período · Rede"
+            : "Servidor vs. próprio histórico · " + rotuloComponente(metrica.tipo)
           : "Servidor vs. próprio histórico";
         document.getElementById("comparison-description").textContent = metrica
-          ? "Última leitura de " + rotuloComponente(metrica.tipo) + " por servidor"
+          ? usarMetricasRede
+            ? "Última latência por servidor · escala de 0 a 1000 ms"
+            : "Última leitura de " + rotuloComponente(metrica.tipo) + " por servidor"
           : "Selecione um componente com leituras";
       }
 
@@ -450,7 +503,173 @@
           + ":" + String(data.getMinutes()).padStart(2, "0");
       }
 
+      function configurarLegendaHistorico(usarMetricasRede, temLimite) {
+        document.getElementById("history-legend-current-label").textContent =
+          usarMetricasRede ? "Latência mediana por período" : "Período recente";
+        document.getElementById("history-legend-previous").style.display =
+          usarMetricasRede ? "none" : "";
+        document.getElementById("history-legend-limit").style.display =
+          usarMetricasRede && !temLimite ? "none" : "";
+        document.getElementById("history-legend-limit-label").textContent =
+          usarMetricasRede ? "Limite crítico de latência" : "Limite crítico";
+      }
+
+      function atualizarGraficoLatencia() {
+        var servidor = obterServidorSelecionado();
+        var latencia = obterMetricaRede(servidor, "Latência");
+        var dadosRede = dadosDashboard.rede || {};
+        var historico = Array.isArray(dadosRede.historico_latencia)
+          ? dadosRede.historico_latencia
+          : [];
+        var limite = latencia && latencia.limite_critico !== null
+          ? Number(latencia.limite_critico)
+          : null;
+
+        if (graficoHistorico) {
+          graficoHistorico.destroy();
+          graficoHistorico = null;
+        }
+
+        var historicoPorHorario = {};
+        var periodosDisponiveis = [];
+        historico.forEach(function (leitura) {
+          var data = dataLocal(leitura.criado_em);
+          if (!data) return;
+          historicoPorHorario[String(data.getTime())] = leitura;
+          periodosDisponiveis.push(data);
+        });
+
+        var periodos = [];
+        var valores = [];
+        if (periodosDisponiveis.length) {
+          periodosDisponiveis.sort(function (a, b) { return a - b; });
+          var dataPeriodo = new Date(periodosDisponiveis[0]);
+          var ultimoPeriodo = periodosDisponiveis[periodosDisponiveis.length - 1];
+          while (dataPeriodo <= ultimoPeriodo) {
+            periodos.push(new Date(dataPeriodo));
+            var leitura = historicoPorHorario[String(dataPeriodo.getTime())];
+            valores.push(leitura ? Number(leitura.valor) : null);
+            dataPeriodo.setMinutes(dataPeriodo.getMinutes() + intervaloHistoricoMinutos);
+          }
+        }
+
+        var quantidadePeriodosComDados = valores.filter(function (valor) {
+          return valor !== null;
+        }).length;
+
+        configurarLegendaHistorico(true, limite !== null && quantidadePeriodosComDados > 0);
+        document.getElementById("history-chart").setAttribute(
+          "aria-label",
+          "Mediana da latência de rede por período"
+        );
+
+        if (!latencia) {
+          document.getElementById("history-note").textContent =
+            "Componente de latência não cadastrado para este servidor.";
+          return;
+        }
+
+        if (typeof Chart === "undefined") {
+          document.getElementById("history-note").textContent = "Não foi possível carregar o gráfico.";
+          return;
+        }
+
+        if (!periodos.length) {
+          document.getElementById("history-note").textContent =
+            "Nenhuma captura de latência nos últimos 24 períodos de "
+            + intervaloHistoricoMinutos + " min.";
+          return;
+        }
+
+        var labels = periodos.map(formatarHorario);
+        var datasets = [{
+          label: "Latência mediana por período",
+          data: valores,
+          borderColor: "#16285f",
+          backgroundColor: "rgba(22, 40, 95, 0.08)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          pointBackgroundColor: "#16285f",
+          borderWidth: 3
+        }];
+
+        if (limite !== null && quantidadePeriodosComDados > 0) {
+          datasets.push({
+            label: "Limite crítico de latência",
+            data: periodos.map(function () { return limite; }),
+            borderColor: "#e56b6b",
+            backgroundColor: "transparent",
+            borderDash: [3, 3],
+            fill: false,
+            pointRadius: 0,
+            borderWidth: 1.5
+          });
+        }
+
+        graficoHistorico = new Chart(document.getElementById("history-chart"), {
+          type: "line",
+          data: { labels: labels, datasets: datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: "nearest" },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                titleFont: { size: 13 },
+                bodyFont: { size: 12 },
+                callbacks: {
+                  label: function (context) {
+                    return context.dataset.label + ": "
+                      + formatarValor(context.parsed.y, "ms");
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  autoSkip: true,
+                  maxTicksLimit: 8,
+                  maxRotation: 0,
+                  font: { size: 12 }
+                }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  font: { size: 12 },
+                  callback: function (valor) {
+                    return formatoValor.format(valor) + " ms";
+                  }
+                },
+                grid: { color: "#edf0f5" }
+              }
+            }
+          }
+        });
+
+        document.getElementById("history-note").textContent =
+          quantidadePeriodosComDados
+          + (quantidadePeriodosComDados === 1 ? " período com dados" : " períodos com dados")
+          + " · mediana a cada "
+          + intervaloHistoricoMinutos + " min · máximo de 24 períodos";
+      }
+
       function atualizarGrafico() {
+        if (redeSelecionada()) {
+          atualizarGraficoLatencia();
+          return;
+        }
+        configurarLegendaHistorico(false, true);
+        document.getElementById("history-chart").setAttribute(
+          "aria-label",
+          "Histórico de leituras do componente selecionado"
+        );
+
         var servidor = obterServidorSelecionado();
         var metrica = obterMetrica(servidor);
         var historicoPorHorario = {};
@@ -518,17 +737,41 @@
           }
         }
 
-        var pontosDisponiveis = pontosHoje.concat(pontosOntem);
-        var periodosComDados = {};
-        pontosDisponiveis.forEach(function (ponto) {
-          periodosComDados[ponto.x] = true;
+        var valoresHojePorPeriodo = {};
+        var valoresOntemPorPeriodo = {};
+        pontosHoje.forEach(function (ponto) {
+          valoresHojePorPeriodo[ponto.x] = ponto.y;
         });
-        var primeiroPeriodo = pontosDisponiveis.length
-          ? Math.min.apply(null, pontosDisponiveis.map(function (ponto) { return ponto.x; }))
+        pontosOntem.forEach(function (ponto) {
+          valoresOntemPorPeriodo[ponto.x] = ponto.y;
+        });
+
+        var periodosComDados = {};
+        var primeiroPeriodo = pontosHoje.length
+          ? Math.min.apply(null, pontosHoje.map(function (ponto) { return ponto.x; }))
           : null;
-        var ultimoPeriodo = pontosDisponiveis.length
-          ? Math.max.apply(null, pontosDisponiveis.map(function (ponto) { return ponto.x; }))
+        var ultimoPeriodo = pontosHoje.length
+          ? Math.max.apply(null, pontosHoje.map(function (ponto) { return ponto.x; }))
           : null;
+        var pontosHojeComLacunas = [];
+        var pontosOntemComLacunas = [];
+        if (primeiroPeriodo !== null) {
+          for (var periodoVisivel = primeiroPeriodo; periodoVisivel <= ultimoPeriodo; periodoVisivel++) {
+            periodosComDados[periodoVisivel] = true;
+            pontosHojeComLacunas.push({
+              x: periodoVisivel,
+              y: Object.prototype.hasOwnProperty.call(valoresHojePorPeriodo, periodoVisivel)
+                ? valoresHojePorPeriodo[periodoVisivel]
+                : null
+            });
+            pontosOntemComLacunas.push({
+              x: periodoVisivel,
+              y: Object.prototype.hasOwnProperty.call(valoresOntemPorPeriodo, periodoVisivel)
+                ? valoresOntemPorPeriodo[periodoVisivel]
+                : null
+            });
+          }
+        }
         var limite = metrica && metrica.limite_critico !== null ? Number(metrica.limite_critico) : null;
 
         if (graficoHistorico) {
@@ -554,7 +797,7 @@
             datasets: [
               {
                 label: "Período recente",
-                data: pontosHoje,
+                data: pontosHojeComLacunas,
                 borderColor: "#16285f",
                 backgroundColor: "rgba(22, 40, 95, 0.08)",
                 fill: true,
@@ -567,7 +810,7 @@
               },
               {
                 label: "Mesmo período no dia anterior",
-                data: pontosOntem,
+                data: pontosOntemComLacunas,
                 borderColor: "rgba(22, 40, 95, 0.35)",
                 backgroundColor: "transparent",
                 fill: false,
@@ -625,7 +868,8 @@
                   font: { size: 12 },
                   stepSize: 1,
                   callback: function (valor) {
-                    var indicePeriodo = Math.round(Number(valor));
+                    var indicePeriodo = Number(valor);
+                    if (!Number.isInteger(indicePeriodo)) return "";
                     if (!Object.prototype.hasOwnProperty.call(periodosComDados, indicePeriodo)) return "";
                     var periodo = periodos[indicePeriodo];
                     return periodo ? formatarHorario(periodo) : "";
@@ -654,25 +898,35 @@
       }
 
       function atualizarComparativo() {
-        var metricaSelecionada = obterMetrica(obterServidorSelecionado());
+        var usarLatencia = redeSelecionada();
+        var metricaSelecionada = usarLatencia
+          ? obterMetricaRede(obterServidorSelecionado(), "Latência")
+          : obterMetrica(obterServidorSelecionado());
         var valores = dadosDashboard.servidores.map(function (servidor) {
-          var metrica = servidor.metricas.find(function (item) {
-            return metricaSelecionada && item.tipo === metricaSelecionada.tipo;
-          });
+          var metrica = usarLatencia
+            ? obterMetricaRede(servidor, "Latência")
+            : servidor.metricas.find(function (item) {
+              return metricaSelecionada && item.tipo === metricaSelecionada.tipo;
+            });
           return { servidor: servidor, metrica: metrica || null };
         });
-        var maximo = valores.reduce(function (maior, item) {
+        var maximo = usarLatencia ? 1000 : valores.reduce(function (maior, item) {
           if (!item.metrica || item.metrica.valor === null) return maior;
           return Math.max(maior, Number(item.metrica.valor), Number(item.metrica.valor_maximo) || 0);
         }, 0);
         if (metricaSelecionada && metricaSelecionada.unidade_medida === "%") maximo = Math.max(maximo, 100);
+        document.getElementById("comparison-scale").hidden = !usarLatencia;
         listaComparativo.replaceChildren();
 
         valores.forEach(function (item) {
           var valor = item.metrica && item.metrica.valor !== null ? Number(item.metrica.valor) : null;
           var criticidade = normalizarTexto(item.metrica && (item.metrica.criticidade || item.metrica.nivel_alerta));
-          var classeSeveridade = criticidade === "CRITICO" ? "manager-critical-text"
-            : criticidade === "ALTO" ? "manager-warning-text" : "manager-healthy-text";
+          var classeSeveridade = usarLatencia
+            ? criticidade === "CRITICO" ? "manager-critical-text"
+              : criticidade === "MEDIO" || criticidade === "ALTO" ? "manager-warning-text"
+                : criticidade === "BAIXO" ? "manager-healthy-text" : "manager-no-data"
+            : criticidade === "CRITICO" ? "manager-critical-text"
+              : criticidade === "ALTO" ? "manager-warning-text" : "manager-healthy-text";
           var linha = document.createElement("button");
           linha.type = "button";
           linha.className = "manager-comparison-row" +
@@ -694,7 +948,12 @@
           var barra = document.createElement("span");
           barra.className = "manager-comparison-fill " +
             (valor === null ? "manager-no-data" : classeSeveridade);
-          barra.style.width = valor === null || maximo === 0 ? "0%" : Math.min(100, valor / maximo * 100) + "%";
+          var largura = valor === null || maximo === 0
+            ? 0
+            : usarLatencia
+              ? Math.max(0, Math.min(1000, valor)) / maximo * 100
+              : Math.min(100, valor / maximo * 100);
+          barra.style.width = largura + "%";
           trilho.append(barra);
           linha.append(topo, trilho);
           linha.addEventListener("click", function () {
@@ -771,7 +1030,10 @@
           ? "Selecione um servidor para consultar as métricas."
           : semComponentes
             ? "Componentes não cadastrados no banco para este servidor."
-            : "Leituras armazenadas no banco de dados";
+            : redeSelecionada()
+              ? "Janela máxima de 24 períodos · " + intervaloHistoricoMinutos + " min cada ("
+                + (24 * intervaloHistoricoMinutos / 60) + " horas)"
+              : "Leituras armazenadas no banco de dados";
       }
 
       function carregarDashboard() {
