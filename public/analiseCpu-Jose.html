@@ -701,48 +701,6 @@
     // Atualização periódica simulada a cada 3 segundos
     setInterval(atualizarDadosMockados, 3000);
   </script>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const sidebar = document.querySelector('aside[data-admin-sidebar]');
-      if (!sidebar) return;
-
-      const garantirLinksAnalista = () => {
-        const giuliaLink = sidebar.querySelector('a[href="overview-analista.html"]');
-        const giuliaItem = giuliaLink ? giuliaLink.closest('.nav-item') : null;
-        if (!giuliaItem) return false;
-
-        giuliaItem.hidden = false;
-
-        if (!sidebar.querySelector('a[href="analiseCpu-Jose.html"]')) {
-          const joseItem = document.createElement('li');
-          joseItem.className = 'nav-item active';
-          joseItem.setAttribute('data-sidebar-analista-only', '');
-          joseItem.hidden = false;
-
-          const joseLink = document.createElement('a');
-          joseLink.href = 'analiseCpu-Jose.html';
-          joseLink.setAttribute('aria-current', 'page');
-          joseLink.textContent = 'josé-daniel';
-
-          joseItem.appendChild(joseLink);
-          giuliaItem.insertAdjacentElement('afterend', joseItem);
-        }
-
-        return true;
-      };
-
-      if (garantirLinksAnalista()) return;
-
-      const observer = new MutationObserver(() => {
-        if (garantirLinksAnalista()) {
-          observer.disconnect();
-        }
-      });
-
-      observer.observe(sidebar, { childList: true, subtree: true });
-    });
-  </script>
 </body>
 
 </html>
