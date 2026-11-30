@@ -53,48 +53,39 @@
         <div class="kpi-subtexto">De capacidade total</div>
       </div>
 
-      <!-- KPI 2 -->
+      <!-- KPI 2: Núcleos com Alta Utilização -->
       <div class="kpi normal" id="kpi2">
         <div class="linha">
-          <div class="titulo" id="tituloKPI2">Núcleos lógicos</div>
+          <div class="titulo" id="tituloKPI2">Núcleos com Alta Utilização</div>
           <div class="status" id="status2">Normal</div>
         </div>
         <div class="linha-valor">
-          <div class="valor" id="valor2">12</div>
+          <div class="valor" id="valor2">3</div>
+          <div class="unidade-medida">/ 12</div>
         </div>
-        <div class="kpi-subtexto" id="subtextoNucleos">6 núcleos físicos</div>
+        <div class="kpi-subtexto" id="subtextoNucleos">3 de 12 núcleos acima de 80%</div>
       </div>
 
-      <!-- KPI 3: Frequência Atual com % de uso e criticidade no canto superior direito -->
+      <!-- KPI 3: Frequência Atual com Máxima e % de uso e criticidade -->
       <div class="kpi normal" id="kpi3">
         <div class="linha">
           <div class="titulo" id="tituloKPI3">Frequência atual</div>
-          <div class="kpi-freq-uso freq-amarelo" id="freqUsoPercentual" title="Percentual da frequência máxima em uso">71,3%</div>
+          <div class="kpi-freq-uso-container">
+            <span class="kpi-freq-uso freq-amarelo" id="freqUsoPercentual" title="Percentual da frequência máxima em uso">71,3%</span>
+          </div>
         </div>
         <div class="linha-valor">
           <div class="valor" id="valor3">3,42</div>
           <div class="unidade-medida" id="unidadeMedida">GHz</div>
         </div>
+        <div class="kpi-freq-max-info" id="kpiFreqMaxInfo">Máxima: 4,80 GHz</div>
         <div class="kpi-freq-barra" aria-hidden="true">
           <div class="kpi-freq-barra-preenchimento freq-amarelo" id="freqUsoBarra" style="width: 71.3%;"></div>
         </div>
         <div class="kpi-subtexto">Velocidade neste momento</div>
       </div>
 
-      <!-- KPI 4 -->
-      <div class="kpi normal" id="kpi4">
-        <div class="linha">
-          <div class="titulo" id="tituloKPI4">Frequência máxima</div>
-          <div class="status" id="status4">Normal</div>
-        </div>
-        <div class="linha-valor">
-          <div class="valor" id="valor4">4,80</div>
-          <div class="unidade-medida">GHz</div>
-        </div>
-        <div class="kpi-subtexto">Limite turbo do processador</div>
-      </div>
-
-      <!-- KPI 5 -->
+      <!-- KPI 4: Processos ativos -->
       <div class="kpi normal" id="kpi5">
         <div class="linha">
           <div class="titulo" id="tituloKPI5">Processos ativos</div>
@@ -328,15 +319,27 @@
 
     function atualizarKPIsEIndicadores(usoAtual, freqAtual) {
       const percentualFreq = (freqAtual / estadoAtual.freqMaxima) * 100;
+      const limiarAltaUtilizacao = 80;
+      const totalNucleos = estadoAtual.usoNucleos.length;
+      const nucleosAltaUtilizacao = estadoAtual.usoNucleos.filter((uso) => uso >= limiarAltaUtilizacao).length;
 
       document.getElementById("infoProcessador").textContent = estadoAtual.processador;
       document.getElementById("valor1").textContent = Math.round(usoAtual);
-      document.getElementById("valor2").textContent = estadoAtual.nucleosLogicos;
-      document.getElementById("subtextoNucleos").textContent = estadoAtual.nucleosFisicos + " núcleos físicos";
+
+      // KPI 2: Núcleos com Alta Utilização
+      document.getElementById("valor2").textContent = nucleosAltaUtilizacao;
+      document.getElementById("subtextoNucleos").textContent = `${nucleosAltaUtilizacao} de ${totalNucleos} núcleos acima de ${limiarAltaUtilizacao}%`;
       document.getElementById("subtituloNucleos").textContent = estadoAtual.nucleosLogicos + " núcleos lógicos · leitura atual";
 
+      // Status da KPI 2 conforme a quantidade de núcleos sob alta utilização
+      const percentualNucleosAltos = (nucleosAltaUtilizacao / totalNucleos) * 100;
+      atualizarStatusKPI(2, percentualNucleosAltos);
+
+      // KPI 3: Frequência Atual e informação de Frequência Máxima
       document.getElementById("valor3").textContent = formatarDecimalPt(freqAtual, 2);
-      document.getElementById("valor4").textContent = formatarDecimalPt(estadoAtual.freqMaxima, 2);
+      document.getElementById("kpiFreqMaxInfo").textContent = "Máxima: " + formatarDecimalPt(estadoAtual.freqMaxima, 2) + " GHz";
+
+      // KPI 4 (id kpi5 no HTML): Processos ativos
       document.getElementById("valor5").textContent = estadoAtual.processosAtivos;
 
       // Porcentagem de uso da frequência no canto superior direito da KPI Frequência Atual
