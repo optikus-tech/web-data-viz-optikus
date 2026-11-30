@@ -44,6 +44,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     sidebar.querySelectorAll('[data-sidebar-gestor-only]').forEach((link) => {
       link.hidden = cargo !== 'gestor';
     });
+    sidebar.querySelectorAll('[data-sidebar-analista-only]').forEach((link) => {
+      link.hidden = cargo !== 'analista';
+    });
     const senha = sidebar.querySelector('[senha-sidebar-admin-only]');
     if (senha) senha.hidden = cargo !== 'admin';
 
