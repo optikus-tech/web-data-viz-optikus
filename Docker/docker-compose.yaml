@@ -3,6 +3,7 @@ name: optikus
 services:
   bd:
     image: optikus-bd:local
+    command: --mysql-native-password=ON
     build:
       context: ..
       dockerfile: Docker/Dockerfile.bd
