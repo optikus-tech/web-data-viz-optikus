@@ -220,8 +220,11 @@ function exibirAlerta(titulo, mensagem) {
                     exibirAlerta("Acesso liberado", `Bem-vindo(a), ${dados.nome}.`);
 
                     setTimeout(function () {
-                        if (dados.cargo == "Admin") {
+                        const cargo = String(dados.cargo || "").trim().toLowerCase();
+                        if (cargo === "admin") {
                             window.location = "./usuarios.html";
+                        } else if (cargo === "analista" || cargo === "visualizador") {
+                            window.location = "./overview-analista.html";
                         }
                         else {
                             window.location = "./overview-gestor.html";

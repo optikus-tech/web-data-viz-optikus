@@ -459,4 +459,162 @@ WHERE NOT EXISTS (
     SELECT * FROM vwListarLocalidades;
     
     SELECT * FROM vwValidarNumeroSerie;
+    
 
+-- 1. Precisão de 3 casas. Sem isso, 0.035 s é gravado como 0.04
+ALTER TABLE captura MODIFY valor DECIMAL(12,3) NOT NULL;
+ALTER TABLE parametro_limite
+  MODIFY valor_minimo DECIMAL(12,3) NOT NULL,
+  MODIFY valor_maximo DECIMAL(12,3) NOT NULL;
+
+-- 2. Servidores que já existem (os 4 do seed): cria os componentes de rede
+INSERT INTO componente (nome, unidade_medida, status, id_servidor, id_tipo)
+SELECT n.nome, n.unidade, 'ATIVO', s.id, tc.id
+FROM servidor s
+CROSS JOIN (
+    SELECT 'Latência' AS nome, 'ms' AS unidade
+    UNION ALL SELECT 'Jitter', 'ms'
+    UNION ALL SELECT 'Perda de Pacotes', '%'
+    UNION ALL SELECT 'Segundos Perdidos', 's'
+) n
+JOIN tipo_componente tc ON tc.nome = 'REDE'
+WHERE NOT EXISTS (
+  SELECT 1 FROM componente c
+  WHERE c.id_servidor = s.id AND c.nome = n.nome
+);
+
+-- 3. ...e os limites desses componentes
+INSERT INTO parametro_limite (valor_minimo, valor_maximo, criticidade, id_componente, alertaId)
+SELECT f.minimo, f.maximo, f.crit, c.id, a.id
+FROM componente c
+JOIN (
+    SELECT 'Latência' AS nome, 0.000 AS minimo, 150.000 AS maximo, 'BAIXO' AS crit
+    UNION ALL SELECT 'Latência', 150.001, 300.000, 'MEDIO'
+    UNION ALL SELECT 'Latência', 300.001, 99999.000, 'CRITICO'
+    UNION ALL SELECT 'Jitter', 0.000, 10.000, 'BAIXO'
+    UNION ALL SELECT 'Jitter', 10.001, 30.000, 'MEDIO'
+    UNION ALL SELECT 'Jitter', 30.001, 99999.000, 'CRITICO'
+    UNION ALL SELECT 'Perda de Pacotes', 0.000, 1.000, 'BAIXO'
+    UNION ALL SELECT 'Perda de Pacotes', 1.001, 100.000, 'CRITICO'
+    UNION ALL SELECT 'Segundos Perdidos', 0.000, 0.035, 'BAIXO'
+    UNION ALL SELECT 'Segundos Perdidos', 0.036, 0.500, 'MEDIO'
+    UNION ALL SELECT 'Segundos Perdidos', 0.501, 1.000, 'ALTO'
+    UNION ALL SELECT 'Segundos Perdidos', 1.001, 99999.000, 'CRITICO'
+) f ON f.nome = c.nome
+JOIN alerta a ON a.nivel = f.crit
+WHERE NOT EXISTS (SELECT 1 FROM parametro_limite p WHERE p.id_componente = c.id);
+
+-- 4. Servidores novos: já nascem com os 4 componentes e os limites
+DROP TRIGGER IF EXISTS trg_servidor_componentes_rede;
+DELIMITER $$
+CREATE TRIGGER trg_servidor_componentes_rede
+AFTER INSERT ON servidor
+FOR EACH ROW
+BEGIN
+  DECLARE v_tipo INT;
+
+  SELECT id INTO v_tipo FROM tipo_componente WHERE nome = 'REDE' LIMIT 1;
+
+  IF v_tipo IS NOT NULL THEN
+    INSERT INTO componente (nome, unidade_medida, status, id_servidor, id_tipo)
+    SELECT n.nome, n.unidade, 'ATIVO', NEW.id, v_tipo
+    FROM (
+        SELECT 'Latência' AS nome, 'ms' AS unidade
+        UNION ALL SELECT 'Jitter', 'ms'
+        UNION ALL SELECT 'Perda de Pacotes', '%'
+        UNION ALL SELECT 'Segundos Perdidos', 's'
+    ) n;
+
+    INSERT INTO parametro_limite (valor_minimo, valor_maximo, criticidade, id_componente, alertaId)
+    SELECT f.minimo, f.maximo, f.crit, c.id, a.id
+    FROM componente c
+    JOIN (
+        SELECT 'Latência' AS nome, 0.000 AS minimo, 150.000 AS maximo, 'BAIXO' AS crit
+        UNION ALL SELECT 'Latência', 150.001, 300.000, 'MEDIO'
+        UNION ALL SELECT 'Latência', 300.001, 99999.000, 'CRITICO'
+        UNION ALL SELECT 'Jitter', 0.000, 10.000, 'BAIXO'
+        UNION ALL SELECT 'Jitter', 10.001, 30.000, 'MEDIO'
+        UNION ALL SELECT 'Jitter', 30.001, 99999.000, 'CRITICO'
+        UNION ALL SELECT 'Perda de Pacotes', 0.000, 1.000, 'BAIXO'
+        UNION ALL SELECT 'Perda de Pacotes', 1.001, 100.000, 'CRITICO'
+        UNION ALL SELECT 'Segundos Perdidos', 0.000, 0.035, 'BAIXO'
+        UNION ALL SELECT 'Segundos Perdidos', 0.036, 0.500, 'MEDIO'
+        UNION ALL SELECT 'Segundos Perdidos', 0.501, 1.000, 'ALTO'
+        UNION ALL SELECT 'Segundos Perdidos', 1.001, 99999.000, 'CRITICO'
+    ) f ON f.nome = c.nome
+    JOIN alerta a ON a.nivel = f.crit
+    WHERE c.id_servidor = NEW.id
+      AND c.id_tipo = v_tipo;
+  END IF;
+END$$
+DELIMITER ;
+
+-- 5. (Opcional) View para ver qual captura caiu em qual limite e alerta
+CREATE OR REPLACE VIEW vwCapturaAlerta AS
+SELECT
+  ca.id AS id_captura,
+  ca.criado_em AS data_captura,
+  s.id AS id_servidor,
+  s.hostname,
+  c.nome AS componente,
+  ca.valor,
+  c.unidade_medida,
+  pl.id AS id_parametro,
+  pl.valor_minimo,
+  pl.valor_maximo,
+  pl.criticidade,
+  a.id AS id_alerta,
+  a.nivel AS nivel_alerta,
+  a.status AS status_alerta
+FROM captura ca
+JOIN componente c ON c.id = ca.id_componente
+JOIN servidor s ON s.id = c.id_servidor
+JOIN parametro_limite pl ON pl.id = ca.parametroId
+JOIN alerta a ON a.id = pl.alertaId;
+
+SELECT * FROM vwCapturaAlerta;
+
+SELECT servidor, componente, tipo_componente, valor_captura, unidade_medida,
+       criticidade, nivel_alerta, status_alerta, data_captura
+FROM (
+    SELECT
+        s.hostname        AS servidor,
+        c.nome            AS componente,
+        tc.nome           AS tipo_componente,
+        ca.valor          AS valor_captura,
+        c.unidade_medida  AS unidade_medida,
+        pl.criticidade    AS criticidade,
+        a.nivel           AS nivel_alerta,
+        a.status          AS status_alerta,
+        ca.criado_em      AS data_captura,
+        ROW_NUMBER() OVER (PARTITION BY c.id ORDER BY ca.criado_em DESC, ca.id DESC) AS rn
+    FROM captura ca
+    JOIN componente c        ON c.id  = ca.id_componente
+    JOIN tipo_componente tc  ON tc.id = c.id_tipo
+    JOIN servidor s          ON s.id  = c.id_servidor
+    JOIN parametro_limite pl ON pl.id = ca.parametroId
+    JOIN alerta a            ON a.id  = pl.alertaId
+    WHERE tc.nome = 'REDE'
+) t
+WHERE rn = 1
+ORDER BY servidor, componente;
+
+SELECT
+    s.hostname        AS servidor,
+    c.nome            AS componente,
+    tc.nome           AS tipo_componente,
+    ca.valor          AS valor_captura,
+    c.unidade_medida  AS unidade_medida,
+    pl.criticidade    AS criticidade,
+    a.nivel           AS nivel_alerta,
+    a.status          AS status_alerta,
+    ca.criado_em      AS data_captura
+FROM captura ca
+JOIN componente c        ON c.id  = ca.id_componente
+JOIN tipo_componente tc  ON tc.id = c.id_tipo
+JOIN servidor s          ON s.id  = c.id_servidor
+JOIN parametro_limite pl ON pl.id = ca.parametroId
+JOIN alerta a            ON a.id  = pl.alertaId
+WHERE pl.criticidade IN ('ALTO', 'CRITICO')
+AND ca.criado_em >= NOW() - INTERVAL 1 HOUR
+ORDER BY ca.criado_em DESC;
