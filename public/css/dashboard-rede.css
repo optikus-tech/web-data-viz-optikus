@@ -192,3 +192,22 @@
     overflow-y: auto;
     min-height: 0;
 }
+
+.rede-dashboard .manager-alert-panel.cartao {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.rede-dashboard .manager-alert-heading {
+    flex: 0 0 auto;
+}
+
+.rede-dashboard #alert-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    align-content: start;
+}
