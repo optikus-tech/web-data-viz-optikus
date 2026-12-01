@@ -1,0 +1,213 @@
+
+/* FILTROS E TÍTULO */
+
+.rede-dashboard .rede-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.rede-dashboard .rede-toolbar h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #192c46;
+    margin: 0 0 5px;
+}
+
+.rede-dashboard .rede-toolbar p {
+    font-size: 12px;
+    color: #78869b;
+    margin: 0;
+}
+
+.rede-dashboard .rede-filtros {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* COMPONENTE FIXO */
+
+.rede-dashboard .rede-componente {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: #eaf2f8;
+    border: 1px solid #d4e2ed;
+    color: #123f68;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* TRÊS KPIs */
+
+.rede-dashboard .rede-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rede-dashboard .manager-kpi {
+    min-height: 116px;
+}
+
+.rede-dashboard .manager-kpi-value {
+    font-size: 28px;
+    margin: 8px 0;
+}
+
+/* GRÁFICOS */
+
+.rede-dashboard .rede-chart {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    margin-top: 20px;
+    margin-bottom: 14px;
+}
+
+.rede-dashboard .manager-panel {
+    min-width: 0;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+
+    .rede-dashboard .manager-analysis {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .rede-dashboard .rede-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .rede-dashboard .rede-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rede-dashboard .rede-chart {
+        height: 260px;
+    }
+
+}
+
+/* OCORRÊNCIAS DE REDE */
+
+.rede-dashboard #alert-count {
+    font-size: 12px;
+    color: #78869b;
+}
+
+.rede-dashboard #alert-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.rede-dashboard .rede-alert-item {
+    background: #f6f7f9;
+    border: 1px solid #dce1eb;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.rede-dashboard .rede-alert-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.rede-dashboard .rede-alert-top strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: #192c46;
+}
+
+.rede-dashboard .rede-alert-item p {
+    font-size: 11px;
+    color: #78869b;
+    margin: 0;
+}
+
+.rede-dashboard .rede-alert-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 5px;
+}
+
+.rede-dashboard .rede-alert-critical {
+    color: #c62828;
+    background: #fdeaea;
+}
+
+.rede-dashboard .rede-alert-high {
+    color: #b87800;
+    background: #fff3dc;
+}
+
+.rede-dashboard #alert-list .manager-empty {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+
+    .rede-dashboard #alert-list {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+.rede-dashboard .rede-kpi-normal {
+    color: #19834a;
+}
+
+.rede-dashboard .rede-kpi-atencao {
+    color: #c49a00;
+}
+
+.rede-dashboard .rede-kpi-alto {
+    color: #b87800;
+}
+
+.rede-dashboard .rede-kpi-critico {
+    color: #dc3636;
+}
+
+.lista-ocorrencias {
+    max-height: 160px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.rede-dashboard .manager-alert-panel.cartao {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.rede-dashboard .manager-alert-heading {
+    flex: 0 0 auto;
+}
+
+.rede-dashboard #alert-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    align-content: start;
+}

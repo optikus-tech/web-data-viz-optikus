@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monitoramento de Rede | Optikus</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet" href="./css/dashboard-admin.css">
+    <link rel="stylesheet" href="./css/dashboard-rede.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="./img/svg/favicon.svg" type="image/x-icon">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./js/admin-sidebar.js" defer></script>
+</head>
+
+<body class="manager-dashboard rede-dashboard">
+
+    <aside class="sidebar" data-admin-sidebar></aside>
+
+    <main class="dashboard-content users-page manager-content">
+
+        <!-- MENSAGEM DE ERRO -->
+
+        <div class="manager-error" id="dashboard-error" hidden>
+            <span id="dashboard-error-message"></span>
+            <button onclick="carregarDashboard()">Tentar novamente</button>
+        </div>
+
+        <!-- IDENTIFICAÇÃO DO SERVIDOR -->
+
+        <section class="manager-server-card">
+
+            <div class="manager-server-identity">
+
+                <span class="manager-server-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <rect x="3" y="3" width="18" height="8" rx="2"></rect>
+                        <rect x="3" y="13" width="18" height="8" rx="2"></rect>
+                        <path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"></path>
+
+                    </svg>
+                </span>
+
+                <div class="manager-server-copy">
+
+                    <div class="manager-server-title">
+                        <h2 id="selected-server-name">Carregando servidores...</h2>
+                    </div>
+
+                    <p id="selected-server-meta">
+                        Aguardando dados do servidor
+                    </p>
+
+                    <p class="manager-focus">
+                        Monitoramento da continuidade da transmissão · REDE
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="manager-server-actions">
+
+                <label class="manager-select-label" for="server-select">
+                    SERVIDOR SELECIONADO
+                </label>
+
+                <select id="server-select" onchange="carregarDashboard()">
+                    <option value="">Carregando...</option>
+                </select>
+
+            </div>
+
+        </section>
+
+        <!-- FILTRO DE PERÍODO -->
+
+        <section class="rede-toolbar">
+
+            <div>
+                <h2>Monitoramento de Rede</h2>
+                <p>Análise da continuidade estimada da transmissão de vídeo</p>
+            </div>
+
+            <div class="rede-filtros">
+
+                <span class="rede-componente">REDE</span>
+
+                <select id="intervalo-select" class="manager-component-select" onchange="carregarDashboard()">
+
+                    <option value="60">Última hora</option>
+                    <option value="360" selected>Últimas 6 horas</option>
+                    <option value="1440">Últimas 24 horas</option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+        <!-- KPIs -->
+
+        <section class="manager-kpis rede-kpis">
+
+            <article class="manager-kpi">
+
+                <p class="manager-kpi-title">
+                    Índice de Continuidade da Rede
+                </p>
+
+                <p class="manager-kpi-value" id="kpi-icr">—</p>
+
+                <p class="manager-kpi-foot" id="kpi-icr-detail">
+                    Continuidade estimada da transmissão
+                </p>
+
+            </article>
+
+            <article class="manager-kpi">
+
+                <p class="manager-kpi-title">
+                    Tempo Estimado Perdido
+                </p>
+
+                <p class="manager-kpi-value" id="kpi-tempo-perdido">—</p>
+
+                <p class="manager-kpi-foot">
+                    Perda acumulada nas janelas monitoradas
+                </p>
+
+            </article>
+
+            <article class="manager-kpi">
+
+                <p class="manager-kpi-title">
+                    Maior Perda em uma Janela
+                </p>
+
+                <p class="manager-kpi-value" id="kpi-maior-perda">—</p>
+
+                <p class="manager-kpi-foot">
+                    Maior comprometimento em 60 segundos
+                </p>
+
+            </article>
+
+        </section>
+
+        <!-- GRÁFICOS -->
+
+        <section class="manager-analysis">
+
+            <article class="cartao manager-panel">
+
+                <div class="manager-panel-heading">
+
+                    <div>
+                        <h2>Evolução das perdas estimadas</h2>
+                        <p>Segundos estimados perdidos por janela</p>
+                    </div>
+
+                </div>
+
+                <div class="rede-chart">
+                    <canvas id="grafico-evolucao"></canvas>
+                </div>
+
+                <p class="manager-chart-note" id="evolucao-note">
+                    Aguardando capturas de rede.
+                </p>
+
+            </article>
+
+            <article class="cartao manager-panel">
+
+                <div class="manager-panel-heading">
+
+                    <div>
+                        <h2>Distribuição por nível de instabilidade</h2>
+                        <p>Quantidade de janelas por criticidade</p>
+                    </div>
+
+                </div>
+
+                <div class="rede-chart">
+                    <canvas id="grafico-distribuicao"></canvas>
+                </div>
+
+                <p class="manager-chart-note">
+                    Classificação conforme os parâmetros cadastrados.
+                </p>
+
+            </article>
+
+        </section>
+
+        <!-- ALERTAS -->
+
+        <section class="cartao manager-alert-panel">
+
+            <div class="manager-alert-heading">
+
+                <h2>Ocorrências recentes de rede</h2>
+
+                <span id="alert-count">
+                    0 ocorrências
+                </span>
+
+            </div>
+
+            <div class="manager-alert-list" id="alert-list">
+
+                <p class="manager-empty">
+                    Aguardando dados de rede.
+                </p>
+
+            </div>
+
+        </section>
+
+        <p class="manager-data-status" id="data-status">
+            Aguardando conexão com o banco de dados.
+        </p>
+
+    </main>
+
+    <script>
+
+        var empresa = sessionStorage.getItem("empresa");
+
+        var graficoEvolucao = null;
+        var graficoDistribuicao = null;
+
+        var identificadorRequisicao = 0;
+
+        var formatoNumero = new Intl.NumberFormat("pt-BR", {
+            maximumFractionDigits: 2
+        });
+
+        // LISTAGEM DOS SERVIDORES
+
+        async function listarServidores() {
+
+            try {
+
+                if (!empresa) {
+                    throw new Error("Empresa não identificada. Realize o login.");
+                }
+
+                var resposta = await fetch("/servidores/listar", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        empresa: empresa
+                    })
+                });
+
+                if (!resposta.ok) {
+                    throw new Error(await resposta.text());
+                }
+
+                var servidores = await resposta.json();
+
+                var select = document.getElementById("server-select");
+
+                select.replaceChildren();
+
+                servidores.forEach(function (servidor) {
+
+                    var option = new Option(
+                        servidor.hostname,
+                        servidor.id
+                    );
+
+                    select.add(option);
+
+                });
+
+                if (servidores.length === 0) {
+
+                    select.add(new Option("Nenhum servidor cadastrado", ""));
+                    select.disabled = true;
+
+                    return;
+                }
+
+                select.disabled = false;
+
+                // Prioriza o servidor utilizado nos testes.
+                if (servidores.some(function (servidor) {
+                    return Number(servidor.id) === 4;
+                })) {
+                    select.value = "4";
+                }
+
+                await carregarDashboard();
+
+            } catch (erro) {
+
+                exibirErro(erro.message);
+
+            }
+        }
+
+        // CONSULTA AO BACKEND
+
+        async function carregarDashboard() {
+
+            var idServidor = Number(
+                document.getElementById("server-select").value
+            );
+
+            var intervalo = Number(
+                document.getElementById("intervalo-select").value
+            );
+
+            if (!idServidor || !empresa) return;
+
+            var requisicaoAtual = ++identificadorRequisicao;
+
+            try {
+
+                document.getElementById("dashboard-error").hidden = true;
+
+                var resposta = await fetch("/rede/dashboard", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    cache: "no-store",
+
+                    body: JSON.stringify({
+                        empresa: empresa,
+                        id_servidor: idServidor,
+                        intervalo_minutos: intervalo
+                    })
+
+                });
+
+                if (!resposta.ok) {
+                    throw new Error(await resposta.text());
+                }
+
+                var dados = await resposta.json();
+
+                // Impede que uma resposta antiga sobrescreva
+                // os dados do servidor selecionado posteriormente.
+
+                if (requisicaoAtual !== identificadorRequisicao) return;
+
+                atualizarServidor(dados.servidor);
+                atualizarKpis(dados.kpis, dados.intervaloMinutos);
+                atualizarGraficoEvolucao(dados.evolucao);
+                atualizarGraficoDistribuicao(dados.distribuicao);
+                atualizarAlertas(dados.alertas);
+
+                document.getElementById("data-status").textContent =
+                    "Dados consultados no banco · Atualizado às " +
+                    new Date().toLocaleTimeString("pt-BR");
+
+            } catch (erro) {
+
+                if (requisicaoAtual !== identificadorRequisicao) return;
+
+                exibirErro(erro.message);
+
+            }
+        }
+
+        // INFORMAÇÕES DO SERVIDOR
+
+        function atualizarServidor(servidor) {
+
+            document.getElementById("selected-server-name").textContent =
+                servidor.hostname;
+
+            document.getElementById("selected-server-meta").textContent =
+                servidor.ip || "IP não informado";
+
+        }
+
+        // FORMATAÇÃO DOS VALORES
+
+        function formatarValor(valor, unidade) {
+
+            if (valor === null || valor === undefined) {
+                return "Sem dados";
+            }
+
+            return formatoNumero.format(Number(valor)) + unidade;
+
+        }
+
+        function aplicarCorKpi(id, classe) {
+
+            var elemento = document.getElementById(id);
+
+            elemento.classList.remove(
+                "rede-kpi-normal",
+                "rede-kpi-atencao",
+                "rede-kpi-alto",
+                "rede-kpi-critico"
+            );
+
+            if (classe) {
+                elemento.classList.add(classe);
+            }
+        }
+
+        function classificarIcr(valor) {
+
+            if (valor === null || valor === undefined) return "";
+
+            valor = Number(valor);
+
+            if (valor >= 99) return "rede-kpi-normal";
+
+            if (valor >= 95) return "rede-kpi-atencao";
+
+            if (valor >= 90) return "rede-kpi-alto";
+
+            return "rede-kpi-critico";
+        }
+
+        function classificarMaiorPerda(valor) {
+
+            if (valor === null || valor === undefined) return "";
+
+            valor = Number(valor);
+
+            if (valor <= 0.03) return "rede-kpi-normal";
+
+            if (valor <= 0.50) return "rede-kpi-atencao";
+
+            if (valor <= 1.00) return "rede-kpi-alto";
+
+            return "rede-kpi-critico";
+        }
+
+        // ATUALIZAÇÃO DAS KPIs
+
+        function atualizarKpis(kpis, intervaloMinutos) {
+
+            document.getElementById("kpi-icr").textContent =
+                formatarValor(kpis.indiceContinuidade, "%");
+
+            document.getElementById("kpi-tempo-perdido").textContent =
+                formatarValor(kpis.tempoPerdido, " s");
+
+            document.getElementById("kpi-maior-perda").textContent =
+                formatarValor(kpis.maiorPerda, " s");
+
+            document.getElementById("kpi-icr-detail").textContent =
+                kpis.totalJanelas + " de " +
+                intervaloMinutos + " capturas esperadas";
+
+            aplicarCorKpi(
+                "kpi-icr",
+                classificarIcr(kpis.indiceContinuidade)
+            );
+
+            aplicarCorKpi(
+                "kpi-maior-perda",
+                classificarMaiorPerda(kpis.maiorPerda)
+            );
+        }
+
+        // GRÁFICO DE EVOLUÇÃO
+
+
+        function atualizarGraficoEvolucao(capturas) {
+
+            var pontos = [];
+
+            capturas.forEach(function (captura, indice) {
+
+                var horario = new Date(
+                    String(captura.horario).replace(" ", "T")
+                ).getTime();
+
+                if (!Number.isFinite(horario)) return;
+
+                if (indice > 0) {
+
+                    var horarioAnterior = new Date(
+                        String(capturas[indice - 1].horario).replace(" ", "T")
+                    ).getTime();
+
+                    // Interrompe a linha quando há uma lacuna
+                    // superior a 90 segundos entre capturas.
+
+                    if (horario - horarioAnterior > 90000) {
+
+                        pontos.push({
+                            x: horarioAnterior + 60000,
+                            y: null
+                        });
+
+                    }
+                }
+
+                pontos.push({
+                    x: horario,
+                    y: Number(captura.segundosPerdidos)
+                });
+
+            });
+
+            if (!graficoEvolucao) {
+
+                graficoEvolucao = new Chart(
+                    document.getElementById("grafico-evolucao"), {
+
+                    type: "line",
+
+                    data: {
+                        datasets: [{
+                            label: "Segundos estimados perdidos",
+                            data: pontos,
+                            borderColor: "#192c60",
+                            backgroundColor: "rgba(25, 44, 96, 0.08)",
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#192c60",
+                            clip: 8,
+                            tension: 0,
+                            spanGaps: true,
+                            fill: false
+                        }]
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                display: true
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: function (itens) {
+                                        return new Date(itens[0].parsed.x)
+                                            .toLocaleString("pt-BR");
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+
+                            x: {
+                                type: "linear",
+                                ticks: {
+                                    maxTicksLimit: 8,
+                                    callback: function (valor) {
+                                        return new Date(valor)
+                                            .toLocaleTimeString("pt-BR", {
+                                                hour: "2-digit",
+                                                minute: "2-digit"
+                                            });
+                                    }
+                                }
+                            },
+
+                            y: {
+                                min: 0,
+                                max: 60,
+                                ticks: {
+                                    callback: function (valor) {
+                                        return valor + " s";
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+
+                });
+
+            } else {
+
+                graficoEvolucao.data.datasets[0].data = pontos;
+                graficoEvolucao.update("none");
+
+            }
+
+            document.getElementById("evolucao-note").textContent =
+                capturas.length > 0
+                    ? capturas.length + " janelas registradas no período."
+                    : "Nenhuma captura encontrada no período.";
+
+        }
+
+        // GRÁFICO DE DISTRIBUIÇÃO
+
+        function atualizarGraficoDistribuicao(distribuicao) {
+
+            var quantidades = distribuicao.map(function (item) {
+                return Number(item.quantidade);
+            });
+
+            if (!graficoDistribuicao) {
+
+                graficoDistribuicao = new Chart(
+                    document.getElementById("grafico-distribuicao"), {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: [
+                            "Baixo",
+                            "Médio",
+                            "Alto",
+                            "Crítico"
+                        ],
+
+                        datasets: [{
+
+                            label: "Quantidade de janelas",
+
+                            data: quantidades,
+
+                            backgroundColor: [
+                                "#19834a",
+                                "#e5b337",
+                                "#b87800",
+                                "#dc3636"
+                            ],
+
+                            borderRadius: 5,
+                            maxBarThickness: 65
+
+                        }]
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+
+                    }
+
+                });
+
+            } else {
+
+                graficoDistribuicao.data.datasets[0].data = quantidades;
+                graficoDistribuicao.update("none");
+
+            }
+        }
+
+        // ATUALIZAÇÃO DOS ALERTAS
+
+        function atualizarAlertas(alertas) {
+
+            var lista = document.getElementById("alert-list");
+            var contador = document.getElementById("alert-count");
+
+            lista.replaceChildren();
+
+            contador.textContent =
+                alertas.length + " ocorrência(s) recente(s)";
+
+            if (alertas.length === 0) {
+
+                var mensagem = document.createElement("p");
+
+                mensagem.className = "manager-empty";
+
+                mensagem.textContent =
+                    "Nenhuma ocorrência de nível alto ou crítico no período.";
+
+                lista.appendChild(mensagem);
+
+                return;
+            }
+
+            alertas.forEach(function (alerta) {
+
+                var critico = alerta.criticidade === "CRITICO";
+
+                var cartao = document.createElement("article");
+                cartao.className = "rede-alert-item";
+
+                var cabecalho = document.createElement("div");
+                cabecalho.className = "rede-alert-top";
+
+                var nivel = document.createElement("span");
+
+                nivel.className = critico
+                    ? "rede-alert-badge rede-alert-critical"
+                    : "rede-alert-badge rede-alert-high";
+
+                nivel.textContent = critico ? "Crítico" : "Alto";
+
+                var titulo = document.createElement("strong");
+
+                titulo.textContent = critico
+                    ? "Perda estimada acima do limite crítico"
+                    : "Perda estimada elevada";
+
+                cabecalho.appendChild(nivel);
+                cabecalho.appendChild(titulo);
+
+                var detalhes = document.createElement("p");
+
+                var horario = new Date(
+                    String(alerta.horario).replace(" ", "T")
+                ).toLocaleString("pt-BR");
+
+                detalhes.textContent =
+                    formatarValor(alerta.segundosPerdidos, " s") +
+                    " perdidos · " +
+                    horario +
+                    " · " +
+                    alerta.hostname;
+
+                cartao.appendChild(cabecalho);
+                cartao.appendChild(detalhes);
+
+                lista.appendChild(cartao);
+
+            });
+        }
+
+        // TRATAMENTO DE ERROS
+
+        function exibirErro(mensagem) {
+
+            document.getElementById("dashboard-error").hidden = false;
+
+            document.getElementById("dashboard-error-message").textContent =
+                mensagem;
+
+            document.getElementById("data-status").textContent =
+                "Não foi possível atualizar os dados.";
+
+        }
+
+        // INICIALIZAÇÃO DA DASHBOARD
+
+        document.addEventListener("DOMContentLoaded", async function () {
+
+            await listarServidores();
+
+            setInterval(function () {
+                carregarDashboard();
+            }, 60000);
+
+        });
+
+    </script>
+
+</body>
+
+</html>
