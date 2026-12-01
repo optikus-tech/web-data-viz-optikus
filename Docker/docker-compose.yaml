@@ -3,6 +3,7 @@ name: optikus
 services:
   bd:
     image: optikus-bd:local
+    command: --mysql-native-password=ON
     build:
       context: ..
       dockerfile: Docker/Dockerfile.bd
@@ -11,7 +12,7 @@ services:
       MYSQL_ROOT_HOST: "%"
       MYSQL_DATABASE: optikus
     ports:
-      - "127.0.0.1:${DB_HOST_PORT:-3306}:3306"
+      - "${DB_HOST_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -31,7 +32,7 @@ services:
     env_file:
       - ../.env
     ports:
-      - "127.0.0.1:${APP_HOST_PORT:-8080}:8080"
+      - "${APP_HOST_PORT:-8080}:8080"
     depends_on:
       bd:
         condition: service_healthy

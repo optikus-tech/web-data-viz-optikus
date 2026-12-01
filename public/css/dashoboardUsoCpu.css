@@ -111,10 +111,10 @@
     color: #cbd5e1;
 }
 
-/* Grade de KPIs (4 colunas) */
+/* Grade de KPIs (5 colunas com proporção otimizada para títulos, status à direita e diagnóstico) */
 .kpis {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.05fr) minmax(0, 0.88fr) minmax(0, 0.84fr) minmax(0, 1.35fr);
     gap: 10px;
     flex-shrink: 0;
 }
@@ -142,11 +142,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: nowrap;
     gap: 8px;
     margin-bottom: 4px;
 }
 
 .titulo {
+    flex: 1;
+    min-width: 0;
     margin: 0;
     font-size: 12px;
     font-weight: 600;
@@ -158,18 +161,34 @@
     color: #e2e8f0;
 }
 
-/* Status padronizado para todas as KPIs (mínimo 11px) */
+/* Status padronizado e centralizado dentro da pílula em todas as KPIs */
 .status {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 2px 8px;
+    text-align: center;
+    gap: 0;
+    margin-left: auto;
+    min-height: 20px;
+    padding: 3px 9px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 600;
-    line-height: 1.1;
+    line-height: 1;
     white-space: nowrap;
     flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.status::before {
+    content: none;
+    display: none;
+}
+
+#kpi1 .status,
+#kpi2 .status {
+    margin-left: auto;
+    align-self: center;
 }
 
 .kpi.normal .status {
@@ -187,6 +206,11 @@
     color: #b91c1c;
 }
 
+.kpi.offline .status {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
 #kpi1.normal .status {
     background-color: rgba(16, 185, 129, 0.25);
     color: #a7f3d0;
@@ -200,6 +224,11 @@
 #kpi1.critico .status {
     background-color: rgba(239, 68, 68, 0.3);
     color: #fecaca;
+}
+
+#kpi1.offline .status {
+    background-color: rgba(148, 163, 184, 0.3);
+    color: #f1f5f9;
 }
 
 /* Porcentagem de uso da frequência no topo direito da KPI Frequência Atual (mínimo 11px) */
@@ -221,33 +250,19 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 2px 8px;
+    text-align: center;
+    min-height: 20px;
+    padding: 3px 9px;
     border-radius: 999px;
-    border: 1px solid transparent;
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
     font-size: 11px;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1;
     white-space: nowrap;
     flex-shrink: 0;
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-.kpi-freq-uso.freq-verde {
-    background-color: #ecfdf3;
-    border-color: #bbf7d0;
-    color: #027a48;
-}
-
-.kpi-freq-uso.freq-amarelo {
-    background-color: #fef3c7;
-    border-color: #fde68a;
-    color: #92400e;
-}
-
-.kpi-freq-uso.freq-vermelho {
-    background-color: #fee2e2;
-    border-color: #fecaca;
-    color: #b91c1c;
+    box-sizing: border-box;
 }
 
 .linha-valor {
@@ -288,6 +303,36 @@
     color: #cbd5e1;
 }
 
+/* KPI Condição de Desempenho (estritamente neutra, sem cortes e sem cores de discretização) */
+.valor-condicao {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #0f172a !important;
+    display: block;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+#kpiCondicao {
+    border-color: #cbd5e1 !important;
+    background-color: #ffffff !important;
+    justify-content: space-between;
+}
+
+#kpiCondicao .linha-valor {
+    margin-bottom: 2px;
+    align-items: center;
+}
+
+#kpiCondicao .titulo {
+    color: #475569 !important;
+}
+
+#kpiCondicao .kpi-subtexto {
+    color: #64748b !important;
+}
+
 /* Informação de Frequência Máxima dentro da KPI Frequência Atual */
 .kpi-freq-max-info {
     font-size: 12px;
@@ -310,20 +355,8 @@
 .kpi-freq-barra-preenchimento {
     height: 100%;
     border-radius: 999px;
-    background-color: #16a34a;
-    transition: width 0.35s ease, background-color 0.25s ease;
-}
-
-.kpi-freq-barra-preenchimento.freq-verde {
-    background-color: #16a34a;
-}
-
-.kpi-freq-barra-preenchimento.freq-amarelo {
-    background-color: #d97706;
-}
-
-.kpi-freq-barra-preenchimento.freq-vermelho {
-    background-color: #dc2626;
+    background-color: #153F65;
+    transition: width 0.35s ease;
 }
 
 /* Grade 2x2 de gráficos ajustada para caber sem rolagem */
@@ -557,7 +590,7 @@
     }
 
     .kpis {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .dashboard-grid {
