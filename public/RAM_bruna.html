@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de RAM | Optikus</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="./css/dashboard-admin.css">
+ <link rel="stylesheet" href="./css/RAM_bruna.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+</head>
+
+<body class="ram-dashboard">
+
+    <!-- SIDEBAR EXISTENTE DO OPTIKUS -->
+    <aside class="sidebar" data-admin-sidebar></aside>
+
+  <main class="dashboard-content users-page">
+
+        <!-- PAINEL DE ERRO -->
+        <div class="manager-error" id="dashboard-error" role="alert" hidden style="color: #912018; border: 1px solid #fecdca; background-color: #fef3f2; padding: 16px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+    <span id="dashboard-error-message" style="font-weight: 500; font-size: 14px;"></span>
+    <button id="dashboard-retry" type="button" style="cursor: pointer; padding: 8px 16px; background: #fff; border: 1px solid #fda29b; color: #b42318; border-radius: 6px; font-weight: 600;">Tentar novamente</button>
+</div>
+        <!-- SERVIDOR SELECIONADO -->
+        <section class="server-panel">
+            <div class="server-identification">
+                <div class="server-icon">
+                    <i data-lucide="server"></i>
+                </div>
+
+                <div>
+                    <span class="eyebrow">SERVIDOR SELECIONADO</span>
+                    <h2 id="serverName">Carregando servidores...</h2>
+                    <div class="server-details">
+                        <span id="serverIp">—</span>
+                        <span class="detail-separator">•</span>
+                        <span id="serverRole">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="server-controls">
+                <span class="live-indicator">
+                    <span class="live-dot"></span>
+                    Monitoramento ativo
+                </span>
+
+                <span class="status-pill status-normal" id="serverStatus">
+                    <span class="status-dot"></span>
+                    Normal
+                </span>
+
+                <label class="select-wrapper">
+                    <span class="sr-only">Selecionar servidor</span>
+                    <select id="serverSelect" disabled>
+                        <option value="">Carregando...</option>
+                    </select>
+                    <i data-lucide="chevron-down"></i>
+                </label>
+
+                <button class="icon-button" title="Atualizar visualização" id="refreshButton">
+                    <i data-lucide="refresh-cw"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- INDICADORES -->
+        <section class="kpi-grid">
+
+            <article class="kpi-card" id="kpiUsage">
+                <div class="kpi-top">
+                    <span class="kpi-label">Utilização atual</span>
+                 
+                </div>
+
+                <div class="kpi-value">
+                    <strong id="currentUsage">—</strong>
+                    <span class="kpi-caption">da memória utilizada</span>
+                </div>
+
+                <div class="kpi-footer">
+                    <span class="trend neutral" id="currentTrend">
+                        <i data-lucide="activity"></i>
+                        Monitoramento em tempo real
+                    </span>
+                </div>
+            </article>
+
+            <article class="kpi-card" id="kpiAverage">
+                <div class="kpi-top">
+                    <span class="kpi-label">Média de utilização</span>
+                </div>
+
+                <div class="kpi-value">
+                    <strong id="averageUsage">—</strong>
+                    <span class="kpi-caption">no período analisado</span>
+                </div>
+
+                <div class="kpi-footer">
+                    <span class="kpi-muted" id="averagePeriod">Últimas 24 horas</span>
+                </div>
+            </article>
+
+            <article class="kpi-card" id="kpiGrowth">
+                <div class="kpi-top">
+                    <span class="kpi-label">Taxa de crescimento</span>
+                </div>
+
+                <div class="kpi-value">
+                    <strong id="growthRate">—</strong>
+                    <span class="kpi-unit">p.p./hora</span>
+                </div>
+
+                <div class="kpi-footer">
+                    <span class="kpi-muted">Variação média por hora</span>
+                </div>
+            </article>
+
+            <article class="kpi-card" id="kpiTime">
+                <div class="kpi-top">
+                    <span class="kpi-label">Tempo até o limite crítico</span>
+                </div>
+
+                <div class="kpi-value">
+                    <strong id="criticalTime">—</strong>
+                </div>
+
+                <div class="kpi-footer">
+                    <span class="kpi-muted">Estimativa baseada na tendência atual</span>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- GRÁFICO PRINCIPAL -->
+        <section class="content-grid">
+
+            <article class="panel history-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Histórico e projeção de utilização</h3>
+                        <p>Comportamento do consumo de memória ao longo do tempo</p>
+                    </div>
+
+                    <div class="panel-actions">
+                        <label class="select-wrapper compact-select">
+                            <span class="sr-only">Período do histórico</span>
+                            <select id="periodSelect">
+                                <option value="24">Últimas 24 horas</option>
+                                <option value="12">Últimas 12 horas</option>
+                                <option value="6">Últimas 6 horas</option>
+                            </select>
+                            <i data-lucide="chevron-down"></i>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="chart-legend">
+                    <span><i class="legend-line actual"></i> Dados reais</span>
+                    <span><i class="legend-line projected"></i> Projeção</span>
+                    <span><i class="legend-line alert"></i> Limite de alerta</span>
+                    <span><i class="legend-line critical"></i> Limite crítico</span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="ramHistoryChart"></canvas>
+                </div>
+
+                <div class="chart-footer">
+                    <span><i data-lucide="info"></i> Projeção estimada com base na tendência recente.</span>
+                    <span id="chartLastUpdate">Última atualização: agora</span>
+                </div>
+            </article>
+
+            <!-- COMPARAÇÃO ENTRE SERVIDORES -->
+            <article class="panel comparison-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Comparativo entre servidores</h3>
+                        <p>Consumo atual de memória RAM</p>
+                    </div>
+
+                    <span class="small-counter">Carregando...</span>
+                </div>
+
+                <div class="comparison-list" id="comparisonList">
+                    <p class="manager-empty">Aguardando dados do banco de dados.</p>
+                </div>
+
+                <div class="comparison-footer">
+                    <span class="status-dot normal-dot"></span> Normal
+                    <span class="status-dot alert-dot"></span> Alerta
+                    <span class="status-dot critical-dot"></span> Crítico
+                </div>
+            </article>
+
+        </section>
+
+        <!-- DIAGNÓSTICO -->
+        <section class="diagnostic-panel">
+            <div class="diagnostic-heading">
+                <div class="diagnostic-icon">
+                    <i data-lucide="brain-circuit"></i>
+                </div>
+
+                <div>
+                    <span class="eyebrow">ANÁLISE AUTOMÁTICA</span>
+                    <h3>Diagnóstico do servidor</h3>
+                </div>
+            </div>
+
+            <div class="diagnostic-content">
+                <div class="diagnostic-status">
+                    <span class="diagnostic-indicator" id="diagnosticIndicator"></span>
+                    <strong id="diagnosticTitle">Aguardando dados</strong>
+                </div>
+
+                <p id="diagnosticText">
+                    Assim que os dados forem carregados, o diagnóstico automático
+                    aparecerá aqui com base no comportamento do consumo de memória.
+                </p>
+                <div class="diagnostic-info">
+                    <span><i data-lucide="clock"></i> Análise baseada nas últimas 24 horas</span>
+                    <span><i data-lucide="database"></i> Dados do banco de dados</span>
+                </div>
+            </div>
+
+            <div class="diagnostic-meta">
+                <button type="button" class="report-button" id="reportButton">
+                    <i data-lucide="file-down"></i> Gerar relatório (PDF)
+                </button>
+            </div>
+        </section>
+
+        <!-- STATUS DE DADOS -->
+        <p class="manager-data-status" id="data-status" aria-live="polite">
+            Aguardando conexão com o banco de dados.
+        </p>
+
+        <footer class="page-footer">
+            <span>OPTIKUS · Monitoramento de infraestrutura</span>
+            <span>Dashboard de memória RAM</span>
+        </footer>
+
+    </main>
+
+    <script src="./js/admin-sidebar.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        /* ==========================================================
+         * REFERÊNCIAS DE DOM
+         * ========================================================== */
+        var empresa = sessionStorage.getItem("empresa");
+        var servidorSelect       = document.getElementById("serverSelect");
+        var periodSelect         = document.getElementById("periodSelect");
+        var refreshButton        = document.getElementById("refreshButton");
+        var mensagemErro         = document.getElementById("dashboard-error");
+        var listaComparativo     = document.getElementById("comparisonList");
+        var graficoRam           = null;
+
+        /* ==========================================================
+         * ESTADO
+         * ========================================================== */
+        var dadosDashboard         = { servidores: [], historico: [], rede: null };
+        var servidorSelecionadoId  = "";
+        var intervaloHoras         = Number(periodSelect.value) || 24;
+        var atualizacaoAgendada    = null;
+        var identificadorRequisicao = 0;
+
+        var formatoValor = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+
+        /* ==========================================================
+         * UTILITÁRIOS
+         * ========================================================== */
+        function normalizarTexto(valor) {
+            return String(valor || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toUpperCase();
+        }
+
+        function rotuloComponente(tipo) {
+            return {
+                CPU: "CPU",
+                MEMORIA: "RAM",
+                DISCO: "Disco",
+                REDE: "Rede"
+            }[normalizarTexto(tipo)] || tipo;
+        }
+
+        function formatarValor(valor, unidade) {
+            if (valor === null || valor === undefined || valor === "") return "Sem leitura";
+            return formatoValor.format(Number(valor)) + (unidade ? " " + unidade : "");
+        }
+
+        function formatarPercent(valor) {
+            if (valor === null || valor === undefined) return "—";
+            return formatoValor.format(Number(valor)) + "%";
+        }
+
+        function dataLocal(valor) {
+            if (!valor) return null;
+            var partes = String(valor).split(/[- :]/);
+            if (partes.length < 6) return null;
+            return new Date(
+                Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]),
+                Number(partes[3]), Number(partes[4]), Number(partes[5])
+            );
+        }
+
+        function obterServidorSelecionado() {
+            return dadosDashboard.servidores.find(function (servidor) {
+                return String(servidor.id) === String(servidorSelecionadoId);
+            }) || null;
+        }
+
+        function obterMetricaRam(servidor) {
+            if (!servidor) return null;
+            return servidor.metricas.find(function (metrica) {
+                return normalizarTexto(metrica.tipo) === "MEMORIA";
+            }) || null;
+        }
+
+        function severidadeDaMetrica(metrica) {
+            if (!metrica || metrica.valor === null || metrica.valor === undefined) {
+                return { texto: "Sem leitura", classe: "manager-no-data", status: "normal" };
+            }
+            var c = normalizarTexto(metrica.criticidade || metrica.nivel_alerta);
+            if (c === "CRITICO") return { texto: "Crítico", classe: "manager-critical-text", status: "critical" };
+            if (c === "ALTO")     return { texto: "Alerta",  classe: "manager-warning-text",  status: "alert" };
+            return { texto: "Normal", classe: "manager-healthy-text", status: "normal" };
+        }
+
+        function formatarSeveridadeServidor(servidor) {
+            if (!servidor) return { texto: "—", classe: "manager-no-data", status: "normal" };
+            var estado = normalizarTexto(servidor.status);
+            var severidades = servidor.metricas.map(function (m) {
+                return normalizarTexto(m.criticidade || m.nivel_alerta);
+            });
+            if (estado === "OFFLINE")    return { texto: "Offline",    classe: "manager-critical-text", status: "critical" };
+            if (estado === "MANUTENCAO") return { texto: "Manutenção", classe: "manager-warning-text",  status: "alert" };
+            if (severidades.includes("CRITICO")) return { texto: "Crítico", classe: "manager-critical-text", status: "critical" };
+            if (severidades.includes("ALTO"))    return { texto: "Alerta",  classe: "manager-warning-text",  status: "alert" };
+            return {
+                texto: estado === "ONLINE" ? "Online" : (servidor.status || "Indisponível"),
+                classe: "manager-healthy-text",
+                status: "normal"
+            };
+        }
+
+        /* ==========================================================
+         * ERRO
+         * ========================================================== */
+       function exibirErro(erro, tipo) {
+    var painel = document.getElementById("dashboard-error");
+    var mensagem = document.getElementById("dashboard-error-message");
+    var botao = document.getElementById("dashboard-retry");
+
+    mensagem.textContent = erro.message;
+    painel.hidden = false;
+    painel.style.display = "flex"; // Garante que aparece
+    document.getElementById("data-status").textContent = "Não foi possível atualizar os dados.";
+
+    // Se o erro for de sessão, muda o botão para "Fazer login"
+    if (tipo === "sessao") {
+        botao.textContent = "Fazer login";
+        botao.onclick = function() {
+            sessionStorage.clear();
+            window.location.href = "login.html"; // <-- TROQUE PELO NOME DO SEU ARQUIVO DE LOGIN
+        };
+    } else {
+        botao.textContent = "Tentar novamente";
+        botao.onclick = carregarDashboard;
+    }
+}
+
+function limparErro() {
+    var painel = document.getElementById("dashboard-error");
+    painel.hidden = true;
+    painel.style.display = "none"; // Garante que esconde
+    document.getElementById("dashboard-error-message").textContent = "";
+}
+
+        /* ==========================================================
+         * REQUISIÇÃO
+         * ========================================================== */
+      function requisitarDashboard() {
+    var payload = {
+        empresa: empresa,
+        intervalo_minutos: intervaloHoras * 60
+    };
+    if (servidorSelecionadoId) payload.id_servidor = servidorSelecionadoId;
+
+    return fetch("/dashboard-ram/dashboard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify(payload)
+
+            }).then(function (resposta) {
+                if (!resposta.ok) {
+                    return resposta.text().then(function (msg) {
+                        throw new Error(msg || "Não foi possível consultar os dados do dashboard.");
+                    });
+                }
+                return resposta.json();
+            });
+        }
+
+        /* ==========================================================
+         * PREENCHIMENTO DE SELECTS
+         * ========================================================== */
+        function preencherServidores() {
+            servidorSelect.replaceChildren();
+            dadosDashboard.servidores.forEach(function (servidor) {
+                servidorSelect.add(new Option(servidor.hostname, servidor.id));
+            });
+            servidorSelect.disabled = dadosDashboard.servidores.length === 0;
+
+            if (!dadosDashboard.servidores.length) {
+                servidorSelect.add(new Option("Nenhum servidor cadastrado", ""));
+                servidorSelecionadoId = "";
+                return;
+            }
+            if (!dadosDashboard.servidores.some(function (s) {
+                return String(s.id) === String(servidorSelecionadoId);
+            })) {
+                servidorSelecionadoId = String(dadosDashboard.servidores[0].id);
+            }
+            servidorSelect.value = servidorSelecionadoId;
+        }
+
+        /* ==========================================================
+         * KPIs E PAINEL DO SERVIDOR
+         * ========================================================== */
+        function atualizarServidorSelecionado() {
+            var servidor = obterServidorSelecionado();
+            var metricaRam = obterMetricaRam(servidor);
+            var severidade = formatarSeveridadeServidor(servidor);
+            var statusMetrica = severidadeDaMetrica(metricaRam);
+
+            document.getElementById("serverName").textContent = servidor ? servidor.hostname : "Nenhum servidor cadastrado";
+            document.getElementById("serverIp").textContent   = servidor ? (servidor.ip || "—") : "—";
+            document.getElementById("serverRole").textContent = servidor ? (servidor.responsabilidade || servidor.localizacao || "—") : "—";
+
+            var statusEl = document.getElementById("serverStatus");
+            statusEl.className = "status-pill status-" + severidade.status;
+            statusEl.innerHTML = '<span class="status-dot"></span>' + severidade.texto;
+
+            var usoAtual   = metricaRam ? Number(metricaRam.valor) : null;
+            var mediaUso   = metricaRam && metricaRam.valor_medio != null ? Number(metricaRam.valor_medio) : null;
+            var limiteCrit = metricaRam && metricaRam.limite_critico !== null ? Number(metricaRam.limite_critico) : null;
+
+            document.getElementById("currentUsage").textContent  = formatarPercent(usoAtual);
+            document.getElementById("averageUsage").textContent  = formatarPercent(mediaUso);
+            document.getElementById("averagePeriod").textContent = "Últimas " + intervaloHoras + " horas";
+
+            var crescimento = calcularTaxaCrescimento(dadosDashboard.historico);
+            document.getElementById("growthRate").textContent =
+                (crescimento > 0 ? "+" : "") + formatoValor.format(crescimento);
+
+            var tempoAteCritico = calcularTempoAteLimite(usoAtual, limiteCrit, crescimento);
+            document.getElementById("criticalTime").textContent = tempoAteCritico;
+
+            var limAlerta = metricaRam && metricaRam.limite_alerta != null ? Number(metricaRam.limite_alerta) : 80;
+            var limCritico = limiteCrit !== null ? limiteCrit : 90;
+            aplicarStatusKpi("kpiUsage",   metricaRam ? statusMetrica.status : null);
+            aplicarStatusKpi("kpiAverage", statusPorLimites(mediaUso, limAlerta, limCritico));
+            aplicarStatusKpi("kpiGrowth",  metricaRam ? statusDoCrescimento(crescimento) : null);
+            aplicarStatusKpi("kpiTime",    metricaRam ? statusDoTempo(tempoAteCritico) : null);
+
+            atualizarDiagnostico(servidor, metricaRam, statusMetrica, crescimento, tempoAteCritico);
+        }
+
+        function aplicarStatusKpi(id, status) {
+            var card = document.getElementById(id);
+            if (status) card.setAttribute("data-status", status);
+            else card.removeAttribute("data-status");
+        }
+
+        function statusPorLimites(valor, limAlerta, limCritico) {
+            if (valor === null || isNaN(valor)) return null;
+            if (valor >= limCritico) return "critical";
+            if (valor >= limAlerta)  return "alert";
+            return "normal";
+        }
+
+        function statusDoCrescimento(taxa) {
+            if (taxa >= 2)   return "critical";
+            if (taxa >= 0.5) return "alert";
+            return "normal";
+        }
+
+        function statusDoTempo(texto) {
+            if (texto === "Limite atingido") return "critical";
+            var m = /^(\d+)h/.exec(texto);
+            if (!m) return "normal";
+            var horas = Number(m[1]);
+            if (horas < 6)  return "critical";
+            if (horas < 12) return "alert";
+            return "normal";
+        }
+
+        function calcularTaxaCrescimento(historico) {
+            if (!historico || historico.length < 2) return 0;
+            var ordenado = historico
+                .map(function (h) {
+                    var d = dataLocal(h.criado_em);
+                    return d ? { valor: Number(h.valor), data: d } : null;
+                })
+                .filter(Boolean)
+                .sort(function (a, b) { return a.data - b.data; });
+
+            if (ordenado.length < 2) return 0;
+            var primeiro = ordenado[0];
+            var ultimo   = ordenado[ordenado.length - 1];
+            var horas = (ultimo.data - primeiro.data) / 3600000;
+            if (horas <= 0) return 0;
+            return (ultimo.valor - primeiro.valor) / horas;
+        }
+
+        function calcularTempoAteLimite(usoAtual, limiteCritico, crescimento) {
+            if (usoAtual !== null && limiteCritico !== null && usoAtual >= limiteCritico) return "Limite atingido";
+            if (usoAtual === null || limiteCritico === null || crescimento <= 0) {
+                return "Mais de 24h";
+            }
+            var restante = limiteCritico - usoAtual;
+            if (restante <= 0) return "Limite atingido";
+            var horas = restante / crescimento;
+            if (horas >= 24) return "Mais de 24h";
+            var h = Math.floor(horas);
+            var m = Math.round((horas - h) * 60);
+            if (m === 60) { h += 1; m = 0; }
+            return h + "h " + (m < 10 ? "0" + m : m) + "min";
+        }
+
+        function atualizarDiagnostico(servidor, metricaRam, statusMetrica, crescimento, tempoAteCritico) {
+            var titulo = document.getElementById("diagnosticTitle");
+            var texto  = document.getElementById("diagnosticText");
+            var indicador = document.getElementById("diagnosticIndicator");
+
+            if (!servidor || !metricaRam) {
+                titulo.textContent = "Sem dados para diagnóstico";
+                texto.textContent  = "Não há leitura de RAM disponível para este servidor no intervalo selecionado.";
+                indicador.className = "diagnostic-indicator";
+                return;
+            }
+
+            indicador.className = "diagnostic-indicator " + statusMetrica.status;
+            titulo.textContent = statusMetrica.status === "critical"
+                ? "Utilização crítica de memória"
+                : statusMetrica.status === "alert"
+                    ? "Atenção ao crescimento do consumo"
+                    : "Comportamento estável";
+
+            texto.textContent =
+                "Uso atual em " + formatarPercent(metricaRam.valor)
+                + " com tendência de " + (crescimento >= 0 ? "+" : "") + formatoValor.format(crescimento)
+                + " p.p./hora. Estimativa até o limite crítico: " + tempoAteCritico + ".";
+        }
+
+        /* ==========================================================
+         * COMPARATIVO ENTRE SERVIDORES
+         * ========================================================== */
+        function atualizarComparativo() {
+            listaComparativo.replaceChildren();
+
+            if (!dadosDashboard.servidores.length) {
+                var vazio = document.createElement("p");
+                vazio.className = "manager-empty";
+                vazio.textContent = "Nenhum servidor cadastrado.";
+                listaComparativo.append(vazio);
+                return;
+            }
+
+            dadosDashboard.servidores.forEach(function (servidor) {
+                var metricaRam = obterMetricaRam(servidor);
+                var valor = metricaRam && metricaRam.valor !== null ? Number(metricaRam.valor) : null;
+                var severidade = severidadeDaMetrica(metricaRam);
+                var selecionado = String(servidor.id) === String(servidorSelecionadoId);
+
+                var item = document.createElement("button");
+                item.type = "button";
+                item.className = "comparison-item" + (selecionado ? " selected" : "");
+                item.dataset.serverId = servidor.id;
+                item.setAttribute("aria-pressed", String(selecionado));
+
+                item.innerHTML =
+                    '<div class="comparison-info">'
+                    + '<span class="comparison-name"></span>'
+                    + '<span class="comparison-role"></span>'
+                    + '</div>'
+                    + '<div class="comparison-metric">'
+                    + '<strong>' + formatarPercent(valor) + '</strong>'
+                    + '<div class="progress-track">'
+                    + '<span class="progress-fill ' + fillClass(severidade.status) + '" style="width:'
+                    + (valor === null ? 0 : Math.min(100, valor)) + '%"></span>'
+                    + '</div>'
+                    + '</div>'
+                    + '<span class="mini-status ' + miniStatusClass(severidade.status) + '">'
+                    + severidade.texto + '</span>';
+
+                // Textos vindos do banco entram como texto puro, nunca como HTML
+                item.querySelector(".comparison-name").textContent = servidor.hostname || "—";
+                item.querySelector(".comparison-role").textContent =
+                    servidor.responsabilidade || servidor.localizacao || "—";
+
+                item.addEventListener("click", function () {
+                    servidorSelecionadoId = String(servidor.id);
+                    servidorSelect.value = servidorSelecionadoId;
+                    carregarDashboard();
+                });
+
+                listaComparativo.append(item);
+            });
+
+            var contador = document.querySelector(".small-counter");
+            if (contador) {
+                contador.textContent = dadosDashboard.servidores.length + " servidores";
+            }
+        }
+
+        function fillClass(status) {
+            if (status === "critical") return "critical-fill";
+            if (status === "alert")    return "alert-fill";
+            return "normal-fill";
+        }
+
+        function miniStatusClass(status) {
+            if (status === "critical") return "critical-text";
+            if (status === "alert")    return "alert-text";
+            return "normal-text";
+        }
+
+        /* ==========================================================
+         * GRÁFICO
+         * ========================================================== */
+        function atualizarGrafico() {
+            if (graficoRam) {
+                graficoRam.destroy();
+                graficoRam = null;
+            }
+
+            var servidor = obterServidorSelecionado();
+            var metricaRam = obterMetricaRam(servidor);
+
+            if (!metricaRam) {
+                document.getElementById("chartLastUpdate").textContent =
+                    "Sem leitura de RAM para este servidor.";
+                return;
+            }
+
+            if (typeof Chart === "undefined") {
+                document.getElementById("chartLastUpdate").textContent =
+                    "Não foi possível carregar o gráfico.";
+                return;
+            }
+
+            var historico = (dadosDashboard.historico || [])
+                .map(function (h) {
+                    var d = dataLocal(h.criado_em);
+                    return d ? { valor: Number(h.valor), data: d } : null;
+                })
+                .filter(Boolean)
+                .sort(function (a, b) { return a.data - b.data; });
+
+            if (!historico.length) {
+                document.getElementById("chartLastUpdate").textContent =
+                    "Nenhuma leitura encontrada no intervalo selecionado.";
+                return;
+            }
+
+            var labels = historico.map(function (p) {
+                return p.data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            });
+
+            var valoresReais = historico.map(function (p) { return p.valor; });
+            var ultimoValor  = valoresReais[valoresReais.length - 1];
+            var crescimento  = calcularTaxaCrescimento(dadosDashboard.historico);
+
+            var projecao = new Array(historico.length - 1).fill(null).concat([ultimoValor]);
+            // Cada ponto projetado usa o mesmo espaçamento (em horas) das leituras
+            var n = historico.length;
+            var passo = n > 1 ? (historico[n - 1].data - historico[n - 2].data) / 3600000 : 1;
+            for (var i = 1; i <= 4; i++) {
+                projecao.push(Math.max(0, Math.min(100, ultimoValor + crescimento * passo * i)));
+            }
+
+            var valoresReaisComGap = valoresReais.concat([null, null, null, null]);
+            var labelsComProjecao  = labels.concat(["", "", "", ""]);
+
+            var limiteAlerta  = metricaRam.limite_alerta  !== null && metricaRam.limite_alerta  !== undefined
+                ? Number(metricaRam.limite_alerta)  : 80;
+            var limiteCritico = metricaRam.limite_critico !== null && metricaRam.limite_critico !== undefined
+                ? Number(metricaRam.limite_critico) : 90;
+            var linhaAlerta   = new Array(labelsComProjecao.length).fill(limiteAlerta);
+            var linhaCritica  = new Array(labelsComProjecao.length).fill(limiteCritico);
+
+            graficoRam = new Chart(document.getElementById("ramHistoryChart"), {
+                type: "line",
+                data: {
+                    labels: labelsComProjecao,
+                    datasets: [
+                        {
+                            label: "Dados reais",
+                            data: valoresReaisComGap,
+                            borderColor: "#2878ff",
+                            backgroundColor: "rgba(40, 120, 255, 0.10)",
+                            borderWidth: 2.5,
+                            pointRadius: 2,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: "#2878ff",
+                            fill: true,
+                            tension: 0.35,
+                            spanGaps: false
+                        },
+                        {
+                            label: "Projeção",
+                            data: projecao,
+                            borderColor: "#8b91a5",
+                            borderWidth: 2,
+                            borderDash: [6, 5],
+                            pointRadius: 0,
+                            tension: 0.35,
+                            fill: false
+                        },
+                        {
+                            label: "Limite de alerta",
+                            data: linhaAlerta,
+                            borderColor: "#ed9a32",
+                            borderWidth: 1.5,
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "Limite crítico",
+                            data: linhaCritica,
+                            borderColor: "#e05252",
+                            borderWidth: 1.5,
+                            borderDash: [4, 4],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: "index" },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: "#101b35",
+                            padding: 12,
+                            titleFont: { family: "Inter" },
+                            bodyFont: { family: "Inter" },
+                            callbacks: {
+                                label: function (context) {
+                                    return context.dataset.label + ": "
+                                        + (context.parsed.y === null
+                                            ? "—"
+                                            : formatarPercent(context.parsed.y));
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: "#8a93a8",
+                                font: { family: "Inter", size: 10 },
+                                maxTicksLimit: 12
+                            },
+                            border: { display: false }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20,
+                                color: "#8a93a8",
+                                font: { family: "Inter", size: 10 },
+                                callback: function (v) { return v + "%"; }
+                            },
+                            grid: { color: "#edf0f5" },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById("chartLastUpdate").textContent =
+                "Última atualização: agora · " + historico.length + " leituras";
+        }
+
+        /* ==========================================================
+         * RENDER
+         * ========================================================== */
+        function renderizarDashboard() {
+            preencherServidores();
+            atualizarServidorSelecionado();
+            atualizarComparativo();
+            atualizarGrafico();
+
+            var servidor = obterServidorSelecionado();
+            document.getElementById("data-status").textContent = !servidor
+                ? "Nenhum servidor selecionado."
+                : !obterMetricaRam(servidor)
+                    ? "Componente de RAM não cadastrado no banco para este servidor."
+                    : "Dados consultados no banco de dados.";
+        }
+
+        /* ==========================================================
+         * CARREGAMENTO E AUTO-REFRESH
+         * ========================================================== */
+      function carregarDashboard() {
+    var requisicaoId = ++identificadorRequisicao;
+    if (atualizacaoAgendada) clearTimeout(atualizacaoAgendada);
+
+    // Pega a empresa fresca do sessionStorage a cada tentativa
+    var empresaAtual = sessionStorage.getItem("empresa");
+    
+    if (!empresaAtual || !empresaAtual.trim()) {
+        // Passa o tipo "sessao" para mudar o botão para "Fazer login"
+        exibirErro(new Error("Sessão não identificada. Faça login novamente para acessar o dashboard."), "sessao");
+        return;
+    }
+    
+    empresa = empresaAtual; // Atualiza a variável global
+
+    return requisitarDashboard().then(function (dados) {
+        if (requisicaoId !== identificadorRequisicao) return;
+        dadosDashboard = dados;
+
+        if (!servidorSelecionadoId && dadosDashboard.servidores.length) {
+            servidorSelecionadoId = String(dadosDashboard.servidores[0].id);
+            return requisitarDashboard().then(function (dadosComHistorico) {
+                if (requisicaoId !== identificadorRequisicao) return;
+                dadosDashboard = dadosComHistorico;
+                limparErro();
+                renderizarDashboard();
+                atualizacaoAgendada = setTimeout(carregarDashboard, 30000);
+            });
+        }
+
+        limparErro();
+        renderizarDashboard();
+        atualizacaoAgendada = setTimeout(carregarDashboard, 30000);
+    }).catch(function (erro) {
+        if (requisicaoId !== identificadorRequisicao) return;
+        console.error("Erro ao carregar dashboard de RAM:", erro);
+        
+        // Se o backend retornar erro de "Empresa não informada", trata como sessão
+        var isErroSessao = erro.message.indexOf("Empresa") !== -1;
+        exibirErro(
+            new Error(isErroSessao ? "Sessão expirada. Faça login novamente." : "Não foi possível carregar os dados do banco. Verifique a conexão."),
+            isErroSessao ? "sessao" : "conexao"
+        );
+    });
+}
+
+        /* ==========================================================
+         * RELATÓRIO EM PDF
+         * ========================================================== */
+        function criarElemento(pai, tag, texto) {
+            var el = document.createElement(tag);
+            if (texto !== undefined) el.textContent = texto;
+            pai.append(el);
+            return el;
+        }
+
+        function criarTabela(pai, linhas) {
+            var tabela = criarElemento(pai, "table");
+            linhas.forEach(function (linha) {
+                var tr = criarElemento(tabela, "tr");
+                linha.forEach(function (celula) { criarElemento(tr, "td", celula); });
+            });
+        }
+
+        function textoDe(id) {
+            return document.getElementById(id).textContent.trim();
+        }
+
+        function gerarRelatorio() {
+            var servidor = obterServidorSelecionado();
+            var metrica = obterMetricaRam(servidor);
+            if (!metrica || metrica.valor === null) {
+                alert("Não há dados de RAM para gerar o relatório deste servidor.");
+                return;
+            }
+
+            var anterior = document.getElementById("print-report");
+            if (anterior) anterior.remove();
+
+            var relatorio = criarElemento(document.body, "section");
+            relatorio.id = "print-report";
+
+            var severidade = severidadeDaMetrica(metrica);
+            var temTendencia = (dadosDashboard.historico || []).length >= 2;
+            var crescimento = calcularTaxaCrescimento(dadosDashboard.historico);
+
+            criarElemento(relatorio, "h1", "OPTIKUS · Relatório de memória RAM");
+            criarElemento(relatorio, "p",
+                "Gerado em " + new Date().toLocaleString("pt-BR") + " · Empresa: " + empresa);
+
+            criarElemento(relatorio, "h2", "Servidor analisado");
+            criarTabela(relatorio, [
+                ["Nome", servidor.hostname || "—"],
+                ["IP", servidor.ip || "—"],
+                ["Função", servidor.responsabilidade || "—"],
+                ["Situação", textoDe("serverStatus")],
+                ["Última leitura", metrica.criado_em
+                    ? dataLocal(metrica.criado_em).toLocaleString("pt-BR") : "—"]
+            ]);
+
+            criarElemento(relatorio, "h2", "Indicadores (últimas " + intervaloHoras + " horas)");
+            criarTabela(relatorio, [
+                ["Utilização atual", formatarPercent(metrica.valor)],
+                ["Média no período", textoDe("averageUsage")],
+                ["Pico no período", formatarPercent(metrica.pico_periodo)],
+                ["Limite de alerta", formatarPercent(metrica.limite_alerta)],
+                ["Limite crítico", formatarPercent(metrica.limite_critico)],
+                ["Taxa de crescimento", temTendencia ? textoDe("growthRate") + " p.p./hora" : "Sem leituras suficientes"],
+                ["Tempo até o limite crítico", temTendencia ? textoDe("criticalTime") : "Sem leituras suficientes"]
+            ]);
+
+            criarElemento(relatorio, "h2", "Análise descritiva");
+            var tendencia = !temTendencia
+                ? "Não há leituras suficientes no período para indicar uma tendência."
+                : crescimento > 0 ? "O consumo apresenta tendência de alta."
+                : crescimento < 0 ? "O consumo apresenta tendência de queda."
+                : "O consumo se manteve estável.";
+            criarElemento(relatorio, "p",
+                "O servidor " + servidor.hostname + " está utilizando "
+                + formatarPercent(metrica.valor) + " da memória RAM, com classificação \""
+                + severidade.texto + "\". " + tendencia);
+            criarElemento(relatorio, "p", "Recomendação: " + (
+                severidade.status === "critical"
+                    ? "agir imediatamente, identificando os processos que mais consomem memória."
+                    : severidade.status === "alert"
+                        ? "acompanhar de perto e investigar os processos que mais consomem memória."
+                        : "manter o monitoramento de rotina."));
+
+            if (graficoRam) {
+                criarElemento(relatorio, "h2", "Histórico e projeção");
+                graficoRam.stop();
+                graficoRam.update("none");
+                var imagem = criarElemento(relatorio, "img");
+                imagem.alt = "Gráfico de utilização de RAM";
+                imagem.src = graficoRam.toBase64Image();
+                criarElemento(relatorio, "p",
+                    "Azul: dados reais · Cinza: projeção · Laranja: alerta · Vermelho: crítico");
+            }
+
+            criarElemento(relatorio, "h2", "Comparativo entre servidores");
+            criarTabela(relatorio, dadosDashboard.servidores.map(function (s) {
+                var m = obterMetricaRam(s);
+                return [s.hostname || "—", formatarPercent(m ? m.valor : null), severidadeDaMetrica(m).texto];
+            }));
+
+            var tituloOriginal = document.title;
+            document.title = "Relatorio_RAM_" + servidor.hostname;
+            window.addEventListener("afterprint", function () {
+                document.title = tituloOriginal;
+                relatorio.remove();
+            }, { once: true });
+
+            var imagens = Array.prototype.map.call(
+                relatorio.querySelectorAll("img"), function (img) { return img.decode(); });
+            Promise.all(imagens).catch(function () {}).then(function () { window.print(); });
+        }
+
+        document.getElementById("reportButton").addEventListener("click", gerarRelatorio);
+
+        /* ==========================================================
+         * EVENTOS
+         * ========================================================== */
+        servidorSelect.addEventListener("change", function () {
+            servidorSelecionadoId = servidorSelect.value;
+            carregarDashboard();
+        });
+
+        periodSelect.addEventListener("change", function () {
+            intervaloHoras = Number(periodSelect.value) || 24;
+            carregarDashboard();
+        });
+
+        refreshButton.addEventListener("click", function () {
+            refreshButton.classList.add("rotating");
+            carregarDashboard();
+            setTimeout(function () { refreshButton.classList.remove("rotating"); }, 600);
+        });
+
+       
+
+        if (typeof Chart === "undefined") {
+            exibirErro(new Error("Não foi possível carregar o componente de gráficos."));
+        }
+
+        /* ==========================================================
+         * INICIALIZAÇÃO
+         * ========================================================== */
+        carregarDashboard();
+        if (window.lucide) lucide.createIcons();
+    });
+    </script>
+
+</body>
+</html>
