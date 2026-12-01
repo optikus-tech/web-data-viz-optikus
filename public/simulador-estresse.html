@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dimensione a capacidade estimada de servidores de CFTV com telemetria e perfis editáveis.">
+  <title>Simulador de Estresse | Optikus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="./img/svg/favicon.svg" type="image/x-icon">
+  <link rel="stylesheet" href="./css/dashboard-admin.css">
+  <link rel="stylesheet" href="./css/simulador-estresse.css">
+  <script src="./js/admin-sidebar.js" defer></script>
+  <script src="./js/simulador-capacidade-model.js" defer></script>
+  <script src="./js/simulador-estresse.js" defer></script>
+</head>
+
+<body class="simulator-body">
+  <aside class="sidebar" data-admin-sidebar></aside>
+
+  <main class="simulator-main">
+    <header class="simulator-heading">
+      <div>
+        <h1>Simulador de Estresse</h1>
+        <p>Dimensione uma operação a partir do servidor selecionado e do perfil técnico associado.</p>
+      </div>
+      <div class="simulator-heading-actions">
+        <span class="demo-tag">Catálogo de equipamentos</span>
+        <button class="button button-outline methodology-trigger" type="button" aria-haspopup="dialog">
+          <span aria-hidden="true">ⓘ</span>
+          Como funciona
+        </button>
+      </div>
+    </header>
+
+    <section class="scenario-panel" aria-labelledby="scenario-heading">
+      <div class="panel-heading">
+        <h2 id="scenario-heading">Configuração do cenário</h2>
+        <span>A simulação não altera os servidores.</span>
+      </div>
+
+      <form id="scenario-form">
+        <div class="scenario-selects">
+          <label class="field">
+            <span>Servidor de referência</span>
+            <select id="server-select" name="server"></select>
+          </label>
+
+          <label class="field">
+            <span>Quantidade de equipamentos com o mesmo perfil</span>
+            <div class="stepper">
+              <button type="button" class="stepper-button" data-step="-1" data-target="equipment-count"
+                aria-label="Diminuir quantidade de equipamentos">−</button>
+              <input id="equipment-count" name="equipmentCount" type="number" min="1" max="10000" step="1" value="1"
+                inputmode="numeric">
+              <button type="button" class="stepper-button" data-step="1" data-target="equipment-count"
+                aria-label="Aumentar quantidade de equipamentos">+</button>
+            </div>
+          </label>
+        </div>
+        <div class="model-capacity-summary" id="model-capacity-summary" aria-live="polite">
+          Selecione um servidor para carregar automaticamente seu perfil técnico.
+        </div>
+
+        <div class="scenario-inputs">
+          <div class="field">
+            <label for="current-load">Câmeras atuais por equipamento</label>
+            <input id="current-load" class="scenario-baseline-input" type="number" readonly aria-readonly="true">
+            <small>linha de base cadastrada pelo Admin para este servidor</small>
+          </div>
+
+          <div class="field">
+            <label for="added-cameras">Câmeras adicionais por equipamento</label>
+            <div class="stepper">
+              <button type="button" class="stepper-button" data-step="-1" data-target="added-cameras"
+                aria-label="Diminuir câmeras adicionais">−</button>
+              <input id="added-cameras" name="addedCameras" type="number" min="0" max="1000000" step="1" value="0"
+                inputmode="numeric">
+              <button type="button" class="stepper-button" data-step="1" data-target="added-cameras"
+                aria-label="Aumentar câmeras adicionais">+</button>
+            </div>
+            <small>distribuídas igualmente entre os equipamentos</small>
+          </div>
+
+          <div class="field">
+            <label for="current-operators">Operadores atuais por equipamento</label>
+            <input id="current-operators" class="scenario-baseline-input" type="number" readonly aria-readonly="true">
+            <small>linha de base cadastrada pelo Admin para este servidor</small>
+          </div>
+
+          <div class="field">
+            <label for="added-operators">Operadores adicionais por equipamento</label>
+            <div class="stepper">
+              <button type="button" class="stepper-button" data-step="-1" data-target="added-operators"
+                aria-label="Diminuir operadores adicionais">−</button>
+              <input id="added-operators" name="addedOperators" type="number" min="0" max="1000000" step="1" value="0"
+                inputmode="numeric">
+              <button type="button" class="stepper-button" data-step="1" data-target="added-operators"
+                aria-label="Aumentar operadores adicionais">+</button>
+            </div>
+            <small>distribuídos igualmente entre os equipamentos</small>
+          </div>
+
+          <div class="total-card" aria-live="polite">
+            <span>Total da operação projetada</span>
+            <strong id="estimated-total">0 câmeras</strong>
+            <small id="estimated-growth">0 operadores</small>
+          </div>
+
+          <div class="scenario-actions">
+            <button class="button button-outline" id="reset-button" type="button">
+              <span aria-hidden="true">↻</span>
+              Restaurar padrão
+            </button>
+            <button class="button button-primary" id="run-button" type="submit">
+              <span aria-hidden="true">▶</span>
+              Calcular capacidade
+            </button>
+          </div>
+        </div>
+        <p id="scenario-status" class="scenario-status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="results-heading">
+        <div class="results-title">
+          <h2 id="results-heading">Resultados da projeção</h2>
+          <span id="overall-status" class="status-badge status-unavailable">Carregando</span>
+        </div>
+        <span class="status-context">Recursos projetados por equipamento</span>
+        <p id="projection-summary">Carregando modelo e dados do equipamento de referência...</p>
+      </div>
+
+      <div class="metric-cards" id="metric-cards" aria-live="polite"></div>
+
+      <div class="results-layout">
+        <section class="result-card comparison-card" aria-labelledby="comparison-heading">
+          <div class="result-card-heading">
+            <h3 id="comparison-heading">Atual × projetado</h3>
+            <div class="chart-legend" aria-label="Legenda">
+              <span><i class="legend-swatch legend-current"></i>Atual</span>
+              <span><i class="legend-swatch legend-projection"></i>Projeção</span>
+            </div>
+          </div>
+          <div id="comparison-chart" class="comparison-chart" role="img"
+            aria-label="Gráfico comparando métricas atuais e projetadas"></div>
+          <div class="chart-scale" aria-hidden="true">
+            <span>0%</span><span>50%</span><span>100%</span>
+          </div>
+          <p class="chart-note">As linhas verticais indicam os limites de alerta e crítico.</p>
+        </section>
+
+        <section class="result-card risk-card" aria-labelledby="risk-heading">
+          <h3 id="risk-heading">Leitura do risco estimado</h3>
+          <p id="risk-diagnosis"></p>
+          <div class="risk-callout" id="risk-callout"></div>
+          <button class="text-link methodology-trigger" type="button" aria-haspopup="dialog">
+            Entenda as faixas e os limites <span aria-hidden="true">→</span>
+          </button>
+        </section>
+      </div>
+      <p class="results-footnote">A projeção usa a telemetria do servidor selecionado e o perfil técnico associado. Padrões estimados são identificados na metodologia; a carga pressupõe distribuição uniforme entre equipamentos com o mesmo perfil.</p>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="methodology-modal" hidden>
+    <section class="methodology-modal" role="dialog" aria-modal="true" aria-labelledby="methodology-title"
+      aria-describedby="methodology-description">
+      <header class="modal-heading">
+        <div>
+          <span class="modal-eyebrow">GUIA DO SIMULADOR</span>
+          <h2 id="methodology-title">Como ler esta projeção</h2>
+        </div>
+        <div class="modal-heading-actions">
+          <span class="modal-reading-time">Leitura de 3 minutos</span>
+          <button class="modal-close" type="button" aria-label="Fechar explicação">×</button>
+        </div>
+      </header>
+      <div class="modal-content" id="methodology-description">
+        <p class="modal-intro">
+          <span class="modal-intro-icon" aria-hidden="true">i</span>
+          <span>CPU, RAM e disco usam a última captura do servidor selecionado e o perfil técnico associado a ele. Os valores padrão são estimativas de planejamento claramente identificadas e podem ser editados pelo Admin. A carga é distribuída igualmente entre equipamentos com o mesmo perfil; a simulação não altera a infraestrutura.</span>
+        </p>
+
+        <section class="methodology-block">
+          <h3><span class="methodology-step">01</span> Projeção por equipamento</h3>
+          <p>CPU e RAM partem da leitura atual e somam os custos medidos por câmera e por operador ativo.</p>
+          <div class="methodology-formulas">
+            <p>CPU/RAM projetadas = uso atual + Δ câmeras × custo/câmera + Δ operadores ativos × custo/operador</p>
+            <p>Armazenamento total (TB) = bitrate (Mbps) × 10,8 × retenção (dias) × câmeras ÷ 1.000</p>
+            <p>Rede RX/TX considera o bitrate, o overhead configurado e a quantidade de fluxos simultâneos.</p>
+          </div>
+          <p id="benchmark-source-note" class="methodology-weights"></p>
+        </section>
+
+        <section class="methodology-block capacity-methodology">
+          <h3><span class="methodology-step">02</span> Capacidade do conjunto</h3>
+          <p>A capacidade estimada por equipamento é limitada pelo primeiro recurso a atingir seu alvo operacional e pelo número de canais IP publicado para o modelo. A capacidade total multiplica esse limite pela quantidade de equipamentos selecionada.</p>
+          <p>O dimensionamento pressupõe equipamentos equivalentes e distribuição uniforme. Se a carga exceder a capacidade por unidade, o simulador estima quantos equipamentos seriam necessários; não calcula valores de investimento.</p>
+        </section>
+
+        <section class="methodology-block">
+          <h3><span class="methodology-step">03</span> Risco e interpretação</h3>
+          <div class="risk-levels">
+            <div class="risk-level risk-level-ok">
+              <strong><i aria-hidden="true"></i>Dentro do limite</strong>
+              <span>Abaixo do alerta</span>
+            </div>
+            <div class="risk-level risk-level-attention">
+              <strong><i aria-hidden="true"></i>Atenção</strong>
+              <span>Entre alerta e crítico</span>
+            </div>
+            <div class="risk-level risk-level-critical">
+              <strong><i aria-hidden="true"></i>Risco crítico</strong>
+              <span>No limite crítico ou acima</span>
+            </div>
+          </div>
+          <p class="risk-methodology-summary">O status considera o maior risco projetado entre CPU, RAM, disco, rede e GPU quando configurada; atingir ou exceder os canais IP nominais também sinaliza o limite do modelo.</p>
+          <p class="risk-methodology-note">Rede e GPU são estimativas de capacidade configurada; não há telemetria de rede/GPU conectada neste momento. A precisão depende da qualidade dos benchmarks informados.</p>
+          <p id="server-thresholds-note" class="thresholds-note"></p>
+        </section>
+      </div>
+      <footer class="modal-footer">
+        <button class="button button-primary modal-close-button" type="button">Entendi</button>
+      </footer>
+    </section>
+  </div>
+</body>
+
+</html>
