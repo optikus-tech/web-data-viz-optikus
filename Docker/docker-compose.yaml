@@ -1,14 +1,22 @@
+name: optikus
+
 services:
   bd:
-    image: namikazex/optikus-bd:latest
-    container_name: bd
+    image: optikus-bd:local
+    command: --mysql-native-password=ON
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile.bd
     environment:
-      MYSQL_ROOT_PASSWORD: optikus_senha
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.docker}
+      MYSQL_ROOT_HOST: "%"
       MYSQL_DATABASE: optikus
     ports:
-      - "3306:3306"
+      - "${DB_HOST_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -16,13 +24,19 @@ services:
     restart: unless-stopped
 
   site:
-    image: namikazex/optikus-site:latest
-    container_name: optikus-site
+    image: optikus-site:local
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    init: true
     env_file:
-      - ../.env.dev
+      - ../.env
     ports:
-      - "3333:3333"
+      - "${APP_HOST_PORT:-8080}:8080"
     depends_on:
       bd:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  mysql_data:
