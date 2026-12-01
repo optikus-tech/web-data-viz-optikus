@@ -117,6 +117,10 @@ function listar(empresa) {
           servidor.ip,
           equipamento.mac_address,
           servidor.responsabilidade,
+          servidor.id_modelo_servidor,
+          modelo_servidor.fabricante AS modelo_fabricante,
+          modelo_servidor.modelo AS modelo_nome,
+          modelo_servidor.canais_video AS modelo_canais_video,
           servidor.sistema_operacional,
           servidor.versao_so,
           CASE
@@ -141,10 +145,11 @@ function listar(empresa) {
         JOIN equipamento ON servidor.id_equipamento = equipamento.id
         JOIN localidade ON servidor.id_local = localidade.id
         JOIN empresa ON equipamento.id_empresa = empresa.id
+        LEFT JOIN modelo_servidor
+          ON modelo_servidor.id = servidor.id_modelo_servidor
         WHERE empresa.razao_social = ?
         ORDER BY hostname;
         `;
-
 
   return database.executar(instrucaoSql, [empresa]);
 }
@@ -299,6 +304,69 @@ function obterDadosRede(empresa, idServidor, intervaloMinutos) {
         };
       })
     };
+  });
+}
+
+function listarModelos(responsabilidade) {
+  var instrucaoSql = `
+    SELECT id, fabricante, modelo, responsabilidade, canais_video,
+      cpu_cores_total, ram_total_gb, armazenamento_total_tb,
+      rede_rx_mbps, rede_tx_mbps, gpu_total_tflops,
+      fonte_especificacao, url_fonte
+    FROM modelo_servidor
+    WHERE ativo = 1
+      AND (? IS NULL OR responsabilidade = ?)
+    ORDER BY fabricante, canais_video DESC, modelo;
+  `;
+
+  return database.executar(instrucaoSql, [responsabilidade || null, responsabilidade || null])
+    .then(function (modelos) {
+      return modelos.map(function (modelo) {
+        [
+          "id",
+          "canais_video",
+          "cpu_cores_total",
+          "ram_total_gb",
+          "armazenamento_total_tb",
+          "rede_rx_mbps",
+          "rede_tx_mbps",
+          "gpu_total_tflops"
+        ].forEach(function (campo) {
+          modelo[campo] = modelo[campo] === null || modelo[campo] === undefined
+            ? null
+            : Number(modelo[campo]);
+        });
+        return modelo;
+      });
+    });
+}
+
+function obterModelo(idModelo) {
+  return database.executar(`
+    SELECT id, fabricante, modelo, responsabilidade, canais_video,
+      cpu_cores_total, ram_total_gb, armazenamento_total_tb,
+      rede_rx_mbps, rede_tx_mbps, gpu_total_tflops,
+      fonte_especificacao, url_fonte
+    FROM modelo_servidor
+    WHERE id = ? AND ativo = 1;
+  `, [idModelo]).then(function (modelos) {
+    if (!modelos.length) return null;
+    var modelo = modelos[0];
+    [
+      "id",
+      "canais_video",
+      "cpu_cores_total",
+      "ram_total_gb",
+      "armazenamento_total_tb",
+      "rede_rx_mbps",
+      "rede_tx_mbps",
+      "gpu_total_tflops"
+    ].forEach(function (campo) {
+      modelo[campo] = modelo[campo] === null || modelo[campo] === undefined
+        ? null
+        : Number(modelo[campo]);
+    });
+    return modelo;
   });
 }
 
@@ -503,17 +571,22 @@ function cadastrar(dados) {
   var instrucaoSql = `
     INSERT INTO servidor
       (id_equipamento, hostname, ip, sistema_operacional,
-       versao_so, responsabilidade, id_local)
-    SELECT equipamento.id, ?, ?, ?, ?, ?, localidade.id
+       versao_so, responsabilidade, id_local, id_modelo_servidor)
+    SELECT equipamento.id, ?, ?, ?, ?, ?, localidade.id, modelo_servidor.id
     FROM equipamento
     JOIN empresa ON equipamento.id_empresa = empresa.id
     JOIN localidade ON localidade.id = ? AND localidade.id = empresa.localidadeId
+    LEFT JOIN modelo_servidor
+      ON modelo_servidor.id = ?
+      AND modelo_servidor.responsabilidade = ?
+      AND modelo_servidor.ativo = 1
     WHERE equipamento.numero_serie = ?
       AND empresa.razao_social = ?
       AND NOT EXISTS (
         SELECT 1 FROM servidor
         WHERE servidor.id_equipamento = equipamento.id
-      );`;
+      )
+      AND (? <> 'NVR' OR modelo_servidor.id IS NOT NULL);`;
 
   return database.executarTransacao(function (transacao) {
     return transacao.executar(instrucaoSql, [
@@ -523,8 +596,11 @@ function cadastrar(dados) {
       dados.versaoSo,
       dados.responsabilidade,
       dados.idLocal,
+      dados.idModelo,
+      dados.responsabilidade,
       dados.numeroSerie,
-      dados.empresa
+      dados.empresa,
+      dados.responsabilidade
     ]).then(function (resultado) {
       if (resultado.affectedRows === 0) return resultado;
       return criarMonitoramentoPadrao(
@@ -534,6 +610,33 @@ function cadastrar(dados) {
       ).then(function () {
         return resultado;
       });
+    });
+  });
+}
+
+function salvarModelo(empresa, idServidor, idModelo) {
+  return database.executarTransacao(function (transacao) {
+    return transacao.executar(`
+      SELECT servidor.id
+      FROM servidor
+      JOIN equipamento ON servidor.id_equipamento = equipamento.id
+      JOIN empresa ON equipamento.id_empresa = empresa.id
+      WHERE servidor.id = ?
+        AND servidor.responsabilidade = 'NVR'
+        AND empresa.razao_social = ?
+      FOR UPDATE;
+    `, [idServidor, empresa]).then(function (servidores) {
+      if (!servidores.length) {
+        var erroServidor = new Error("Servidor NVR não encontrado nesta empresa.");
+        erroServidor.code = "SERVIDOR_NAO_ENCONTRADO";
+        throw erroServidor;
+      }
+
+      return transacao.executar(`
+        UPDATE servidor
+        SET id_modelo_servidor = ?
+        WHERE id = ?;
+      `, [idModelo, idServidor]);
     });
   });
 }
@@ -693,13 +796,164 @@ function deletar(id, empresa) {
   return database.executar(instrucaoSql, [id, empresa]);
 }
 
+var camposConfiguracaoCapacidade = [
+  "cameras_base",
+  "operadores_base",
+  "percentual_operadores_ativos",
+  "streams_por_operador",
+  "cpu_cores_total",
+  "cpu_cores_por_camera",
+  "cpu_cores_por_operador",
+  "ram_total_gb",
+  "ram_gb_por_camera",
+  "ram_gb_por_operador",
+  "armazenamento_total_tb",
+  "bitrate_mbps_por_camera",
+  "retencao_dias",
+  "rede_rx_mbps",
+  "rede_tx_mbps",
+  "overhead_rede_pct",
+  "margem_seguranca_pct",
+  "gpu_uso_atual_pct",
+  "gpu_total_tflops",
+  "gpu_tflops_por_camera",
+  "gpu_tflops_por_operador",
+  "fonte_benchmark"
+];
+
+var camposCapacidadeFisica = [
+  "cpu_cores_total",
+  "ram_total_gb",
+  "armazenamento_total_tb",
+  "rede_rx_mbps",
+  "rede_tx_mbps",
+  "gpu_total_tflops"
+];
+
+function obterPerfilCapacidadeServidor(empresa, idServidor) {
+  var camposSelecionados = camposConfiguracaoCapacidade.map(function (campo) {
+    return camposCapacidadeFisica.includes(campo)
+      ? "COALESCE(perfil." + campo + ", padrao." + campo + ", modelo." + campo + ") AS " + campo
+      : "COALESCE(perfil." + campo + ", padrao." + campo + ") AS " + campo;
+  });
+  var instrucaoSql = `
+    SELECT servidor.id AS id_servidor,
+      servidor.hostname,
+      modelo.id AS id_modelo_servidor,
+      modelo.fabricante,
+      modelo.modelo,
+      modelo.canais_video,
+      modelo.fonte_especificacao,
+      perfil.id_servidor AS id_configuracao,
+      padrao.id_modelo_servidor AS id_padrao_modelo,
+      ${camposSelecionados.join(", ")}
+    FROM servidor
+    JOIN equipamento ON equipamento.id = servidor.id_equipamento
+    JOIN empresa ON empresa.razao_social = ?
+    JOIN modelo_servidor modelo
+      ON modelo.id = servidor.id_modelo_servidor
+      AND modelo.ativo = 1
+    LEFT JOIN simulador_perfil_capacidade_servidor perfil
+      ON perfil.id_empresa = empresa.id
+      AND perfil.id_servidor = servidor.id
+    LEFT JOIN simulador_perfil_capacidade_padrao_modelo padrao
+      ON padrao.id_modelo_servidor = modelo.id
+    WHERE servidor.id = ?
+      AND servidor.responsabilidade = 'NVR'
+      AND equipamento.id_empresa = empresa.id;
+  `;
+
+  return database.executar(instrucaoSql, [empresa, idServidor])
+    .then(function (linhas) {
+      if (!linhas.length) return null;
+
+      var configuracao = {};
+      camposConfiguracaoCapacidade.forEach(function (campo) {
+        var valor = linhas[0][campo];
+        configuracao[campo] = valor === null || valor === undefined
+          ? null
+          : campo === "fonte_benchmark"
+            ? String(valor)
+            : Number(valor);
+      });
+
+      return {
+        id_servidor: Number(linhas[0].id_servidor),
+        hostname: linhas[0].hostname,
+        id_modelo_servidor: Number(linhas[0].id_modelo_servidor),
+        fabricante: linhas[0].fabricante,
+        modelo: linhas[0].modelo,
+        canais_video: linhas[0].canais_video === null
+          ? null
+          : Number(linhas[0].canais_video),
+        perfil_configurado: linhas[0].id_configuracao !== null
+          || linhas[0].id_padrao_modelo !== null,
+        perfil_origem: linhas[0].id_configuracao !== null
+          ? "servidor"
+          : linhas[0].id_padrao_modelo !== null
+            ? "modelo"
+            : null,
+        configuracao
+      };
+    });
+}
+
+function salvarPerfilCapacidadeServidor(empresa, idServidor, configuracao) {
+  var colunas = ["id_empresa", "id_servidor"].concat(camposConfiguracaoCapacidade);
+  var placeholders = colunas.map(function () { return "?"; }).join(", ");
+  var atualizacoes = camposConfiguracaoCapacidade.map(function (campo) {
+    return campo + " = VALUES(" + campo + ")";
+  }).join(", ");
+
+  return database.executarTransacao(function (transacao) {
+    return transacao.executar(`
+      SELECT empresa.id AS id_empresa, servidor.id AS id_servidor
+      FROM servidor
+      JOIN equipamento ON equipamento.id = servidor.id_equipamento
+      JOIN empresa ON empresa.id = equipamento.id_empresa
+      JOIN modelo_servidor modelo
+        ON modelo.id = servidor.id_modelo_servidor
+        AND modelo.ativo = 1
+      WHERE servidor.id = ?
+        AND servidor.responsabilidade = 'NVR'
+        AND modelo.responsabilidade = 'NVR'
+        AND empresa.razao_social = ?
+      FOR UPDATE;
+    `, [idServidor, empresa]).then(function (servidores) {
+      if (!servidores.length) {
+        var erro = new Error("Servidor NVR não encontrado nesta empresa ou sem modelo ativo.");
+        erro.code = "SERVIDOR_NAO_ENCONTRADO";
+        throw erro;
+      }
+
+      var valores = [
+        Number(servidores[0].id_empresa),
+        Number(servidores[0].id_servidor)
+      ].concat(camposConfiguracaoCapacidade.map(function (campo) {
+        return configuracao[campo];
+      }));
+
+      return transacao.executar(`
+        INSERT INTO simulador_perfil_capacidade_servidor (${colunas.join(", ")})
+        VALUES (${placeholders})
+        ON DUPLICATE KEY UPDATE ${atualizacoes};
+      `, valores);
+    });
+  });
+}
+
 module.exports = {
   listar,
+  listarModelos,
+  obterModelo,
   obterDadosDashboard,
   listarLocalidades,
   validarNumeroSerie,
   listarLimites,
   salvarLimites,
+  obterPerfilCapacidadeServidor,
+  salvarPerfilCapacidadeServidor,
   cadastrar,
+  salvarModelo,
   deletar
 };

@@ -9,6 +9,29 @@ var responsabilidadesPermitidas = [
 ];
 var tiposLimitePermitidos = ["CPU", "Memoria", "Disco"];
 var intervalosHistoricoPermitidos = [5, 10, 30, 60];
+var camposNumericosCapacidade = {
+  cameras_base: { inteiro: true, minimo: 0, maximo: 1000000 },
+  operadores_base: { inteiro: true, minimo: 0, maximo: 1000000 },
+  percentual_operadores_ativos: { minimo: 0, maximo: 100 },
+  streams_por_operador: { minimo: 0, maximo: 1000 },
+  cpu_cores_total: { minimo: 0.01, maximo: 100000 },
+  cpu_cores_por_camera: { minimo: 0.00000001, maximo: 100000 },
+  cpu_cores_por_operador: { minimo: 0, maximo: 100000 },
+  ram_total_gb: { minimo: 0.01, maximo: 1000000 },
+  ram_gb_por_camera: { minimo: 0.00000001, maximo: 100000 },
+  ram_gb_por_operador: { minimo: 0, maximo: 100000 },
+  armazenamento_total_tb: { minimo: 0.000001, maximo: 1000000 },
+  bitrate_mbps_por_camera: { minimo: 0.0001, maximo: 100000 },
+  retencao_dias: { inteiro: true, minimo: 1, maximo: 3650 },
+  rede_rx_mbps: { minimo: 0.01, maximo: 100000000 },
+  rede_tx_mbps: { minimo: 0.01, maximo: 100000000 },
+  overhead_rede_pct: { minimo: 0, maximo: 1000 },
+  margem_seguranca_pct: { minimo: 0, maximo: 99 },
+  gpu_uso_atual_pct: { minimo: 0, maximo: 100 },
+  gpu_total_tflops: { minimo: 0.000001, maximo: 1000000 },
+  gpu_tflops_por_camera: { minimo: 0.00000001, maximo: 100000 },
+  gpu_tflops_por_operador: { minimo: 0, maximo: 100000 }
+};
 
 function validarInicioLimite(valor) {
   return typeof valor === "number"
@@ -53,6 +76,62 @@ function validarLimites(limites) {
   return validados;
 }
 
+function validarConfiguracaoCapacidade(configuracao) {
+  if (!configuracao || typeof configuracao !== "object" || Array.isArray(configuracao)) {
+    return null;
+  }
+
+  var validados = {};
+  var possuiValor = false;
+  var campos = Object.keys(camposNumericosCapacidade);
+  for (var i = 0; i < campos.length; i++) {
+    var campo = campos[i];
+    var regra = camposNumericosCapacidade[campo];
+    var valorRecebido = configuracao[campo];
+    if (valorRecebido === null || valorRecebido === undefined || valorRecebido === "") {
+      validados[campo] = null;
+      continue;
+    }
+
+    var valor = Number(valorRecebido);
+    if (!Number.isFinite(valor)
+      || (regra.inteiro && !Number.isSafeInteger(valor))
+      || valor < regra.minimo
+      || valor > regra.maximo) {
+      return null;
+    }
+    validados[campo] = valor;
+    possuiValor = true;
+  }
+
+  var fonte = configuracao.fonte_benchmark;
+  if (fonte === null || fonte === undefined || fonte === "") {
+    validados.fonte_benchmark = null;
+  } else if (typeof fonte !== "string" || fonte.trim().length > 255) {
+    return null;
+  } else {
+    validados.fonte_benchmark = fonte.trim();
+    possuiValor = true;
+  }
+
+  var gpuCamposRequeridos = [
+    "gpu_uso_atual_pct",
+    "gpu_total_tflops",
+    "gpu_tflops_por_camera"
+  ];
+  var gpuCampos = gpuCamposRequeridos.concat("gpu_tflops_por_operador");
+  var gpuConfigurado = gpuCampos.some(function (campo) {
+    return validados[campo] !== null;
+  });
+  if (gpuConfigurado && gpuCamposRequeridos.some(function (campo) {
+    return validados[campo] === null;
+  })) {
+    return null;
+  }
+
+  return possuiValor ? validados : null;
+}
+
 function obterEmpresa(req) {
   return typeof req.body.empresa === "string" ? req.body.empresa.trim() : "";
 }
@@ -68,6 +147,26 @@ function listar(req, res) {
     .catch(function (erro) {
       console.error("Erro ao listar servidores:", erro.sqlMessage || erro);
       res.status(500).send("Erro ao listar servidores.");
+    });
+}
+
+function listarModelos(req, res) {
+  var empresa = obterEmpresa(req);
+  var responsabilidade = typeof req.body.responsabilidade === "string"
+    ? req.body.responsabilidade.trim()
+    : null;
+  if (!empresa) return res.status(400).send("Empresa não informada.");
+  if (responsabilidade && !responsabilidadesPermitidas.includes(responsabilidade)) {
+    return res.status(400).send("Selecione uma responsabilidade válida.");
+  }
+
+  servidorModel.listarModelos(responsabilidade)
+    .then(function (modelos) {
+      return res.status(200).json(modelos);
+    })
+    .catch(function (erro) {
+      console.error("Erro ao listar modelos de servidor:", erro.sqlMessage || erro);
+      return res.status(500).send("Erro ao listar modelos de servidor.");
     });
 }
 
@@ -157,6 +256,50 @@ function salvarLimites(req, res) {
     });
 }
 
+function obterPerfilCapacidadeServidor(req, res) {
+  var empresa = obterEmpresa(req);
+  var idServidor = Number(req.body.id_servidor);
+  if (!empresa) return res.status(400).send("Empresa não informada.");
+  if (!Number.isSafeInteger(idServidor) || idServidor <= 0) {
+    return res.status(400).send("Informe um servidor válido.");
+  }
+
+  servidorModel.obterPerfilCapacidadeServidor(empresa, idServidor)
+    .then(function (dados) {
+      if (!dados) return res.status(404).send("Servidor NVR não encontrado nesta empresa.");
+      return res.status(200).json(dados);
+    })
+    .catch(function (erro) {
+      console.error("Erro ao consultar o perfil de capacidade do servidor:", erro.sqlMessage || erro);
+      return res.status(500).send("Erro ao consultar o perfil de capacidade do servidor.");
+    });
+}
+
+function salvarPerfilCapacidadeServidor(req, res) {
+  var empresa = obterEmpresa(req);
+  var idServidor = Number(req.body.id_servidor);
+  var configuracao = validarConfiguracaoCapacidade(req.body.configuracao);
+  if (!empresa) return res.status(400).send("Empresa não informada.");
+  if (!Number.isSafeInteger(idServidor) || idServidor <= 0) {
+    return res.status(400).send("Informe um servidor válido.");
+  }
+  if (!configuracao) {
+    return res.status(400).send("Informe valores numéricos válidos para salvar a configuração.");
+  }
+
+  servidorModel.salvarPerfilCapacidadeServidor(empresa, idServidor, configuracao)
+    .then(function () {
+      return res.status(200).json({ mensagem: "Perfil técnico do servidor salvo." });
+    })
+    .catch(function (erro) {
+      if (erro.code === "SERVIDOR_NAO_ENCONTRADO") {
+        return res.status(404).send(erro.message);
+      }
+      console.error("Erro ao salvar o perfil de capacidade do servidor:", erro.sqlMessage || erro);
+      return res.status(500).send("Erro ao salvar o perfil de capacidade do servidor.");
+    });
+}
+
 function listarLocalidades(req, res) {
   var empresa = obterEmpresa(req);
   if (!empresa) return res.status(400).send("Empresa não informada.");
@@ -201,7 +344,12 @@ function cadastrar(req, res) {
     sistemaOperacional: typeof req.body.sistema_operacional === "string" ? req.body.sistema_operacional.trim() : "",
     versaoSo: typeof req.body.versao_so === "string" ? req.body.versao_so.trim() : "",
     responsabilidade: typeof req.body.responsabilidade === "string" ? req.body.responsabilidade.trim() : "",
-    idLocal: Number(req.body.id_local)
+    idLocal: Number(req.body.id_local),
+    idModelo: req.body.id_modelo_servidor === undefined
+      || req.body.id_modelo_servidor === null
+      || req.body.id_modelo_servidor === ""
+      ? null
+      : Number(req.body.id_modelo_servidor)
   };
 
   if (!dados.empresa || !/^[A-Za-z0-9-]{4,64}$/.test(dados.numeroSerie)) {
@@ -223,20 +371,72 @@ function cadastrar(req, res) {
   if (!Number.isInteger(dados.idLocal) || dados.idLocal <= 0) {
     return res.status(400).send("Selecione uma unidade/local válido.");
   }
+  if (dados.responsabilidade === "NVR"
+    && (!Number.isSafeInteger(dados.idModelo) || dados.idModelo <= 0)) {
+    return res.status(400).send("Selecione o modelo do servidor NVR.");
+  }
+  if (dados.responsabilidade !== "NVR" && dados.idModelo !== null) {
+    return res.status(400).send("O modelo selecionado não corresponde à responsabilidade do servidor.");
+  }
 
-  servidorModel.cadastrar(dados)
-    .then(function (resultado) {
-      if (resultado.affectedRows === 0) {
-        return res.status(409).send("O número de série ou a unidade/local não está mais disponível para cadastro.");
+  var validarModelo = dados.idModelo === null
+    ? Promise.resolve(null)
+    : servidorModel.obterModelo(dados.idModelo);
+
+  validarModelo.then(function (modelo) {
+    if (dados.idModelo !== null
+      && (!modelo || modelo.responsabilidade !== dados.responsabilidade)) {
+      return res.status(400).send("Selecione um modelo ativo compatível com a responsabilidade.");
+    }
+
+    return servidorModel.cadastrar(dados)
+      .then(function (resultado) {
+        if (resultado.affectedRows === 0) {
+          return res.status(409).send("O número de série ou a unidade/local não está mais disponível para cadastro.");
+        }
+        return res.status(201).json({ mensagem: "Servidor cadastrado com sucesso." });
+      })
+      .catch(function (erro) {
+        console.error("Erro ao cadastrar servidor:", erro.sqlMessage || erro);
+        if (erro.code === "ER_DUP_ENTRY") {
+          return res.status(409).send("Esse número de série já está cadastrado.");
+        }
+        return res.status(500).send("Erro ao cadastrar servidor.");
+      });
+  }).catch(function (erro) {
+    console.error("Erro ao validar o modelo do servidor:", erro.sqlMessage || erro);
+    return res.status(500).send("Erro ao validar o modelo do servidor.");
+  });
+}
+
+function salvarModelo(req, res) {
+  var empresa = obterEmpresa(req);
+  var idServidor = Number(req.body.id_servidor);
+  var idModelo = Number(req.body.id_modelo_servidor);
+  if (!empresa) return res.status(400).send("Empresa não informada.");
+  if (!Number.isSafeInteger(idServidor) || idServidor <= 0) {
+    return res.status(400).send("Informe um servidor válido.");
+  }
+  if (!Number.isSafeInteger(idModelo) || idModelo <= 0) {
+    return res.status(400).send("Selecione um modelo NVR válido.");
+  }
+
+  servidorModel.obterModelo(idModelo)
+    .then(function (modelo) {
+      if (!modelo || modelo.responsabilidade !== "NVR") {
+        return res.status(400).send("Selecione um modelo NVR ativo.");
       }
-      return res.status(201).json({ mensagem: "Servidor cadastrado com sucesso." });
+      return servidorModel.salvarModelo(empresa, idServidor, idModelo)
+        .then(function () {
+          return res.status(200).json({ mensagem: "Modelo do servidor atualizado com sucesso." });
+        });
     })
     .catch(function (erro) {
-      console.error("Erro ao cadastrar servidor:", erro.sqlMessage || erro);
-      if (erro.code === "ER_DUP_ENTRY") {
-        return res.status(409).send("Esse número de série já está cadastrado.");
+      if (erro.code === "SERVIDOR_NAO_ENCONTRADO") {
+        return res.status(404).send(erro.message);
       }
-      return res.status(500).send("Erro ao cadastrar servidor.");
+      console.error("Erro ao atualizar o modelo do servidor:", erro.sqlMessage || erro);
+      return res.status(500).send("Erro ao atualizar o modelo do servidor.");
     });
 }
 
@@ -263,11 +463,15 @@ function deletar(req, res) {
 
 module.exports = {
   listar,
+  listarModelos,
   dashboard,
   listarLimites,
   salvarLimites,
+  obterPerfilCapacidadeServidor,
+  salvarPerfilCapacidadeServidor,
   listarLocalidades,
   validarNumeroSerie,
   cadastrar,
+  salvarModelo,
   deletar
 };
