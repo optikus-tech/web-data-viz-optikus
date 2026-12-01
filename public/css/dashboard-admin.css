@@ -944,6 +944,93 @@ tbody tr:last-child td {
     overflow-wrap: anywhere;
 }
 
+.server-model-editor {
+    display: grid;
+    gap: 10px;
+    padding: 0 24px 20px;
+}
+
+.server-model-editor[hidden],
+#grupo-modelo-servidor[hidden] {
+    display: none;
+}
+
+.server-model-editor > label {
+    color: #536d86;
+    font-weight: 600;
+}
+
+.server-model-editor .form-feedback {
+    margin: 0;
+}
+
+.server-model-editor .btn-primary {
+    justify-self: start;
+}
+
+.model-profile-modal {
+    display: flex;
+    width: min(940px, 100%);
+    flex-direction: column;
+}
+
+.model-profile-modal form {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.model-profile-modal .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.model-profile-modal .modal-footer {
+    flex: 0 0 auto;
+}
+
+.model-profile-spec-summary {
+    margin: 10px 0 16px;
+    color: #536d86;
+    font-size: 13px;
+}
+
+.model-profile-groups {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.model-profile-groups fieldset {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e4e9f0;
+    border-radius: 8px;
+}
+
+.model-profile-groups legend {
+    padding: 0 6px;
+    color: #344e68;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.model-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.model-profile-grid .form-group {
+    margin: 0;
+}
+
+.model-profile-groups .form-group > span {
+    color: #536d86;
+    font-size: 13px;
+}
+
 .user-data-modal-content {
     overflow-y: auto;
 }
