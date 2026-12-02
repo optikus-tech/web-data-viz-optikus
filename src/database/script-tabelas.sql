@@ -344,10 +344,12 @@ VALUES ('Nexus Tecnologia LTDA', '12345678000199', 'ATIVA', 1);
 -- Equipamentos autorizados na base
 INSERT INTO equipamento (numero_serie, mac_address, id_empresa)
 VALUES 
-('LEGADO-SRV-1', '00:1A:2B:3C:4D:5E', 1),
-('LEGADO-SRV-2', '00:1A:2B:3C:4D:5G', 1),
-('LEGADO-SRV-3', '00:1A:2B:3C:4D:5F', 1),
-('LEGADO-SRV-4', '00:1A:2B:3C:4D:60', 1);
+('LEGADO-SRV-1', '00:1A:2B:3C:4D:5A', 1),
+('LEGADO-SRV-2', '00:1A:2B:3C:4D:5B', 1),
+('LEGADO-SRV-3', '00:1A:2B:3C:4D:5C', 1),
+('LEGADO-SRV-4', '00:1A:2B:3C:4D:6D', 1);
+('LEGADO-SRV-5', '00:1A:2B:3C:4D:6E', 1);
+('LEGADO-SRV-6', '00:1A:2B:3C:4D:6F', 1);
 
 INSERT INTO cargo (nome, descricao, nivel_acesso, EmpresaId)
 VALUES
@@ -377,6 +379,8 @@ VALUES
 (2, 'srv-optikus-ia-01', '192.168.0.11', 'Ubuntu Server', 'Processamento de IA', 1),
 (3, 'srv-optikus-nvr-01', '192.168.0.12', 'Windows Server', 'NVR', 1),
 (4, 'srv-optikus-stream-01', '192.168.0.13', 'Ubuntu Server', 'Gateway de Streaming', 1);
+(5, 'srv-optikus-ia-02', '192.168.0.14', 'Ubuntu Server', 'Processamento de IA', 1);
+(6, 'srv-optikus-nvr-02', '192.168.0.15', 'Ubuntu Server', 'NVR', 1);
 
 UPDATE servidor 
 JOIN modelo_servidor 
