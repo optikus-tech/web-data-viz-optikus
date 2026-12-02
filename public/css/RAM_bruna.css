@@ -1101,7 +1101,7 @@
 }
 
 /* Ajuste para encaixar tudo na tela sem scroll */
-@media (min-width: 901px) and (min-height: 700px) {
+@media (min-width: 1101px) and (min-height: 760px) {
     /* Transforma o container principal em flex para preencher a altura */
     .ram-dashboard .dashboard-content.users-page {
         display: flex;
@@ -1351,7 +1351,7 @@ body.ram-dashboard,
 }
 
 /* Tudo na tela, sem rolagem (desktop com altura suficiente) */
-@media (min-width: 901px) and (min-height: 700px) {
+@media (min-width: 1101px) and (min-height: 760px) {
     .ram-dashboard .dashboard-content.users-page {
         height: calc(100vh - var(--topbar-height, 0px));
         overflow: hidden;
@@ -1419,7 +1419,7 @@ body.ram-dashboard,
 .ram-dashboard .server-controls { gap: 16px; }
 
 /* Diagnóstico em uma faixa só: título | texto | botão */
-@media (min-width: 901px) {
+@media (min-width: 1101px) {
     .ram-dashboard .diagnostic-panel {
         grid-template-columns: 205px minmax(0, 1fr) auto;
         gap: 20px;
@@ -1446,7 +1446,7 @@ body.ram-dashboard,
     }
     .ram-dashboard .report-button { margin-left: 0; padding: 10px 20px; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
     .ram-dashboard .diagnostic-info {
         display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;
         color: var(--ram-text-muted); font-size: 10px;
@@ -1458,7 +1458,7 @@ body.ram-dashboard,
 .ram-dashboard .comparison-list {
     overflow: visible !important;
 }
-@media (min-width: 901px) {
+@media (min-width: 1101px) and (min-height: 760px) {
     .ram-dashboard .comparison-list {
         flex: 1 1 0;
         min-height: 0;
@@ -1469,4 +1469,67 @@ body.ram-dashboard,
         min-height: 0;
         padding: 4px 10px;
     }
+}
+
+/* ==========================================================
+   17. RESPONSIVIDADE
+   - Acima de 1100px (e 760px de altura): tudo cabe na tela
+   - Abaixo disso: layout empilha e a página rola normalmente
+   Para desfazer, apague este bloco.
+   ========================================================== */
+.ram-dashboard .server-identification h2 { overflow-wrap: anywhere; }
+
+/* Notebooks menores */
+@media (max-width: 1300px) {
+    .ram-dashboard .kpi-value strong { font-size: 24px; }
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+    .ram-dashboard .server-panel { flex-wrap: wrap; }
+    .ram-dashboard .server-controls { flex-wrap: wrap; }
+
+    .ram-dashboard .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .ram-dashboard .chart-container { height: 280px !important; }
+    .ram-dashboard .chart-footer { flex-wrap: wrap; }
+
+    .ram-dashboard .diagnostic-panel {
+        grid-template-columns: 190px minmax(0, 1fr);
+    }
+    .ram-dashboard .diagnostic-meta {
+        grid-column: 2;
+        margin: 0;
+    }
+    .ram-dashboard .report-button { margin-left: 0; }
+}
+
+/* Celular */
+@media (max-width: 600px) {
+    .ram-dashboard .server-panel { padding: 14px; }
+    .ram-dashboard .server-controls { width: 100%; gap: 10px; }
+    .ram-dashboard .server-panel .live-indicator { font-size: 11px; }
+    .ram-dashboard .server-controls .select-wrapper { flex: 1 1 100%; order: 3; }
+    .ram-dashboard .select-wrapper select { height: 40px; }
+
+    .ram-dashboard .chart-container { height: 230px !important; }
+    .ram-dashboard .chart-footer { align-items: flex-start; }
+    .ram-dashboard .comparison-footer { flex-wrap: wrap; row-gap: 6px; }
+
+    .ram-dashboard .diagnostic-panel { grid-template-columns: 1fr; }
+    .ram-dashboard .diagnostic-meta { grid-column: 1; }
+    .ram-dashboard .report-button {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 20px;
+    }
+}
+
+/* Celulares estreitos: uma KPI por linha */
+@media (max-width: 400px) {
+    .ram-dashboard .kpi-grid { grid-template-columns: 1fr; }
+    .ram-dashboard .kpi-card { min-height: 0; }
 }

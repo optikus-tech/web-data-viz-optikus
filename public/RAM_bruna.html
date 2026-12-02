@@ -776,7 +776,7 @@ function limparErro() {
                             ticks: {
                                 color: "#8a93a8",
                                 font: { family: "Inter", size: 10 },
-                                maxTicksLimit: 12
+                                maxTicksLimit: window.innerWidth < 600 ? 5 : 12
                             },
                             border: { display: false }
                         },
