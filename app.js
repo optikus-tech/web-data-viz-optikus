@@ -22,6 +22,8 @@ var servidoresRouter = require("./src/routes/servidores");
 var ajudaRouter = require("./src/routes/ajuda");
 var lucasRouter = require("./src/routes/lucas");
 var redeRouter = require("./src/routes/rede");
+var rambrunaRouter = require("./src/routes/rambruna");
+
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -36,6 +38,7 @@ app.use("/servidores", servidoresRouter);
 app.use("/ajuda", ajudaRouter);
 app.use("/lucas", lucasRouter);
 app.use("/rede", redeRouter);
+app.use("/dashboard-ram", rambrunaRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`
