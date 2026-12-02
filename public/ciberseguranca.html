@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Cibersegurança | Optikus</title>
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS: base do projeto + tema do overview + ajustes desta página -->
+  <link rel="stylesheet" href="./css/dashboard-admin.css">
+  <link rel="stylesheet" href="./css/eryka_overview-componentes_fundoazul.css">
+  <link rel="stylesheet" href="./css/eryka_monitoramento.css">
+  <link rel="stylesheet" href="./css/eryka_ciberseguranca.css">
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="./img/svg/favicon.svg" type="image/x-icon">
+
+  <!-- Bibliotecas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Sidebar -->
+  <script src="./js/admin-sidebar.js" defer></script>
+</head>
+
+<body>
+
+  <aside class="sidebar" data-admin-sidebar></aside>
+
+  <main class="dashboard-content users-page overview-page">
+
+    <header class="users-page-header cs-header">
+      <div class="ov-cab">
+        <div>
+          <h2>PAINEL DE CIBERSEGURANÇA</h2>
+          <p class="dash-breadcrumb" id="srvTitulo">Carregando servidores...</p>
+        </div>
+        <div class="ov-cab-info">
+          <span class="ov-badge" id="badgeAtualizacao">Aguardando dados</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="cs-aviso" id="avisoErro" role="alert" hidden>
+      <span id="avisoMensagem"></span>
+      <button type="button" id="avisoRecarregar">Tentar novamente</button>
+    </div>
+
+    <section class="ov-barra-abas">
+      <div class="ov-componente-opcoes" id="abasServidor"></div>
+
+      <div class="ov-componente-opcoes cs-relatorio">
+        <span class="ov-nota" id="msgRelatorio"></span>
+        <button type="button" class="ov-componente-btn ativo" id="btnRelatorio" disabled>Gerar relatório PDF</button>
+      </div>
+
+      <label class="ov-periodo">
+        Período
+        <select id="periodo">
+          <option value="30">30 min</option>
+          <option value="60" selected>1 hora</option>
+          <option value="180">3 horas</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="ov-cartao ov-stats cs-kpi-wrap" id="stats"></section>
+
+    <section class="ov-graficos ov-g3">
+
+      <article class="ov-cartao">
+        <div class="ov-cartao-cab">
+          <h2>Qualidade da rede e limites</h2>
+          <p>Latência, jitter e perda de pacotes acima do limite sugerem flood/DDoS ou saturação do link</p>
+        </div>
+        <div class="ov-grafico"><canvas id="graficoRede"></canvas></div>
+      </article>
+
+      <article class="ov-cartao">
+        <div class="ov-cartao-cab">
+          <h2>CPU, RAM e Disco</h2>
+          <p>Utilização (%) e limite de alerta de cada componente</p>
+        </div>
+        <div class="ov-grafico"><canvas id="graficoUso"></canvas></div>
+      </article>
+
+      <article class="ov-cartao">
+        <div class="ov-cartao-cab">
+          <h2>Indícios por tipo de ameaça</h2>
+          <p>Quantidade de ocorrências no período</p>
+        </div>
+        <div class="ov-grafico ov-grafico-correlacao"><canvas id="graficoAmeacas"></canvas></div>
+        <p class="ov-nota">Indício, não prova: confirme com os logs do servidor.</p>
+      </article>
+
+    </section>
+
+    <section class="ov-cartao ov-tabela-cartao">
+      <div class="ov-cartao-cab">
+        <h2>Eventos suspeitos</h2>
+        <p>Comportamentos dos componentes que podem indicar um ataque</p>
+      </div>
+
+      <table class="ov-tabela">
+        <thead>
+          <tr>
+            <th>Horário</th>
+            <th>Severidade</th>
+            <th>Componente</th>
+            <th>Valor</th>
+            <th>Possível ameaça</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody id="corpoEventos"></tbody>
+      </table>
+    </section>
+
+    <h3 class="cs-titulo">Análise de segurança</h3>
+    <p class="ov-nota" id="notaSeguranca" hidden></p>
+
+    <section class="cs-secao">
+
+      <article class="ov-cartao cs-largo">
+        <div class="ov-cartao-cab">
+          <h2>Conformidade por domínio</h2>
+          <p>Os 12 domínios do modelo de cibersegurança. Meta mínima: 70</p>
+        </div>
+        <div class="ov-grafico"><canvas id="graficoRadar"></canvas></div>
+      </article>
+
+      <article class="ov-cartao">
+        <div class="ov-cartao-cab">
+          <h2>Vulnerabilidades abertas</h2>
+          <p>Evolução mensal por criticidade</p>
+        </div>
+        <div class="ov-grafico"><canvas id="graficoVuln"></canvas></div>
+      </article>
+
+      <article class="ov-cartao">
+        <div class="ov-cartao-cab">
+          <h2>Risco por zona de rede</h2>
+          <p>Pontuação de 0 a 100; quanto maior, pior</p>
+        </div>
+        <div class="ov-grafico"><canvas id="graficoZonas"></canvas></div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <script src="./js/ciberseguranca.js"></script>
+
+</body>
+
+</html>
