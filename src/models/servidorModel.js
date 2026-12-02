@@ -818,6 +818,12 @@ var camposConfiguracaoCapacidade = [
   "gpu_total_tflops",
   "gpu_tflops_por_camera",
   "gpu_tflops_por_operador",
+  "ia_pessoas_por_minuto_atual",
+  "ia_pessoas_por_minuto_capacidade",
+  "ia_cpu_cores_por_100_pessoas_min",
+  "ia_ram_gb_por_100_pessoas_min",
+  "ia_armazenamento_gb_dia_por_100_pessoas_min",
+  "ia_retencao_dias",
   "fonte_benchmark"
 ];
 
@@ -839,6 +845,7 @@ function obterPerfilCapacidadeServidor(empresa, idServidor) {
   var instrucaoSql = `
     SELECT servidor.id AS id_servidor,
       servidor.hostname,
+      servidor.responsabilidade,
       modelo.id AS id_modelo_servidor,
       modelo.fabricante,
       modelo.modelo,
@@ -850,7 +857,7 @@ function obterPerfilCapacidadeServidor(empresa, idServidor) {
     FROM servidor
     JOIN equipamento ON equipamento.id = servidor.id_equipamento
     JOIN empresa ON empresa.razao_social = ?
-    JOIN modelo_servidor modelo
+    LEFT JOIN modelo_servidor modelo
       ON modelo.id = servidor.id_modelo_servidor
       AND modelo.ativo = 1
     LEFT JOIN simulador_perfil_capacidade_servidor perfil
@@ -859,7 +866,14 @@ function obterPerfilCapacidadeServidor(empresa, idServidor) {
     LEFT JOIN simulador_perfil_capacidade_padrao_modelo padrao
       ON padrao.id_modelo_servidor = modelo.id
     WHERE servidor.id = ?
-      AND servidor.responsabilidade = 'NVR'
+      AND (
+        servidor.responsabilidade = 'Processamento de IA'
+        OR (
+          servidor.responsabilidade = 'NVR'
+          AND modelo.id IS NOT NULL
+          AND modelo.responsabilidade = 'NVR'
+        )
+      )
       AND equipamento.id_empresa = empresa.id;
   `;
 
@@ -880,7 +894,10 @@ function obterPerfilCapacidadeServidor(empresa, idServidor) {
       return {
         id_servidor: Number(linhas[0].id_servidor),
         hostname: linhas[0].hostname,
-        id_modelo_servidor: Number(linhas[0].id_modelo_servidor),
+        responsabilidade: linhas[0].responsabilidade,
+        id_modelo_servidor: linhas[0].id_modelo_servidor === null
+          ? null
+          : Number(linhas[0].id_modelo_servidor),
         fabricante: linhas[0].fabricante,
         modelo: linhas[0].modelo,
         canais_video: linhas[0].canais_video === null
@@ -911,17 +928,26 @@ function salvarPerfilCapacidadeServidor(empresa, idServidor, configuracao) {
       FROM servidor
       JOIN equipamento ON equipamento.id = servidor.id_equipamento
       JOIN empresa ON empresa.id = equipamento.id_empresa
-      JOIN modelo_servidor modelo
+      LEFT JOIN modelo_servidor modelo
         ON modelo.id = servidor.id_modelo_servidor
         AND modelo.ativo = 1
       WHERE servidor.id = ?
-        AND servidor.responsabilidade = 'NVR'
-        AND modelo.responsabilidade = 'NVR'
+        AND (
+          (
+            servidor.responsabilidade = 'NVR'
+            AND modelo.id IS NOT NULL
+            AND modelo.responsabilidade = 'NVR'
+          )
+          OR (
+            servidor.responsabilidade = 'Processamento de IA'
+            AND (modelo.id IS NULL OR modelo.responsabilidade = 'Processamento de IA')
+          )
+        )
         AND empresa.razao_social = ?
       FOR UPDATE;
     `, [idServidor, empresa]).then(function (servidores) {
       if (!servidores.length) {
-        var erro = new Error("Servidor NVR não encontrado nesta empresa ou sem modelo ativo.");
+        var erro = new Error("Servidor não encontrado nesta empresa ou não elegível para o perfil de capacidade.");
         erro.code = "SERVIDOR_NAO_ENCONTRADO";
         throw erro;
       }

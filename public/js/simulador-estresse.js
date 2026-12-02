@@ -24,11 +24,15 @@
     form: document.getElementById("scenario-form"),
     serverSelect: document.getElementById("server-select"),
     equipmentCount: document.getElementById("equipment-count"),
+    scenarioFormLayout: document.querySelector(".scenario-form-layout"),
     modelSummary: document.getElementById("model-capacity-summary"),
+    aiTotalCard: document.getElementById("ai-total-card"),
     currentCameras: document.getElementById("current-load"),
     addedCameras: document.getElementById("added-cameras"),
     currentOperators: document.getElementById("current-operators"),
     addedOperators: document.getElementById("added-operators"),
+    aiAddedRate: document.getElementById("ai-added-rate"),
+    aiRetentionDays: document.getElementById("ai-retention-days"),
     estimatedTotal: document.getElementById("estimated-total"),
     estimatedGrowth: document.getElementById("estimated-growth"),
     nominalCapacity: document.getElementById("nominal-capacity"),
@@ -36,6 +40,15 @@
     capacityProgress: document.querySelector(".capacity-progress"),
     capacityProgressFill: document.getElementById("capacity-progress-fill"),
     scenarioPanel: document.getElementById("scenario-panel"),
+    nvrScenarioInputs: document.getElementById("nvr-scenario-inputs"),
+    aiScenarioInputs: document.getElementById("ai-scenario-inputs"),
+    nvrTotalCard: document.getElementById("nvr-total-card"),
+    nvrResults: document.getElementById("nvr-results"),
+    aiResultsCard: document.getElementById("ai-results-card"),
+    nvrMethodologyCopy: document.getElementById("nvr-methodology-copy"),
+    aiMethodologyCopy: document.getElementById("ai-methodology-copy"),
+    nvrRiskSummary: document.getElementById("nvr-risk-methodology-summary"),
+    nvrRiskNote: document.getElementById("nvr-risk-methodology-note"),
     hideScenarioButton: document.getElementById("hide-scenario-button"),
     showScenarioButton: document.getElementById("show-scenario-button"),
     scenarioStatus: document.getElementById("scenario-status"),
@@ -67,17 +80,90 @@
     ) || null;
   }
 
+  function isAiServerSelected() {
+    const server = getSelectedServer();
+    return Boolean(server && server.responsabilidade === "Processamento de IA");
+  }
+
   function readEquipmentCount() {
     const count = readCount(elements.equipmentCount);
     if (count === null || count < 1) return null;
     return Math.min(10000, count);
   }
 
+  function setModelSummaryText(message) {
+    elements.modelSummary.classList.remove("is-ai-summary");
+    elements.modelSummary.textContent = message;
+  }
+
+  function renderAiCapacitySummary(config, estimated) {
+    const items = [
+      ["Processamento atual", config.ia_pessoas_por_minuto_atual, "pessoas/min", 0],
+      [estimated ? "Benchmark estimado" : "Benchmark", config.ia_pessoas_por_minuto_capacidade, "pessoas/min", 0],
+      ["CPU", config.cpu_cores_total, "núcleos", 0],
+      ["Memória RAM", config.ram_total_gb, "GB", 0],
+      ["Disco IA", config.armazenamento_total_tb, "TB", 2],
+      ["Retenção", config.ia_retencao_dias, "dias", 0]
+    ];
+    const nodes = items.map(([label, value, unit, decimals]) => {
+      const item = document.createElement("div");
+      item.className = "summary-item";
+      const itemLabel = document.createElement("span");
+      itemLabel.textContent = label;
+      const itemValue = document.createElement("strong");
+      const numericValue = Number(value);
+      itemValue.textContent = value === null || value === undefined || value === ""
+        || !Number.isFinite(numericValue)
+        ? "—"
+        : `${formatNumber(numericValue, decimals)} ${unit}`;
+      item.append(itemLabel, itemValue);
+      return item;
+    });
+    elements.modelSummary.classList.add("is-ai-summary");
+    elements.modelSummary.replaceChildren(...nodes);
+  }
+
   function updateModelOverview() {
+    const server = getSelectedServer();
+    if (server && server.responsabilidade === "Processamento de IA") {
+      const config = SimuladorIA.getConfiguration();
+      if (!config) {
+        setModelSummaryText(
+          `Servidor de processamento de IA ${server.hostname}: carregando perfil de capacidade.`
+        );
+        elements.nominalCapacity.textContent = "Aguardando perfil de IA";
+        elements.remainingChannels.textContent = "—";
+        elements.capacityProgress.setAttribute("aria-valuenow", "0");
+        elements.capacityProgressFill.style.width = "0%";
+        return;
+      }
+
+      const estimated = /estimativa/i.test(config.fonte_benchmark || "");
+      renderAiCapacitySummary(config, estimated);
+      if (config.ia_pessoas_por_minuto_atual === null
+        || config.ia_pessoas_por_minuto_atual === undefined
+        || config.ia_pessoas_por_minuto_capacidade === null
+        || config.ia_pessoas_por_minuto_capacidade === undefined) {
+        elements.nominalCapacity.textContent = "Perfil de IA pendente";
+        elements.remainingChannels.textContent = "—";
+        elements.capacityProgress.setAttribute("aria-valuenow", "0");
+        elements.capacityProgressFill.style.width = "0%";
+        return;
+      }
+
+      const currentRate = Number(config.ia_pessoas_por_minuto_atual);
+      const capacityRate = Number(config.ia_pessoas_por_minuto_capacidade);
+      elements.nominalCapacity.textContent = `${formatNumber(capacityRate)} pessoas/min por equipamento`;
+      elements.remainingChannels.textContent = `Base atual: ${formatNumber(currentRate)} pessoas/min`;
+      const usage = capacityRate > 0 ? Math.min(100, currentRate / capacityRate * 100) : 0;
+      elements.capacityProgress.setAttribute("aria-valuenow", String(Math.round(usage)));
+      elements.capacityProgressFill.style.width = `${usage}%`;
+      return;
+    }
+
     const model = getSelectedModel();
     if (!model) {
-      elements.modelSummary.textContent =
-        "Selecione um servidor para consultar o perfil técnico cadastrado.";
+      setModelSummaryText("Selecione um servidor para consultar o perfil técnico cadastrado.");
       elements.nominalCapacity.textContent = "Aguardando servidor";
       elements.remainingChannels.textContent = "—";
       elements.capacityProgress.setAttribute("aria-valuenow", "0");
@@ -86,7 +172,6 @@
     }
 
     const equipmentCount = readEquipmentCount();
-    const server = getSelectedServer();
     const channels = model.canais_video === null || model.canais_video === undefined
       ? null
       : Number(model.canais_video);
@@ -125,6 +210,7 @@
     const networkRx = valueFor("rede_rx_mbps");
     const networkTx = valueFor("rede_tx_mbps");
     const gpu = valueFor("gpu_total_tflops");
+    elements.modelSummary.classList.remove("is-ai-summary");
     elements.modelSummary.replaceChildren();
     const eyebrow = document.createElement("span");
     eyebrow.className = "summary-eyebrow";
@@ -267,6 +353,8 @@
 
   function updateReadiness() {
     elements.scenarioStatus.classList.remove("is-error", "is-pending");
+    elements.scenarioStatus.textContent = "";
+    if (isAiServerSelected()) return true;
     const model = getSelectedModel();
     if (!model) {
       showUnavailable("Selecione um servidor NVR para carregar seu perfil de capacidade.");
@@ -297,13 +385,11 @@
       return false;
     }
 
-    elements.scenarioStatus.textContent =
-      `Usando ${server.hostname} como referência de ${model.fabricante} ${model.modelo}. `
-      + "A carga será distribuída igualmente entre os equipamentos.";
     return true;
   }
 
   function updateTotal() {
+    if (isAiServerSelected()) return;
     const currentCameras = readCount(elements.currentCameras);
     const addedCameras = readCount(elements.addedCameras) || 0;
     const currentOperators = readCount(elements.currentOperators);
@@ -327,6 +413,49 @@
   function updateMethodologyNotes() {
     const server = getSelectedServer();
     if (!server || !elements.thresholdsNote) return;
+    if (server.responsabilidade === "Processamento de IA") {
+      const config = SimuladorIA.getConfiguration();
+      if (!config) {
+        elements.thresholdsNote.textContent =
+          "Os limites de processamento de IA serão exibidos após o carregamento do perfil.";
+        if (elements.benchmarkNote) elements.benchmarkNote.textContent = "";
+        return;
+      }
+      if (config.margem_seguranca_pct === null || config.margem_seguranca_pct === undefined) {
+        elements.thresholdsNote.textContent =
+          "O Admin precisa configurar a margem de segurança do servidor de IA para calcular os limites.";
+        if (elements.benchmarkNote) {
+          elements.benchmarkNote.textContent = config.fonte_benchmark
+            ? `Origem da capacidade de processamento de IA: ${config.fonte_benchmark}.`
+            : "";
+        }
+        return;
+      }
+
+      const alertLimit = 100 - Number(config.margem_seguranca_pct);
+      const aiTelemetry = SimuladorIA.getTelemetry();
+      const resourceLimits = aiTelemetry && aiTelemetry.limites;
+      const resourceThresholds = resourceLimits
+        ? [
+          ["CPU", resourceLimits.CPU],
+          ["RAM", resourceLimits.Memoria],
+          ["Disco", resourceLimits.Disco]
+        ].map(([label, limits]) => {
+          const effectiveAlert = Math.min(Number(limits[0]), alertLimit);
+          return `${label}: alerta efetivo ${formatNumber(effectiveAlert)}%`
+            + ` (configurado ${formatNumber(limits[0])}%), crítico ${formatNumber(limits[1])}%`;
+        }).join(" · ")
+        : "CPU/RAM/disco: projeção indisponível sem capturas e limites válidos";
+      elements.thresholdsNote.textContent =
+        `Limites do processamento de IA para ${server.hostname}: benchmark alerta ${formatNumber(alertLimit)}%, crítico 100% · ${resourceThresholds}.`;
+      if (elements.benchmarkNote) {
+        elements.benchmarkNote.textContent = config.fonte_benchmark
+          ? `Origem da capacidade de processamento de IA: ${config.fonte_benchmark}.`
+          : "A origem do benchmark será exibida depois que o Admin configurar o perfil deste servidor.";
+      }
+      return;
+    }
+
     if (!dadosServidorSelecionado) {
       elements.thresholdsNote.textContent =
         "Os limites ativos serão exibidos após o carregamento das métricas do equipamento de referência.";
@@ -347,26 +476,63 @@
     }
   }
 
+  function setScenarioMode(server) {
+    const aiMode = Boolean(server && server.responsabilidade === "Processamento de IA");
+    elements.scenarioStatus.classList.remove(
+      "is-ai-ok",
+      "is-ai-attention",
+      "is-ai-critical",
+      "is-ai-status-empty"
+    );
+    elements.scenarioStatus.replaceChildren();
+    elements.nvrScenarioInputs.hidden = aiMode;
+    elements.aiScenarioInputs.hidden = !aiMode;
+    elements.nvrTotalCard.hidden = aiMode;
+    elements.aiTotalCard.hidden = !aiMode;
+    elements.nvrResults.hidden = aiMode;
+    elements.aiResultsCard.hidden = !aiMode;
+    elements.scenarioFormLayout.classList.toggle("is-ai-mode", aiMode);
+    elements.nvrMethodologyCopy.hidden = aiMode;
+    elements.aiMethodologyCopy.hidden = !aiMode;
+    elements.nvrRiskSummary.hidden = aiMode;
+    elements.nvrRiskNote.hidden = aiMode;
+    SimuladorIA.clear();
+  }
+
   async function loadServerData() {
-    const model = getSelectedModel();
     const server = getSelectedServer();
-    const company = sessionStorage.getItem("empresa");
     const requestId = ++requisicaoServidor;
     dadosServidorSelecionado = null;
     configuracaoCarregada = null;
     elements.scenarioStatus.classList.remove("is-error", "is-pending");
+    setScenarioMode(server);
+    clearResults("Carregando dados e perfil técnico do servidor...");
 
-    updateModelOverview();
-    if (!model) {
-      setConfiguration(null);
-      showUnavailable("Selecione um servidor NVR para continuar.");
+    if (!server) {
+      showUnavailable("Selecione um servidor de referência cadastrado.");
       return;
     }
-    if (!server) {
+
+    if (server.responsabilidade === "Processamento de IA") {
+      updateModelOverview();
+      const profileLoaded = await SimuladorIA.loadProfile(server.id);
+      if (requestId !== requisicaoServidor) return;
+      if (profileLoaded) {
+        updateModelOverview();
+        updateMethodologyNotes();
+      } else {
+        setModelSummaryText(
+          `Não foi possível carregar o perfil de processamento de IA para ${server.hostname}.`
+        );
+      }
+      return;
+    }
+
+    const model = getSelectedModel();
+    const company = sessionStorage.getItem("empresa");
+    if (!model) {
       setConfiguration(null);
-      showUnavailable(
-        "O servidor selecionado não está associado a um modelo NVR ativo."
-      );
+      showUnavailable("O servidor NVR selecionado precisa estar associado a um modelo ativo.");
       return;
     }
     if (!company) {
@@ -374,8 +540,8 @@
       return;
     }
 
+    updateModelOverview();
     elements.scenarioStatus.textContent = `Carregando dados de ${server.hostname}...`;
-    clearResults("Carregando métricas e perfil técnico do servidor...");
 
     try {
       const [dashboard, thresholds, configResult] = await Promise.all([
@@ -457,7 +623,7 @@
     }
 
     elements.serverSelect.disabled = true;
-    elements.scenarioStatus.textContent = "Carregando servidores NVR cadastrados na empresa...";
+    elements.scenarioStatus.textContent = "Carregando servidores de referência cadastrados na empresa...";
     try {
       const [models, servers] = await Promise.all([
         requisitarJson("/servidores/modelos", { empresa: company, responsabilidade: "NVR" }),
@@ -472,7 +638,7 @@
         && typeof model.fabricante === "string"
         && typeof model.modelo === "string"
       );
-      servidoresDisponiveis = servers.filter((server) =>
+      const servidoresNvr = servers.filter((server) =>
         server
         && server.responsabilidade === "NVR"
         && server.id_modelo_servidor !== null
@@ -483,6 +649,14 @@
           Number(model.id) === Number(server.id_modelo_servidor)
         )
       );
+      const servidoresIa = servers.filter((server) =>
+        server
+        && server.responsabilidade === "Processamento de IA"
+        && Number.isSafeInteger(Number(server.id))
+        && Number(server.id) > 0
+        && typeof server.hostname === "string"
+      );
+      servidoresDisponiveis = servidoresNvr.concat(servidoresIa);
       elements.serverSelect.replaceChildren();
       servidoresDisponiveis.forEach((server) => {
         const model = modelosDisponiveis.find((item) =>
@@ -490,14 +664,16 @@
         );
         const option = document.createElement("option");
         option.value = String(server.id);
-        option.textContent = `${server.hostname} · ${model.fabricante} ${model.modelo}`;
+        option.textContent = server.responsabilidade === "Processamento de IA"
+          ? `${server.hostname} · Processamento de IA`
+          : `${server.hostname} · ${model.fabricante} ${model.modelo}`;
         elements.serverSelect.append(option);
       });
       if (!servidoresDisponiveis.length) {
-        elements.serverSelect.append(new Option("Nenhum servidor NVR com modelo associado", ""));
+        elements.serverSelect.append(new Option("Nenhum servidor elegível cadastrado", ""));
         elements.serverSelect.disabled = true;
         throw new Error(
-          "Não há servidores NVR associados a um modelo. Associe um modelo ao servidor no Admin."
+          "Não há servidores NVR com modelo associado nem servidores de processamento de IA cadastrados."
         );
       }
 
@@ -559,6 +735,10 @@
   }
 
   function runSimulation() {
+    if (isAiServerSelected()) {
+      SimuladorIA.renderProjection();
+      return;
+    }
     if (!dadosServidorSelecionado || !configuracaoCarregada) {
       updateReadiness();
       return;
@@ -754,10 +934,6 @@
     });
     updateRiskCopy(projection);
     elements.scenarioStatus.classList.remove("is-error", "is-pending");
-    const estimated = /estimativa/i.test(configuracaoCarregada.fonte_benchmark || "");
-    elements.scenarioStatus.textContent =
-      `Projeção calculada com telemetria real e perfil ${estimated ? "estimado" : "calibrado"}. `
-      + `Limite de câmera: ${projection.bottleneck}.`;
   }
 
   function normalizeCountInputs() {
@@ -787,13 +963,26 @@
   document.querySelectorAll(".stepper-button").forEach((button) => {
     button.addEventListener("click", () => {
       const input = document.getElementById(button.dataset.target);
+      if (!input) return;
       const step = Number(button.dataset.step);
       const minimum = input === elements.equipmentCount ? 1 : 0;
-      const maximum = input === elements.equipmentCount ? 10000 : 1000000;
+      const maximum = input === elements.equipmentCount
+        ? 10000
+        : input === elements.aiAddedRate
+          ? 1000000000
+          : 1000000;
+      const currentValue = input === elements.aiAddedRate
+        ? Number(input.value)
+        : readCount(input);
+      const current = Number.isFinite(currentValue) ? Math.floor(currentValue) : minimum;
       input.value = String(Math.max(
         minimum,
-        Math.min(maximum, (readCount(input) || minimum) + step)
+        Math.min(maximum, current + step)
       ));
+      if (isAiServerSelected()) {
+        runSimulation();
+        return;
+      }
       updateTotal();
       if (input === elements.equipmentCount) {
         if (updateReadiness()) runSimulation();
@@ -822,7 +1011,6 @@
   });
 
   elements.serverSelect.addEventListener("change", () => {
-    updateModelOverview();
     loadServerData();
   });
   elements.hideScenarioButton.addEventListener("click", () => {
@@ -844,6 +1032,16 @@
     runSimulation();
   });
   elements.resetButton.addEventListener("click", () => {
+    if (isAiServerSelected()) {
+      elements.aiAddedRate.value = "0";
+      const config = SimuladorIA.getConfiguration();
+      elements.aiRetentionDays.value = config && config.ia_retencao_dias !== null
+        && config.ia_retencao_dias !== undefined
+        ? String(config.ia_retencao_dias)
+        : "";
+      runSimulation();
+      return;
+    }
     setCountInput(elements.currentCameras, configuracaoCarregada && configuracaoCarregada.cameras_base);
     setCountInput(elements.currentOperators, configuracaoCarregada && configuracaoCarregada.operadores_base);
     elements.addedCameras.value = "0";

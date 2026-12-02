@@ -8,10 +8,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const modalPerfilModelo = document.getElementById("modal-perfil-modelo");
   const selectPerfilModelo = document.getElementById("select-perfil-modelo");
   const resumoEspecificacaoModelo = document.getElementById("resumo-especificacao-modelo");
+  const descricaoPerfilModelo = document.getElementById("descricao-perfil-modelo");
   const mensagemPerfilModelo = document.getElementById("mensagem-perfil-modelo");
   const formPerfilModelo = document.getElementById("form-perfil-modelo");
   const botaoSalvarPerfilModelo = document.getElementById("btn-salvar-perfil-modelo");
   const camposPerfilModelo = Array.from(document.querySelectorAll("[data-model-profile-field]"));
+  const gruposPerfilModelo = Array.from(document.querySelectorAll("[data-profile-responsibility]"));
   const botaoAbrirPerfilModelo = document.getElementById("btn-abrir-perfil-modelo");
   const numeroSerie = document.getElementById("numero-serie");
   const botaoValidarSerie = document.getElementById("btn-validar-serie");
@@ -512,6 +514,14 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
+    if (servidor.responsabilidade === "Processamento de IA") {
+      resumoEspecificacaoModelo.textContent = `${servidor.hostname} · Processamento de IA`
+        + (servidor.perfil_origem === "servidor"
+          ? " · perfil personalizado deste servidor"
+          : " · configure o benchmark deste servidor");
+      return;
+    }
+
     const nome = `${servidor.hostname} · ${servidor.fabricante} ${servidor.modelo}`;
     const canais = servidor.canais_video === null || servidor.canais_video === undefined
       ? "canais não informados"
@@ -527,6 +537,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function carregarPerfilServidor(idServidor) {
     const requestId = ++requisicaoPerfilModelo;
+    const responsabilidadePerfil = selectPerfilModelo.selectedOptions[0]
+      ? selectPerfilModelo.selectedOptions[0].dataset.responsabilidade
+      : "";
+    const perfilIa = responsabilidadePerfil === "Processamento de IA";
+    gruposPerfilModelo.forEach(function (grupo) {
+      grupo.hidden = grupo.dataset.profileResponsibility !== responsabilidadePerfil;
+    });
+    descricaoPerfilModelo.textContent = perfilIa
+      ? "O perfil de IA é independente do NVR. Configure CPU, RAM, armazenamento de artefatos, retenção e o custo incremental por carga de inferência; valide as estimativas com teste de carga."
+      : "Os valores iniciais são estimativas de planejamento, não especificações oficiais do fabricante. Valide-os com o hardware instalado e os benchmarks do VMS; ao salvar, os ajustes valem para este servidor NVR.";
+    const camposObrigatoriosIa = new Set([
+      "cpu_cores_total",
+      "ram_total_gb",
+      "armazenamento_total_tb",
+      "ia_pessoas_por_minuto_atual",
+      "ia_pessoas_por_minuto_capacidade",
+      "ia_cpu_cores_por_100_pessoas_min",
+      "ia_ram_gb_por_100_pessoas_min",
+      "ia_armazenamento_gb_dia_por_100_pessoas_min",
+      "ia_retencao_dias",
+      "margem_seguranca_pct",
+      "fonte_benchmark"
+    ]);
+    camposPerfilModelo.forEach(function (campo) {
+      const campoPerfil = campo.dataset.modelProfileField;
+      campo.required = perfilIa && camposObrigatoriosIa.has(campoPerfil);
+    });
     mensagemPerfilModelo.hidden = true;
     mensagemPerfilModelo.classList.remove("feedback-success");
     mensagemPerfilModelo.textContent = "";
@@ -569,30 +606,36 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!Array.isArray(servidores)) {
         throw new Error("A lista de servidores está em formato inválido.");
       }
-      const servidoresNvr = servidores.filter(function (servidor) {
-        return servidor.responsabilidade === "NVR"
-          && Number.isSafeInteger(Number(servidor.id_modelo_servidor))
-          && Number(servidor.id_modelo_servidor) > 0;
+      const servidoresSimulador = servidores.filter(function (servidor) {
+        return servidor.responsabilidade === "Processamento de IA"
+          || (servidor.responsabilidade === "NVR"
+            && Number.isSafeInteger(Number(servidor.id_modelo_servidor))
+            && Number(servidor.id_modelo_servidor) > 0);
       });
       selectPerfilModelo.replaceChildren(new Option("Selecione um servidor...", ""));
-      servidoresNvr.forEach(function (servidor) {
-        selectPerfilModelo.add(new Option(
-          `${servidor.hostname} · ${servidor.modelo_fabricante} ${servidor.modelo_nome}`,
+      servidoresSimulador.forEach(function (servidor) {
+        const modelo = servidor.modelo_fabricante && servidor.modelo_nome
+          ? ` · ${servidor.modelo_fabricante} ${servidor.modelo_nome}`
+          : "";
+        const option = new Option(
+          `${servidor.hostname} · ${servidor.responsabilidade}${modelo}`,
           String(servidor.id)
-        ));
+        );
+        option.dataset.responsabilidade = servidor.responsabilidade;
+        selectPerfilModelo.add(option);
       });
-      selectPerfilModelo.disabled = servidoresNvr.length === 0;
-      if (!servidoresNvr.length) {
-        selectPerfilModelo.replaceChildren(new Option("Nenhum servidor NVR com modelo associado", ""));
+      selectPerfilModelo.disabled = servidoresSimulador.length === 0;
+      if (!servidoresSimulador.length) {
+        selectPerfilModelo.replaceChildren(new Option("Nenhum servidor elegível cadastrado", ""));
         resumoEspecificacaoModelo.textContent = "";
         mensagemPerfilModelo.textContent =
-          "Associe um modelo NVR a um servidor cadastrado antes de configurar o perfil.";
+          "Cadastre um servidor NVR com modelo associado ou um servidor de Processamento de IA antes de configurar o perfil.";
         mensagemPerfilModelo.hidden = false;
         return;
       }
 
-      selectPerfilModelo.value = String(servidoresNvr[0].id);
-      carregarPerfilServidor(servidoresNvr[0].id);
+      selectPerfilModelo.value = String(servidoresSimulador[0].id);
+      carregarPerfilServidor(servidoresSimulador[0].id);
     }).catch(function (erro) {
       selectPerfilModelo.replaceChildren(new Option("Não foi possível carregar servidores", ""));
       resumoEspecificacaoModelo.textContent = "";
@@ -605,10 +648,11 @@ document.addEventListener("DOMContentLoaded", function () {
     event.preventDefault();
     const idServidor = Number(selectPerfilModelo.value);
     if (!Number.isSafeInteger(idServidor) || idServidor <= 0) {
-      mensagemPerfilModelo.textContent = "Selecione um servidor NVR.";
+      mensagemPerfilModelo.textContent = "Selecione um servidor elegível para o simulador.";
       mensagemPerfilModelo.hidden = false;
       return;
     }
+    if (!formPerfilModelo.reportValidity()) return;
 
     const configuracao = {};
     camposPerfilModelo.forEach(function (campo) {

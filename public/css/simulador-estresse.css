@@ -296,6 +296,45 @@ body.simulator-body {
   flex: 0 0 100%;
 }
 
+.model-capacity-summary.is-ai-summary {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 16px;
+  padding: 23px 10px;
+  background: #eef6fc;
+}
+
+.summary-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-right: 1px solid #d5e1eb;
+}
+
+.summary-item:last-child {
+  border-right: 0;
+}
+
+.summary-item > span {
+  overflow: hidden;
+  color: #647991;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary-item > strong {
+  color: #173d60;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 .field {
   display: flex;
   min-width: 0;
@@ -338,6 +377,178 @@ body.simulator-body {
   grid-template-columns: minmax(0, 2.8fr) minmax(220px, 1fr);
   align-items: stretch;
   gap: 18px;
+}
+
+.scenario-form-layout.is-ai-mode {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 356px);
+  align-items: start;
+  column-gap: 28px;
+  row-gap: 16px;
+}
+
+.scenario-form-layout.is-ai-mode .scenario-main-column {
+  display: contents;
+}
+
+.scenario-form-layout.is-ai-mode .scenario-selects,
+.scenario-form-layout.is-ai-mode .model-capacity-summary {
+  grid-column: 1 / -1;
+}
+
+.scenario-form-layout.is-ai-mode .scenario-selects {
+  grid-template-columns: minmax(0, 3fr) minmax(230px, 1fr);
+}
+
+.ai-scenario-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-items: end;
+  gap: 18px 26px;
+}
+
+.scenario-form-layout.is-ai-mode .ai-scenario-fields {
+  grid-column: 1;
+}
+
+.ai-scenario-fields h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #173d60;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.ai-scenario-fields .field {
+  justify-content: flex-start;
+}
+
+.input-with-unit {
+  height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid #dce5ed;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.input-with-unit input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #173d60;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 650;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.input-with-unit input::-webkit-inner-spin-button,
+.input-with-unit input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.input-with-unit input:focus-visible {
+  outline: 2px solid rgba(47, 111, 164, 0.35);
+  outline-offset: 2px;
+}
+
+.input-unit {
+  flex: 0 0 auto;
+  color: #647991;
+  font-size: 11px;
+}
+
+.ai-total-card {
+  min-height: 230px;
+  padding: 21px 24px;
+}
+
+.scenario-form-layout.is-ai-mode .ai-total-card {
+  grid-column: 2;
+}
+
+.ai-total-card .ai-total-eyebrow {
+  color: #c4d6e5;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.ai-total-primary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ai-total-primary strong {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.ai-total-primary span {
+  color: #fff;
+  font-size: 14px;
+}
+
+.ai-total-card > small {
+  margin-top: 5px;
+}
+
+.ai-total-card .total-card-capacity-label {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.ai-total-card .total-card-capacity {
+  font-size: 18px;
+}
+
+.ai-results {
+  display: grid;
+  gap: 0;
+}
+
+.ai-metric-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ai-metric-card {
+  min-height: 222px;
+}
+
+.ai-metric-card .metric-main strong {
+  font-size: 30px;
+}
+
+.ai-metric-card .metric-foot {
+  flex-wrap: wrap;
+}
+
+.ai-results-layout {
+  margin-top: 16px;
+}
+
+#nvr-scenario-inputs[hidden],
+#ai-scenario-inputs[hidden],
+#nvr-total-card[hidden],
+#ai-total-card[hidden],
+#nvr-results[hidden],
+#ai-results-card[hidden],
+#nvr-methodology-copy[hidden],
+#ai-methodology-copy[hidden],
+#nvr-risk-methodology-summary[hidden],
+#nvr-risk-methodology-note[hidden] {
+  display: none;
 }
 
 .scenario-main-column {
@@ -557,6 +768,35 @@ body.simulator-body {
 .scenario-actions .button {
   min-height: 36px;
   font-size: 12px;
+}
+
+.scenario-form-layout.is-ai-mode + .scenario-actions {
+  padding-top: 0;
+  margin-top: 16px;
+  border-top: 0;
+}
+
+.scenario-form-layout.is-ai-mode + .scenario-actions .scenario-status {
+  flex: 1 1 auto;
+  min-height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 9px 16px;
+  border-radius: 7px;
+}
+
+.scenario-form-layout.is-ai-mode + .scenario-actions .scenario-status.is-ai-status-empty {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.scenario-form-layout.is-ai-mode + .scenario-actions .scenario-action-buttons .button {
+  min-width: 245px;
+  min-height: 44px;
 }
 
 .case-description {
@@ -1430,11 +1670,24 @@ body.simulator-body {
     gap: 13px;
   }
 
+  .model-capacity-summary.is-ai-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+
+  .summary-item:nth-child(3n) {
+    border-right: 0;
+  }
 }
 
 @media (max-width: 900px) {
-  .scenario-form-layout {
+  .scenario-form-layout,
+  .scenario-form-layout.is-ai-mode {
     grid-template-columns: 1fr;
+  }
+
+  .scenario-form-layout.is-ai-mode .ai-total-card {
+    grid-column: 1;
   }
 
   .total-card {
@@ -1480,6 +1733,35 @@ body.simulator-body {
 
 @media (max-width: 480px) {
   .scenario-selects {
+    grid-template-columns: 1fr;
+  }
+
+  .scenario-form-layout.is-ai-mode .scenario-selects {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-scenario-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .model-capacity-summary.is-ai-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px 8px;
+  }
+
+  .summary-item:nth-child(3n) {
+    border-right: 1px solid #d5e1eb;
+  }
+
+  .summary-item:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .summary-item > strong {
+    font-size: 16px;
+  }
+
+  .ai-metric-cards {
     grid-template-columns: 1fr;
   }
 
@@ -1536,6 +1818,10 @@ body.simulator-body {
 
   .scenario-action-buttons .button {
     width: 100%;
+  }
+
+  .scenario-form-layout.is-ai-mode + .scenario-actions .scenario-action-buttons .button {
+    min-width: 0;
   }
 
   .metric-cards {

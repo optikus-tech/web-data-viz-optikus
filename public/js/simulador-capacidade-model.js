@@ -433,7 +433,282 @@
     };
   }
 
-  const api = { calculate, aggregateEquipmentCapacity, getMissingConfiguration };
+  function calculateAiCapacity(input) {
+    const currentPeoplePerMinute = asNumber(input.currentPeoplePerMinute);
+    const addedPeoplePerMinute = asNumber(input.addedPeoplePerMinute);
+    const capacityPeoplePerMinute = asNumber(input.capacityPeoplePerMinute);
+    const equipmentCount = asNumber(input.equipmentCount);
+    const safetyMarginPct = asNumber(input.safetyMarginPct);
+    const retentionDays = asNumber(input.retentionDays);
+    const config = input.config || {};
+    const currentMetrics = input.currentMetrics || {};
+    const limits = input.limits || {};
+    const cpuTotalCores = asNumber(config.cpu_cores_total);
+    const ramTotalGb = asNumber(config.ram_total_gb);
+    const storageTotalTb = asNumber(config.armazenamento_total_tb);
+    const cpuCoresPer100People = asNumber(config.ia_cpu_cores_por_100_pessoas_min);
+    const ramGbPer100People = asNumber(config.ia_ram_gb_por_100_pessoas_min);
+    const storageGbPerDayPer100People =
+      asNumber(config.ia_armazenamento_gb_dia_por_100_pessoas_min);
+    const currentCpuPct = asNumber(currentMetrics.CPU);
+    const currentMemoryPct = asNumber(currentMetrics.Memoria);
+    const currentDiskPct = asNumber(currentMetrics.Disco);
+    const cpuLimits = limits.CPU;
+    const memoryLimits = limits.Memoria;
+    const diskLimits = limits.Disco;
+
+    if (currentPeoplePerMinute === null || currentPeoplePerMinute < 0
+      || addedPeoplePerMinute === null || addedPeoplePerMinute < 0
+      || capacityPeoplePerMinute === null || capacityPeoplePerMinute <= 0
+      || !Number.isInteger(equipmentCount) || equipmentCount < 1
+      || safetyMarginPct === null || safetyMarginPct < 0 || safetyMarginPct >= 100
+      || retentionDays === null || !Number.isInteger(retentionDays) || retentionDays < 1
+      || cpuTotalCores === null || cpuTotalCores <= 0
+      || ramTotalGb === null || ramTotalGb <= 0
+      || storageTotalTb === null || storageTotalTb <= 0
+      || cpuCoresPer100People === null || cpuCoresPer100People <= 0
+      || ramGbPer100People === null || ramGbPer100People <= 0
+      || storageGbPerDayPer100People === null || storageGbPerDayPer100People <= 0) {
+      return {
+        missing: [
+          "benchmark e taxa de pessoas/min",
+          "capacidades de CPU, RAM e armazenamento",
+          "custos de CPU, RAM e disco por carga de IA",
+          "retenção válida de artefatos"
+        ]
+      };
+    }
+
+    const metricInputs = [
+      { key: "CPU", value: currentCpuPct },
+      { key: "Memoria", value: currentMemoryPct },
+      { key: "Disco", value: currentDiskPct }
+    ];
+    const metricLimits = [
+      { key: "CPU", value: cpuLimits },
+      { key: "Memoria", value: memoryLimits },
+      { key: "Disco", value: diskLimits }
+    ];
+    const invalidMetrics = metricInputs
+      .filter((metric) => metric.value === null || metric.value < 0 || metric.value > 100)
+      .map((metric) => metric.key);
+    const invalidLimits = metricLimits
+      .filter((metric) => !Array.isArray(metric.value)
+        || metric.value.length !== 2
+        || !Number.isFinite(Number(metric.value[0]))
+        || !Number.isFinite(Number(metric.value[1]))
+        || Number(metric.value[0]) < 0
+        || Number(metric.value[0]) >= Number(metric.value[1])
+        || Number(metric.value[1]) > 100)
+      .map((metric) => metric.key);
+    if (invalidMetrics.length || invalidLimits.length) {
+      return {
+        missing: [
+          ...invalidMetrics.map((metric) => `captura atual de ${metric}`),
+          ...invalidLimits.map((metric) => `limites de ${metric}`)
+        ]
+      };
+    }
+
+    const projectedPeoplePerMinute = currentPeoplePerMinute + addedPeoplePerMinute;
+    const projectedPeoplePerMinuteTotal = projectedPeoplePerMinute * equipmentCount;
+    const totalCapacityPeoplePerMinute = capacityPeoplePerMinute * equipmentCount;
+    const utilizationPct = ratio(projectedPeoplePerMinute, capacityPeoplePerMinute);
+    const alertLimit = 100 - safetyMarginPct;
+    const criticalLimit = 100;
+    const projectedCpuCores = currentCpuPct / 100 * cpuTotalCores
+      + addedPeoplePerMinute / 100 * cpuCoresPer100People;
+    const projectedRamGb = currentMemoryPct / 100 * ramTotalGb
+      + addedPeoplePerMinute / 100 * ramGbPer100People;
+    const currentStorageTb = currentDiskPct / 100 * storageTotalTb;
+    const addedStorageTb = addedPeoplePerMinute / 100
+      * storageGbPerDayPer100People
+      * retentionDays
+      / 1000;
+    const projectedStorageTb = currentStorageTb + addedStorageTb;
+    const projectedCpuPct = ratio(projectedCpuCores, cpuTotalCores);
+    const projectedMemoryPct = ratio(projectedRamGb, ramTotalGb);
+    const projectedDiskPct = ratio(projectedStorageTb, storageTotalTb);
+
+    const cpuAlertLimit = Math.min(Number(cpuLimits[0]), alertLimit);
+    const memoryAlertLimit = Math.min(Number(memoryLimits[0]), alertLimit);
+    const diskAlertLimit = Math.min(Number(diskLimits[0]), alertLimit);
+    const cpuCriticalLimit = Number(cpuLimits[1]);
+    const memoryCriticalLimit = Number(memoryLimits[1]);
+    const diskCriticalLimit = Number(diskLimits[1]);
+    const cpuTargetCores = cpuTotalCores * cpuAlertLimit / 100;
+    const memoryTargetGb = ramTotalGb * memoryAlertLimit / 100;
+    const diskTargetTb = storageTotalTb * diskAlertLimit / 100;
+    const cpuCapacity = Math.max(
+      0,
+      currentPeoplePerMinute
+        + (cpuTargetCores - currentCpuPct / 100 * cpuTotalCores)
+          * 100 / cpuCoresPer100People
+    );
+    const memoryCapacity = Math.max(
+      0,
+      currentPeoplePerMinute
+        + (memoryTargetGb - currentMemoryPct / 100 * ramTotalGb)
+          * 100 / ramGbPer100People
+    );
+    const storageRatePerPeople = storageGbPerDayPer100People
+      * retentionDays
+      / 100000;
+    const diskCapacity = Math.max(
+      0,
+      currentPeoplePerMinute
+        + (diskTargetTb - currentStorageTb) / storageRatePerPeople
+    );
+    const operationalCapacityOptions = [
+      { key: "Processamento de IA", capacity: capacityPeoplePerMinute * alertLimit / 100 },
+      { key: "CPU", capacity: cpuCapacity },
+      { key: "Memória RAM", capacity: memoryCapacity },
+      { key: "Disco de IA", capacity: diskCapacity }
+    ];
+    const limitingResource = operationalCapacityOptions.reduce((lowest, option) =>
+      option.capacity < lowest.capacity ? option : lowest
+    );
+    const equipmentRequired = projectedPeoplePerMinuteTotal === 0
+      ? 0
+      : limitingResource.capacity > 0
+        ? Math.ceil(projectedPeoplePerMinuteTotal / limitingResource.capacity)
+        : null;
+    const metricValues = [
+      {
+        key: "IA",
+        label: "Processamento de IA",
+        current: ratio(currentPeoplePerMinute, capacityPeoplePerMinute),
+        projected: utilizationPct,
+        alertLimit,
+        criticalLimit,
+        capacity: capacityPeoplePerMinute * alertLimit / 100,
+        benchmarkCapacity: capacityPeoplePerMinute,
+        unit: "pessoas/min",
+        detail: `${projectedPeoplePerMinute.toFixed(1)} pessoas/min por equipamento`
+      },
+      {
+        key: "CPU",
+        label: "CPU",
+        current: currentCpuPct,
+        projected: projectedCpuPct,
+        alertLimit: cpuAlertLimit,
+        criticalLimit: cpuCriticalLimit,
+        capacity: cpuCapacity,
+        unit: "pessoas/min",
+        detail: `${projectedCpuCores.toFixed(2)} de ${cpuTotalCores.toFixed(2)} núcleos`
+      },
+      {
+        key: "Memoria",
+        label: "Memória RAM",
+        current: currentMemoryPct,
+        projected: projectedMemoryPct,
+        alertLimit: memoryAlertLimit,
+        criticalLimit: memoryCriticalLimit,
+        capacity: memoryCapacity,
+        unit: "pessoas/min",
+        detail: `${projectedRamGb.toFixed(2)} de ${ramTotalGb.toFixed(2)} GB`
+      },
+      {
+        key: "Disco",
+        label: "Armazenamento IA",
+        current: currentDiskPct,
+        projected: projectedDiskPct,
+        alertLimit: diskAlertLimit,
+        criticalLimit: diskCriticalLimit,
+        capacity: diskCapacity,
+        unit: "pessoas/min",
+        detail: `${projectedStorageTb.toFixed(3)} de ${storageTotalTb.toFixed(3)} TB`
+      }
+    ];
+    const priority = { ok: 0, attention: 1, critical: 2 };
+    metricValues.forEach((metric) => {
+      metric.status = metric.projected >= metric.criticalLimit
+        ? "critical"
+        : metric.projected >= metric.alertLimit
+          ? "attention"
+          : "ok";
+    });
+    const overallStatus = metricValues.reduce((worst, metric) =>
+      priority[metric.status] > priority[worst] ? metric.status : worst
+    , "ok");
+    const worstMetric = metricValues.reduce((worst, metric) =>
+      metric.projected / metric.criticalLimit > worst.projected / worst.criticalLimit
+        ? metric
+        : worst
+    , metricValues[0]);
+    const expansionNeeds = [
+      {
+        key: "CPU",
+        additional: positiveDifference(
+          projectedCpuCores / (cpuAlertLimit / 100),
+          cpuTotalCores
+        ),
+        unit: "núcleos"
+      },
+      {
+        key: "RAM",
+        additional: positiveDifference(
+          projectedRamGb / (memoryAlertLimit / 100),
+          ramTotalGb
+        ),
+        unit: "GB"
+      },
+      {
+        key: "Armazenamento IA",
+        additional: positiveDifference(
+          projectedStorageTb / (diskAlertLimit / 100),
+          storageTotalTb
+        ),
+        unit: "TB"
+      }
+    ].filter((item) => item.additional > 0);
+
+    return {
+      missing: [],
+      currentPeoplePerMinute,
+      addedPeoplePerMinute,
+      projectedPeoplePerMinute,
+      projectedPeoplePerMinuteTotal,
+      capacityPeoplePerMinute,
+      totalCapacityPeoplePerMinute,
+      utilizationPct,
+      alertLimit,
+      criticalLimit,
+      metrics: metricValues,
+      worstMetric,
+      overallStatus,
+      bottleneck: limitingResource.key,
+      operationalCapacityPerEquipment: limitingResource.capacity,
+      remainingOperationalPeoplePerMinute: Math.max(
+        0,
+        limitingResource.capacity * equipmentCount - projectedPeoplePerMinuteTotal
+      ),
+      projectedCpuCores,
+      projectedRamGb,
+      currentStorageTb,
+      addedStorageTb,
+      projectedStorageTb,
+      retentionDays,
+      expansionNeeds,
+      remainingPeoplePerMinute: Math.max(
+        0,
+        totalCapacityPeoplePerMinute - projectedPeoplePerMinuteTotal
+      ),
+      equipmentCount,
+      equipmentRequired,
+      additionalEquipmentRequired: equipmentRequired === null
+        ? null
+        : Math.max(0, equipmentRequired - equipmentCount),
+      status: overallStatus
+    };
+  }
+
+  const api = {
+    calculate,
+    calculateAiCapacity,
+    aggregateEquipmentCapacity,
+    getMissingConfiguration
+  };
   root.SimuladorCapacidade = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -139,6 +139,12 @@ CREATE TABLE IF NOT EXISTS simulador_perfil_capacidade_servidor (
     gpu_total_tflops DECIMAL(12,3) NULL,
     gpu_tflops_por_camera DECIMAL(14,8) NULL,
     gpu_tflops_por_operador DECIMAL(14,8) NULL,
+    ia_pessoas_por_minuto_atual DECIMAL(14,2) NULL,
+    ia_pessoas_por_minuto_capacidade DECIMAL(14,2) NULL,
+    ia_cpu_cores_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_ram_gb_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_armazenamento_gb_dia_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_retencao_dias INT UNSIGNED NULL,
     fonte_benchmark VARCHAR(255) NULL,
     PRIMARY KEY (id_empresa, id_servidor),
     criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -171,6 +177,12 @@ CREATE TABLE IF NOT EXISTS simulador_perfil_capacidade_padrao_modelo (
     gpu_total_tflops DECIMAL(12,3) NULL,
     gpu_tflops_por_camera DECIMAL(14,8) NULL,
     gpu_tflops_por_operador DECIMAL(14,8) NULL,
+    ia_pessoas_por_minuto_atual DECIMAL(14,2) NULL,
+    ia_pessoas_por_minuto_capacidade DECIMAL(14,2) NULL,
+    ia_cpu_cores_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_ram_gb_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_armazenamento_gb_dia_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_retencao_dias INT UNSIGNED NULL,
     fonte_benchmark VARCHAR(255) NULL,
     criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -366,13 +378,66 @@ VALUES
 (3, 'srv-optikus-nvr-01', '192.168.0.12', 'Windows Server', 'NVR', 1),
 (4, 'srv-optikus-stream-01', '192.168.0.13', 'Ubuntu Server', 'Gateway de Streaming', 1);
 
-UPDATE servidor
-JOIN modelo_servidor
-    ON modelo_servidor.fabricante = 'Intelbras'
-    AND modelo_servidor.modelo = 'iNVU 7148 M2 IAX FT'
-SET servidor.id_modelo_servidor = modelo_servidor.id
-WHERE servidor.hostname = 'srv-optikus-nvr-01'
-  AND servidor.responsabilidade = 'NVR';
+UPDATE servidor 
+JOIN modelo_servidor 
+  ON modelo_servidor.fabricante = 'Intelbras' 
+  AND modelo_servidor.modelo = 'iNVU 7148 M2 IAX FT' 
+SET servidor.id_modelo_servidor = modelo_servidor.id 
+WHERE servidor.id IN (
+    SELECT id FROM (
+        SELECT id FROM servidor 
+        WHERE hostname = 'srv-optikus-nvr-01' 
+        AND responsabilidade = 'NVR'
+    ) AS tmp
+);
+
+-- Estimativa inicial ilustrativa para habilitar o cenário de processamento de IA
+INSERT INTO simulador_perfil_capacidade_servidor (
+    id_empresa,
+    id_servidor,
+    cpu_cores_total,
+    ram_total_gb,
+    armazenamento_total_tb,
+    ia_pessoas_por_minuto_atual,
+    ia_pessoas_por_minuto_capacidade,
+    ia_cpu_cores_por_100_pessoas_min,
+    ia_ram_gb_por_100_pessoas_min,
+    ia_armazenamento_gb_dia_por_100_pessoas_min,
+    ia_retencao_dias,
+    margem_seguranca_pct,
+    fonte_benchmark
+)
+SELECT empresa.id,
+       servidor.id,
+       16.00,
+       64.00,
+       2.00,
+       30.00,
+       60.00,
+       8.00,
+       16.00,
+       0.50,
+       30,
+       20.00,
+       'Estimativa ilustrativa: 16 CPU cores, 64 GB RAM, 2 TB; 30 pessoas/min atuais, 60 benchmark, CPU/RAM/disco por taxa e retenção de 30 dias. Validar em teste de carga.'
+FROM servidor
+JOIN equipamento ON equipamento.id = servidor.id_equipamento
+JOIN empresa ON empresa.id = equipamento.id_empresa
+WHERE servidor.hostname = 'srv-optikus-ia-01'
+  AND servidor.responsabilidade = 'Processamento de IA'
+  AND empresa.razao_social = 'Nexus Tecnologia LTDA'
+ON DUPLICATE KEY UPDATE
+    ia_pessoas_por_minuto_atual = VALUES(ia_pessoas_por_minuto_atual),
+    ia_pessoas_por_minuto_capacidade = VALUES(ia_pessoas_por_minuto_capacidade),
+    cpu_cores_total = VALUES(cpu_cores_total),
+    ram_total_gb = VALUES(ram_total_gb),
+    armazenamento_total_tb = VALUES(armazenamento_total_tb),
+    ia_cpu_cores_por_100_pessoas_min = VALUES(ia_cpu_cores_por_100_pessoas_min),
+    ia_ram_gb_por_100_pessoas_min = VALUES(ia_ram_gb_por_100_pessoas_min),
+    ia_armazenamento_gb_dia_por_100_pessoas_min = VALUES(ia_armazenamento_gb_dia_por_100_pessoas_min),
+    ia_retencao_dias = VALUES(ia_retencao_dias),
+    margem_seguranca_pct = VALUES(margem_seguranca_pct),
+    fonte_benchmark = VALUES(fonte_benchmark);
 
 INSERT INTO tipo_componente (nome) 
 VALUES 

@@ -30,7 +30,13 @@ var camposNumericosCapacidade = {
   gpu_uso_atual_pct: { minimo: 0, maximo: 100 },
   gpu_total_tflops: { minimo: 0.000001, maximo: 1000000 },
   gpu_tflops_por_camera: { minimo: 0.00000001, maximo: 100000 },
-  gpu_tflops_por_operador: { minimo: 0, maximo: 100000 }
+  gpu_tflops_por_operador: { minimo: 0, maximo: 100000 },
+  ia_pessoas_por_minuto_atual: { minimo: 0, maximo: 1000000000 },
+  ia_pessoas_por_minuto_capacidade: { minimo: 0.01, maximo: 1000000000 },
+  ia_cpu_cores_por_100_pessoas_min: { minimo: 0.0001, maximo: 100000 },
+  ia_ram_gb_por_100_pessoas_min: { minimo: 0.0001, maximo: 100000 },
+  ia_armazenamento_gb_dia_por_100_pessoas_min: { minimo: 0.0001, maximo: 1000000 },
+  ia_retencao_dias: { inteiro: true, minimo: 1, maximo: 3650 }
 };
 
 function validarInicioLimite(valor) {
@@ -126,6 +132,31 @@ function validarConfiguracaoCapacidade(configuracao) {
   if (gpuConfigurado && gpuCamposRequeridos.some(function (campo) {
     return validados[campo] === null;
   })) {
+    return null;
+  }
+
+  var throughputIaCampos = [
+    "ia_pessoas_por_minuto_atual",
+    "ia_pessoas_por_minuto_capacidade"
+  ];
+  var throughputIaConfigurado = throughputIaCampos.some(function (campo) {
+    return validados[campo] !== null;
+  });
+  var recursosIaObrigatorios = [
+    "cpu_cores_total",
+    "ram_total_gb",
+    "armazenamento_total_tb",
+    "ia_cpu_cores_por_100_pessoas_min",
+    "ia_ram_gb_por_100_pessoas_min",
+    "ia_armazenamento_gb_dia_por_100_pessoas_min",
+    "ia_retencao_dias"
+  ];
+  if (throughputIaConfigurado
+    && (throughputIaCampos.some(function (campo) {
+      return validados[campo] === null;
+    }) || recursosIaObrigatorios.some(function (campo) {
+      return validados[campo] === null;
+    }) || !validados.fonte_benchmark || validados.margem_seguranca_pct === null)) {
     return null;
   }
 
@@ -266,7 +297,7 @@ function obterPerfilCapacidadeServidor(req, res) {
 
   servidorModel.obterPerfilCapacidadeServidor(empresa, idServidor)
     .then(function (dados) {
-      if (!dados) return res.status(404).send("Servidor NVR não encontrado nesta empresa.");
+      if (!dados) return res.status(404).send("Servidor de NVR ou processamento de IA não encontrado nesta empresa.");
       return res.status(200).json(dados);
     })
     .catch(function (erro) {

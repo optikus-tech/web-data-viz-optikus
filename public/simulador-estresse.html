@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./css/simulador-estresse.css">
   <script src="./js/admin-sidebar.js" defer></script>
   <script src="./js/simulador-capacidade-model.js" defer></script>
+  <script src="./js/simulador-ia.js" defer></script>
   <script src="./js/simulador-estresse.js" defer></script>
 </head>
 
@@ -71,7 +72,7 @@
               Selecione um servidor para carregar automaticamente seu perfil técnico.
             </div>
 
-            <div class="scenario-inputs">
+            <div class="scenario-inputs" id="nvr-scenario-inputs">
               <section class="scenario-dimension" aria-labelledby="camera-scenario-heading">
                 <h3 id="camera-scenario-heading">Câmeras</h3>
                 <div class="scenario-dimension-fields">
@@ -120,9 +121,41 @@
                 </div>
               </section>
             </div>
+
+            <section class="ai-scenario-fields" id="ai-scenario-inputs"
+              aria-labelledby="ai-scenario-heading" hidden>
+              <h3 id="ai-scenario-heading">Processamento de IA</h3>
+              <label class="field">
+                <span>Processamento atual (pessoas/min por equipamento)</span>
+                <div class="input-with-unit">
+                  <input id="ai-current-rate" type="number" readonly aria-readonly="true"
+                    placeholder="Aguardando perfil">
+                  <span class="input-unit">pessoas/min</span>
+                </div>
+              </label>
+              <label class="field">
+                <span>Processamento adicional (pessoas/min por equipamento)</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-button" data-step="-1" data-target="ai-added-rate"
+                    aria-label="Diminuir processamento adicional de IA">−</button>
+                  <input id="ai-added-rate" type="number" min="0" max="1000000000" step="1"
+                    value="0" inputmode="numeric">
+                  <button type="button" class="stepper-button" data-step="1" data-target="ai-added-rate"
+                    aria-label="Aumentar processamento adicional de IA">+</button>
+                </div>
+              </label>
+              <label class="field">
+                <span>Retenção de artefatos de IA (dias)</span>
+                <div class="input-with-unit">
+                  <input id="ai-retention-days" type="number" min="1" max="3650" step="1"
+                    value="30" inputmode="numeric">
+                  <span class="input-unit">dias</span>
+                </div>
+              </label>
+            </section>
           </div>
 
-          <div class="total-card" aria-live="polite">
+          <div class="total-card" id="nvr-total-card" aria-live="polite">
             <span>OPERAÇÃO PROJETADA</span>
             <strong id="estimated-total">0 câmeras</strong>
             <small id="estimated-growth">0 operadores</small>
@@ -135,6 +168,20 @@
             <small id="remaining-channels">—</small>
             <p class="total-card-note">Uma visão segura antes de expandir sua operação.</p>
           </div>
+
+          <div class="total-card ai-total-card" id="ai-total-card" aria-live="polite" hidden>
+            <span class="ai-total-eyebrow">CENÁRIO DE IA</span>
+            <div class="ai-total-primary">
+              <strong id="ai-scenario-rate">—</strong>
+              <span>pessoas/min</span>
+            </div>
+            <small id="ai-scenario-equipment">por equipamento · — equipamentos</small>
+            <span class="total-card-capacity-label" id="ai-scenario-benchmark-label">
+              Benchmark estimado
+            </span>
+            <strong class="total-card-capacity" id="ai-scenario-benchmark">— pessoas/min</strong>
+          </div>
+
         </div>
         <div class="scenario-actions">
           <p id="scenario-status" class="scenario-status" aria-live="polite"></p>
@@ -162,9 +209,10 @@
         </div>
       </div>
 
-      <div class="metric-cards" id="metric-cards" aria-live="polite"></div>
+      <div id="nvr-results">
+        <div class="metric-cards" id="metric-cards" aria-live="polite"></div>
 
-      <div class="results-layout">
+        <div class="results-layout">
         <section class="result-card comparison-card" aria-labelledby="comparison-heading">
           <div class="result-card-heading">
             <h3 id="comparison-heading">Atual × projetado</h3>
@@ -191,11 +239,45 @@
             <div class="risk-callout" id="risk-callout"></div>
           </div>
         </section>
-      </div>
-      <div class="results-bottom-row">
+        </div>
+        <div class="results-bottom-row">
         <button class="text-link methodology-trigger" type="button" aria-haspopup="dialog">
           Entenda as faixas e os limites <span aria-hidden="true">→</span>
         </button>
+        </div>
+      </div>
+
+      <div class="ai-results" id="ai-results-card" aria-live="polite" hidden>
+        <div class="metric-cards ai-metric-cards" id="ai-metric-cards"></div>
+
+        <div class="results-layout ai-results-layout">
+          <section class="result-card comparison-card" aria-labelledby="ai-comparison-heading">
+            <div class="result-card-heading">
+              <h3 id="ai-comparison-heading">Atual × projetado</h3>
+              <div class="chart-legend" aria-label="Legenda">
+                <span><i class="legend-swatch legend-current"></i>Atual</span>
+                <span><i class="legend-swatch legend-projection"></i>Projeção</span>
+              </div>
+            </div>
+            <div id="ai-comparison-chart" class="comparison-chart" role="img"
+              aria-label="Comparação das métricas atuais e projetadas do servidor de IA"></div>
+            <div class="chart-scale" aria-hidden="true">
+              <span>0%</span><span>50%</span><span>100%</span>
+            </div>
+            <p class="chart-note">A vazão usa o benchmark de pessoas/min; CPU, RAM e disco usam a escala percentual do servidor.</p>
+          </section>
+
+          <section class="result-card risk-card" aria-labelledby="ai-risk-heading">
+            <div class="risk-card-heading">
+              <span class="risk-heading-icon" id="ai-risk-icon" aria-hidden="true">i</span>
+              <h3 id="ai-risk-heading">Leitura do risco estimado</h3>
+            </div>
+            <div class="risk-card-content">
+              <p id="ai-risk-diagnosis"></p>
+              <div class="risk-callout" id="ai-risk-callout"></div>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
   </main>
@@ -216,24 +298,39 @@
       <div class="modal-content" id="methodology-description">
         <p class="modal-intro">
           <span class="modal-intro-icon" aria-hidden="true">i</span>
-          <span>CPU, RAM e disco usam a última captura do servidor selecionado e o perfil técnico associado a ele. Os valores padrão são estimativas de planejamento claramente identificadas e podem ser editados pelo Admin. A carga é distribuída igualmente entre equipamentos com o mesmo perfil; a simulação não altera a infraestrutura.</span>
+          <span>Para NVR, CPU, RAM e disco usam a última captura do servidor selecionado e o perfil técnico associado. Para Processamento de IA, o simulador projeta pessoas por minuto com o benchmark do Admin e estima a pressão de CPU pela última captura e pela variação da taxa. Valores iniciais estimados são identificados e podem ser editados pelo Admin; a carga considera equipamentos equivalentes com distribuição uniforme.</span>
         </p>
 
-        <section class="methodology-block">
-          <h3><span class="methodology-step">01</span> Projeção por equipamento</h3>
-          <p>CPU e RAM partem da leitura atual e somam os custos medidos por câmera e por operador ativo.</p>
-          <div class="methodology-formulas">
-            <p>CPU/RAM projetadas = uso atual + Δ câmeras × custo/câmera + Δ operadores ativos × custo/operador</p>
-            <p>Armazenamento total (TB) = bitrate (Mbps) × 10,8 × retenção (dias) × câmeras ÷ 1.000</p>
-            <p>Rede RX/TX considera o bitrate, o overhead configurado e a quantidade de fluxos simultâneos.</p>
-          </div>
-          <p id="benchmark-source-note" class="methodology-weights"></p>
-        </section>
+        <div id="nvr-methodology-copy">
+          <section class="methodology-block">
+            <h3><span class="methodology-step">01</span> Projeção por equipamento NVR</h3>
+            <p>CPU e RAM partem da leitura atual e somam os custos medidos por câmera e por operador ativo.</p>
+            <div class="methodology-formulas">
+              <p>CPU/RAM projetadas = uso atual + Δ câmeras × custo/câmera + Δ operadores ativos × custo/operador</p>
+              <p>Armazenamento total (TB) = bitrate (Mbps) × 10,8 × retenção (dias) × câmeras ÷ 1.000</p>
+              <p>Rede RX/TX considera o bitrate, o overhead configurado e a quantidade de fluxos simultâneos.</p>
+            </div>
+            <p id="benchmark-source-note" class="methodology-weights"></p>
+          </section>
 
-        <section class="methodology-block capacity-methodology">
-          <h3><span class="methodology-step">02</span> Capacidade do conjunto</h3>
-          <p>A capacidade estimada por equipamento é limitada pelo primeiro recurso a atingir seu alvo operacional e pelo número de canais IP publicado para o modelo. A capacidade total multiplica esse limite pela quantidade de equipamentos selecionada.</p>
-          <p>O dimensionamento pressupõe equipamentos equivalentes e distribuição uniforme. Se a carga exceder a capacidade por unidade, o simulador estima quantos equipamentos seriam necessários; não calcula valores de investimento.</p>
+          <section class="methodology-block capacity-methodology">
+            <h3><span class="methodology-step">02</span> Capacidade do conjunto</h3>
+            <p>A capacidade estimada por equipamento é limitada pelo primeiro recurso a atingir seu alvo operacional e pelo número de canais IP publicado para o modelo. A capacidade total multiplica esse limite pela quantidade de equipamentos selecionada.</p>
+            <p>O dimensionamento pressupõe equipamentos equivalentes e distribuição uniforme. Se a carga exceder a capacidade por unidade, o simulador estima quantos equipamentos seriam necessários; não calcula valores de investimento.</p>
+          </section>
+        </div>
+
+        <section class="methodology-block" id="ai-methodology-copy" hidden>
+          <h3><span class="methodology-step">01</span> Recursos do servidor de IA</h3>
+          <p>O cenário estima vazão de inferência, CPU, RAM e armazenamento. CPU e RAM somam o custo por incremento de 100 pessoas/min à última captura; o disco soma os artefatos adicionais gerados durante a retenção configurada. Os limites vêm das regras do servidor.</p>
+          <div class="methodology-formulas">
+            <p>Vazão projetada = taxa atual + processamento adicional por equipamento</p>
+            <p>CPU projetada (%) = CPU atual + núcleos adicionais ÷ núcleos totais × 100</p>
+            <p>RAM projetada (%) = RAM atual + GB adicionais ÷ RAM total × 100</p>
+            <p>Disco projetado (TB) = uso atual (TB) + (processamento adicional ÷ 100) × GB/dia por 100 pessoas/min × retenção ÷ 1.000</p>
+            <p>Capacidade operacional = menor limite entre benchmark, CPU, RAM e disco</p>
+          </div>
+          <p>A carga é distribuída igualmente entre equipamentos equivalentes. O armazenamento projetado considera somente metadados, thumbnails e eventos de IA, não a gravação de vídeo NVR. Coeficientes estimados devem ser calibrados com teste de carga no hardware, modelo de IA e política de retenção utilizados.</p>
         </section>
 
         <section class="methodology-block">
@@ -252,8 +349,8 @@
               <span>No limite crítico ou acima</span>
             </div>
           </div>
-          <p class="risk-methodology-summary">O status considera o maior risco projetado entre CPU, RAM, disco, rede e GPU quando configurada; atingir ou exceder os canais IP nominais também sinaliza o limite do modelo.</p>
-          <p class="risk-methodology-note">Rede e GPU são estimativas de capacidade configurada; não há telemetria de rede/GPU conectada neste momento. A precisão depende da qualidade dos benchmarks informados.</p>
+          <p class="risk-methodology-summary" id="nvr-risk-methodology-summary">O status considera o maior risco projetado entre CPU, RAM, disco, rede e GPU quando configurada; atingir ou exceder os canais IP nominais também sinaliza o limite do modelo.</p>
+          <p class="risk-methodology-note" id="nvr-risk-methodology-note">Rede e GPU são estimativas de capacidade configurada; não há telemetria de rede/GPU conectada neste momento. A precisão depende da qualidade dos benchmarks informados.</p>
           <p id="server-thresholds-note" class="thresholds-note"></p>
         </section>
       </div>
