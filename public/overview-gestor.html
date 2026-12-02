@@ -551,6 +551,22 @@
             valores.push(leitura ? Number(leitura.valor) : null);
             dataPeriodo.setMinutes(dataPeriodo.getMinutes() + intervaloHistoricoMinutos);
           }
+        } else {
+          var fimGrafico = new Date();
+          fimGrafico.setMinutes(
+            Math.floor(fimGrafico.getMinutes() / intervaloHistoricoMinutos)
+              * intervaloHistoricoMinutos,
+            0,
+            0
+          );
+          for (var indicePeriodo = 23; indicePeriodo >= 0; indicePeriodo--) {
+            var periodoVazio = new Date(fimGrafico);
+            periodoVazio.setMinutes(
+              periodoVazio.getMinutes() - indicePeriodo * intervaloHistoricoMinutos
+            );
+            periodos.push(periodoVazio);
+            valores.push(null);
+          }
         }
 
         var quantidadePeriodosComDados = valores.filter(function (valor) {
@@ -563,21 +579,8 @@
           "Mediana da latência de rede por período"
         );
 
-        if (!latencia) {
-          document.getElementById("history-note").textContent =
-            "Componente de latência não cadastrado para este servidor.";
-          return;
-        }
-
         if (typeof Chart === "undefined") {
           document.getElementById("history-note").textContent = "Não foi possível carregar o gráfico.";
-          return;
-        }
-
-        if (!periodos.length) {
-          document.getElementById("history-note").textContent =
-            "Nenhuma captura de latência nos últimos 24 períodos de "
-            + intervaloHistoricoMinutos + " min.";
           return;
         }
 
@@ -652,11 +655,14 @@
           }
         });
 
-        document.getElementById("history-note").textContent =
-          quantidadePeriodosComDados
-          + (quantidadePeriodosComDados === 1 ? " período com dados" : " períodos com dados")
-          + " · mediana a cada "
-          + intervaloHistoricoMinutos + " min · máximo de 24 períodos";
+        document.getElementById("history-note").textContent = quantidadePeriodosComDados
+          ? quantidadePeriodosComDados
+            + (quantidadePeriodosComDados === 1 ? " período com dados" : " períodos com dados")
+            + " · mediana a cada " + intervaloHistoricoMinutos + " min · máximo de 24 períodos"
+          : latencia
+            ? "Nenhuma captura de latência nos últimos 24 períodos de "
+              + intervaloHistoricoMinutos + " min."
+            : "Componente de latência não cadastrado para este servidor.";
       }
 
       function atualizarGrafico() {
