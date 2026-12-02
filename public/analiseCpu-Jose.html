@@ -13,6 +13,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="./img/svg/favicon.svg" type="image/x-icon">
   <script src="./js/admin-sidebar.js" defer></script>
+  <script src="./js/cpu-config.js" defer></script>
+  <script src="./js/cpu-discretizacao.js" defer></script>
+  <script src="./js/cpu-dados-service.js" defer></script>
+  <script src="./js/cpu-relatorio-analista.js" defer></script>
+  <script src="./js/analise-cpu.js" defer></script>
 </head>
 
 <body>
@@ -22,90 +27,102 @@
     <header class="users-page-header cpu-header">
       <div class="cpu-header-info">
         <h2>Visão geral da CPU</h2>
-        <p class="dash-breadcrumb" id="infoProcessador">Intel® Core™ i7-10750H / 6 núcleos físicos · 12 lógicos</p>
+        <p class="dash-breadcrumb" id="infoProcessador">Carregando especificações da CPU...</p>
       </div>
       <div class="cpu-header-meta">
         <div class="cpu-header-badges">
           <select id="selectServidor" class="header-select" aria-label="Selecionar servidor">
-            <option value="srv-optikus-storage-01">srv-optikus-storage-01</option>
-            <option value="srv-optikus-ia-01">srv-optikus-ia-01</option>
-            <option value="srv-optikus-nvr-01">srv-optikus-nvr-01</option>
-            <option value="srv-optikus-stream-01">srv-optikus-stream-01</option>
+            <option value="">Carregando servidores...</option>
           </select>
-          <span class="header-pill">Intervalo: 30 min</span>
+          <span class="header-pill">Janela ativa: 1h</span>
+          <button type="button" id="btnRelatorioAnalista" class="btn-relatorio">
+            Gerar Relatório (1h)
+          </button>
         </div>
-        <span class="header-sample-note">Dados de exemplo</span>
+        <span class="header-sample-note" id="notaStatusColeta">Conectando aos dados reais...</span>
       </div>
     </header>
 
+    <div class="cpu-status-banner" id="cpuStatusBanner" role="status" hidden></div>
+
     <!-- KPIs -->
     <section class="kpis" aria-label="Indicadores principais da CPU">
-      <!-- KPI 1 -->
+      <!-- KPI 1: Uso geral da CPU -->
       <div class="kpi normal" id="kpi1">
         <div class="linha">
           <div class="titulo" id="tituloKPI1">Uso geral da CPU</div>
           <div class="status" id="status1">Normal</div>
         </div>
         <div class="linha-valor">
-          <div class="valor" id="valor1">64</div>
+          <div class="valor" id="valor1">0,0</div>
           <div class="unidade-medida">%</div>
         </div>
-        <div class="kpi-subtexto">De capacidade total</div>
+        <div class="kpi-tags-linha">
+          <span class="obs-tag obs-tag-kpi1 obs-tag-normal" id="tagCpuPrincipal">Operação normal</span>
+        </div>
       </div>
 
-      <!-- KPI 2: Núcleos com Alta Utilização -->
+      <!-- KPI 2: Núcleos com Alta Utilização (principal em %) -->
       <div class="kpi normal" id="kpi2">
         <div class="linha">
           <div class="titulo" id="tituloKPI2">Núcleos com Alta Utilização</div>
-          <div class="status" id="status2">Baixo</div>
+          <div class="status" id="status2">Normal</div>
         </div>
         <div class="linha-valor">
-          <div class="valor" id="valor2">3</div>
-          <div class="unidade-medida" id="totalNucleosKpi">/ 12</div>
+          <div class="valor" id="valor2">0,0</div>
+          <div class="unidade-medida">%</div>
         </div>
-        <div class="kpi-subtexto" id="subtextoNucleos">3 de 12 núcleos acima de 80%</div>
+        <div class="kpi-subtexto" id="subtextoNucleos">0 de 0 núcleos acima de 80%</div>
+        <div class="kpi-tags-linha">
+          <span class="obs-tag obs-tag-alerta" id="tagNucleosAlerta" hidden></span>
+        </div>
       </div>
 
-      <!-- KPI 3: Frequência Atual com Máxima e % de uso -->
+      <!-- KPI 3: Frequência Atual com Máxima e % relativa -->
       <div class="kpi normal" id="kpi3">
         <div class="linha">
           <div class="titulo" id="tituloKPI3">Frequência atual</div>
           <div class="kpi-freq-uso-container">
-            <span class="kpi-freq-uso" id="freqUsoPercentual" title="Percentual da frequência máxima em uso">71,3%</span>
+            <span class="kpi-freq-uso" id="freqUsoPercentual" title="Percentual da frequência máxima em uso">0,0%</span>
           </div>
         </div>
         <div class="linha-valor">
-          <div class="valor" id="valor3">3,42</div>
+          <div class="valor" id="valor3">0,00</div>
           <div class="unidade-medida" id="unidadeMedida">GHz</div>
         </div>
-        <div class="kpi-freq-max-info" id="kpiFreqMaxInfo">Máxima: 4,80 GHz</div>
+        <div class="kpi-freq-max-info" id="kpiFreqMaxInfo">Máxima: — GHz</div>
         <div class="kpi-freq-barra" aria-hidden="true">
-          <div class="kpi-freq-barra-preenchimento" id="freqUsoBarra" style="width: 71.3%;"></div>
+          <div class="kpi-freq-barra-preenchimento" id="freqUsoBarra" style="width: 0%;"></div>
         </div>
-        <div class="kpi-subtexto">Velocidade neste momento</div>
+        <div class="kpi-subtexto">Velocidade relativa ao máximo</div>
       </div>
 
-      <!-- KPI 4: Processos ativos -->
+      <!-- KPI 4: Processos ativos + tag de persistência -->
       <div class="kpi normal" id="kpi5">
         <div class="linha">
           <div class="titulo" id="tituloKPI5">Processos ativos</div>
           <div class="status" id="status5">Normal</div>
         </div>
         <div class="linha-valor">
-          <div class="valor" id="valor5">186</div>
+          <div class="valor" id="valor5">0</div>
         </div>
-        <div class="kpi-subtexto">5 em destaque abaixo</div>
+        <div class="kpi-subtexto">Top 5 na janela selecionada</div>
+        <div class="kpi-tags-linha">
+          <span class="obs-tag obs-tag-alerta" id="tagProcessosPersistentes" hidden></span>
+        </div>
       </div>
 
       <!-- KPI 5: Condição de Desempenho de CPU -->
-      <div class="kpi kpi-neutra" id="kpiCondicao">
+      <div class="kpi normal" id="kpiCondicao">
         <div class="linha">
           <div class="titulo" id="tituloKPICondicao">Condição de Desempenho de CPU</div>
+          <div class="status" id="statusCondicao">Normal</div>
         </div>
         <div class="linha-valor">
           <div class="valor valor-condicao" id="valorCondicao">Analisando...</div>
         </div>
-        <div class="kpi-subtexto" id="subtextoCondicao">Frequência e carga correlacionadas</div>
+        <div class="kpi-subtexto kpi-condicao-desc" id="subtextoCondicao">Correlação de carga, frequência e núcleos</div>
+        <div class="kpi-tags-linha" id="listaTagsCondicao"></div>
       </div>
     </section>
 
@@ -116,29 +133,41 @@
         <div class="cabecalho">
           <div>
             <h2 id="tituloGraficoUso">Histórico de utilização geral</h2>
-            <p>Uso total do processador ao longo do período</p>
+            <p>Uso total na última 1 hora · picos &gt; 80% destacam processo líder</p>
           </div>
-          <div class="indicador-atual" id="indicadorAtualUso">
-            <span class="indicador-dot"></span>
-            <span>Atual: <strong id="valorAtualGrafico">64%</strong></span>
+          <div class="cabecalho-badges">
+            <span class="obs-tag obs-tag-critico" id="badgePicoGraficoUso" hidden></span>
+            <div class="indicador-atual" id="indicadorAtualUso">
+              <span class="indicador-dot"></span>
+              <span>Atual: <strong id="valorAtualGrafico">0,0%</strong></span>
+            </div>
           </div>
         </div>
         <div class="grafico-linha">
           <canvas id="graficoUso"></canvas>
+          <div class="grafico-estado-overlay" id="estadoGraficoUso" hidden>Aguardando dados</div>
         </div>
       </article>
 
-      <!-- Gráfico 2: Utilização por núcleo (baseado no gráfico de barras) -->
+      <!-- Gráfico 2: Utilização por núcleo (N dinâmico) -->
       <article class="cartao">
         <div class="cabecalho">
           <div>
             <h2 id="tituloGraficoCPU">Utilização por núcleo</h2>
-            <p id="subtituloNucleos">12 núcleos lógicos · leitura atual</p>
+            <p id="subtituloNucleos">Carregando núcleos...</p>
           </div>
-          <div class="badge-pico" id="badgePicoNucleo">Pico: C08 · 92%</div>
+          <div class="cabecalho-badges">
+            <span class="obs-tag obs-tag-alerta" id="badgeAlertaNucleoIsolado" hidden></span>
+            <div class="badge-pico" id="badgePicoNucleo">Pico: —</div>
+          </div>
         </div>
-        <div class="grafico-barras">
-          <canvas id="graficoCPU"></canvas>
+        <div class="grafico-barras-wrap">
+          <div class="grafico-barras-scroll">
+            <div class="grafico-barras-inner" id="graficoNucleosInner">
+              <canvas id="graficoCPU"></canvas>
+            </div>
+          </div>
+          <div class="grafico-estado-overlay" id="estadoGraficoCPU" hidden>Aguardando dados</div>
         </div>
       </article>
 
@@ -147,774 +176,72 @@
         <div class="cabecalho">
           <div>
             <h2 id="tituloGraficoFreq">Histórico de frequência</h2>
-            <p>Frequência utilizada · mesma janela de 3 horas</p>
+            <p>Frequência utilizada · última 1 hora</p>
           </div>
-          <div class="indicador-atual" id="indicadorAtualFreq">
-            <span class="indicador-dot"></span>
-            <span id="valorAtualFreqGrafico">3,42 GHz</span>
+          <div class="cabecalho-badges">
+            <span class="obs-tag obs-tag-critico" id="badgeAlertaFreq" hidden></span>
+            <div class="indicador-atual" id="indicadorAtualFreq">
+              <span class="indicador-dot"></span>
+              <span id="valorAtualFreqGrafico">0,00 GHz</span>
+            </div>
           </div>
         </div>
         <div class="grafico-linha">
           <canvas id="graficoFrequencia"></canvas>
+          <div class="grafico-estado-overlay" id="estadoGraficoFreq" hidden>Aguardando dados</div>
         </div>
       </article>
 
-      <!-- Gráfico 4: Processos com maior uso -->
+      <!-- Gráfico 4: Processos com maior uso + filtro de horas atrás -->
       <article class="cartao">
         <div class="cabecalho">
           <div>
             <h2 id="tituloGraficoProcessos">Processos com maior uso</h2>
-            <p>Top 5 por utilização da CPU</p>
+            <p>Ranking por janela e tags de persistência</p>
           </div>
-          <div class="badge-contagem" id="badgeTotalProcessos">5 / 186</div>
+          <div class="cabecalho-badges">
+            <select id="filtroJanelaProcessos" class="filtro-processos-select" aria-label="Filtrar processos por período">
+              <option value="atual">Atual (última leitura)</option>
+              <option value="1h">1h atrás</option>
+              <option value="3h">3h atrás</option>
+              <option value="6h">6h atrás</option>
+              <option value="12h">12h atrás</option>
+              <option value="24h">24h atrás</option>
+            </select>
+            <div class="badge-contagem" id="badgeTotalProcessos">0 / 0</div>
+          </div>
         </div>
         <div class="processos-lista" id="listaProcessosMaiorUso" role="table" aria-label="Processos com maior uso da CPU">
           <div class="processos-cabecalho" role="row">
             <span role="columnheader">Processo</span>
             <span role="columnheader">Uso da CPU</span>
-            <span role="columnheader">Núcleo atual</span>
+            <span role="columnheader">Núcleo</span>
           </div>
         </div>
       </article>
     </section>
   </main>
 
-  <script>
-    const INTERVALOS_HORARIO = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00"];
-    const ROTULOS_NUCLEOS = ["C00", "C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C11"];
-
-    const CENARIOS_MOCK_CONDICAO = [
-      { pctUso: 84, tipoFreq: "baixa", nucleosAltos: 7 },    
-      { pctUso: 86, tipoFreq: "alta", nucleosAltos: 8 },       
-      { pctUso: 35, tipoFreq: "baixa", nucleosAltos: 1 },     
-      { pctUso: 24, tipoFreq: "boostMax", nucleosAltos: 0 },   
-      { pctUso: 76, tipoFreq: "moderada", nucleosAltos: 5 },   
-      { pctUso: 52, tipoFreq: "moderada", nucleosAltos: 4 }    
-    ];
-    let indiceCicloCenarios = 0;
-
-    const servidoresMock = {
-      "srv-optikus-storage-01": {
-        processador: "Intel® Xeon® E-2288G / 6 núcleos físicos · 12 lógicos",
-        nucleosFisicos: 6,
-        nucleosLogicos: 12,
-        freqBase: 3.40,
-        freqMaxima: 4.80,
-        processosAtivos: 186,
-        historicoUso: [24, 38, 32, 58, 46, 78, 64],
-        historicoFreq: [2.10, 2.70, 2.40, 3.20, 2.90, 3.80, 3.42],
-        usoNucleos: [42, 68, 56, 81, 55, 74, 63, 48, 92, 61, 72, 54],
-        processos: [
-          { nome: "zfs-syncd", uso: 18.6, nucleo: "C08" },
-          { nome: "minio-server", uso: 13.2, nucleo: "C03" },
-          { nome: "python.exe", uso: 10.4, nucleo: "C05" },
-          { nome: "rsync-worker", uso: 7.8, nucleo: "C10" },
-          { nome: "node_exporter", uso: 4.2, nucleo: "C01" }
-        ]
-      },
-      "srv-optikus-ia-01": {
-        processador: "AMD EPYC™ 7313P / 6 núcleos físicos · 12 lógicos",
-        nucleosFisicos: 6,
-        nucleosLogicos: 12,
-        freqBase: 3.50,
-        freqMaxima: 5.00,
-        processosAtivos: 214,
-        historicoUso: [52, 66, 74, 81, 79, 88, 84],
-        historicoFreq: [3.20, 3.65, 3.90, 4.15, 4.10, 4.45, 4.35],
-        usoNucleos: [78, 84, 72, 91, 86, 79, 88, 74, 95, 82, 85, 77],
-        processos: [
-          { nome: "tritonserver", uso: 24.4, nucleo: "C08" },
-          { nome: "yolo-infer.py", uso: 19.8, nucleo: "C03" },
-          { nome: "cuda-scheduler", uso: 14.1, nucleo: "C06" },
-          { nome: "opencv-worker", uso: 9.5, nucleo: "C04" },
-          { nome: "redis-server", uso: 5.1, nucleo: "C10" }
-        ]
-      },
-      "srv-optikus-nvr-01": {
-        processador: "Intel® Core™ i7-10750H / 6 núcleos físicos · 12 lógicos",
-        nucleosFisicos: 6,
-        nucleosLogicos: 12,
-        freqBase: 3.20,
-        freqMaxima: 4.60,
-        processosAtivos: 152,
-        historicoUso: [35, 41, 44, 49, 53, 51, 56],
-        historicoFreq: [2.25, 2.48, 2.60, 2.75, 2.88, 2.82, 2.95],
-        usoNucleos: [48, 52, 61, 44, 59, 66, 51, 47, 73, 55, 58, 49],
-        processos: [
-          { nome: "nvr-recorder", uso: 16.2, nucleo: "C08" },
-          { nome: "ffmpeg-ingest", uso: 12.7, nucleo: "C05" },
-          { nome: "motion-detect", uso: 8.9, nucleo: "C02" },
-          { nome: "postgres-db", uso: 6.4, nucleo: "C10" },
-          { nome: "nginx-proxy", uso: 3.6, nucleo: "C00" }
-        ]
-      },
-      "srv-optikus-stream-01": {
-        processador: "Intel® Xeon® Silver 4310 / 6 núcleos físicos · 12 lógicos",
-        nucleosFisicos: 6,
-        nucleosLogicos: 12,
-        freqBase: 3.15,
-        freqMaxima: 4.50,
-        processosAtivos: 198,
-        historicoUso: [45, 58, 69, 63, 75, 72, 79],
-        historicoFreq: [2.80, 3.10, 3.45, 3.25, 3.60, 3.52, 3.74],
-        usoNucleos: [64, 71, 68, 79, 62, 83, 70, 59, 89, 75, 66, 61],
-        processos: [
-          { nome: "mediamtx", uso: 20.5, nucleo: "C08" },
-          { nome: "webrtc-gateway", uso: 15.1, nucleo: "C05" },
-          { nome: "hls-packager", uso: 11.3, nucleo: "C03" },
-          { nome: "srt-relay", uso: 7.4, nucleo: "C09" },
-          { nome: "caddy-edge", uso: 4.0, nucleo: "C01" }
-        ]
-      }
-    };
-
-    let servidorSelecionado = document.getElementById("selectServidor").value;
-    let estadoAtual = clonarEstadoServidor(servidorSelecionado);
-    let horariosAtuais = [...INTERVALOS_HORARIO];
-
-    const LIMITE_CAPTURAS_CONSECUTIVAS = 5;
-
-    function contarSequenciaFinal(lista, predicado) {
-      let contagem = 0;
-      for (let i = lista.length - 1; i >= 0; i--) {
-        if (predicado(lista[i])) {
-          contagem++;
-        } else {
-          break;
-        }
-      }
-      return contagem;
-    }
-
-    function clonarEstadoServidor(nomeServidor) {
-      const base = servidoresMock[nomeServidor];
-      const historicoUso = [...base.historicoUso];
-      return {
-        ...base,
-        historicoUso,
-        historicoFreq: [...base.historicoFreq],
-        usoNucleos: [...base.usoNucleos],
-        processos: base.processos.map((p) => ({ ...p })),
-        capturasZeroConsecutivas: contarSequenciaFinal(historicoUso, (v) => v <= 0),
-        capturasCriticasConsecutivas: contarSequenciaFinal(historicoUso, (v) => v > 80)
-      };
-    }
-
-    function formatarDecimalPt(valor, casas = 2) {
-      return valor.toFixed(casas).replace(".", ",");
-    }
-
-    function formatarHorario(data) {
-      return data.toLocaleTimeString("pt-BR", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-    }
-
-    function limitar(valor, min, max) {
-      return Math.min(max, Math.max(min, valor));
-    }
-
-    function atualizarStatusKPI(identificador, nivel) {
-      const idElemento = typeof identificador === "number" || /^\d+$/.test(identificador)
-        ? "kpi" + identificador
-        : "kpi" + identificador;
-      const idStatus = typeof identificador === "number" || /^\d+$/.test(identificador)
-        ? "status" + identificador
-        : "status" + identificador;
-
-      const cartao = document.getElementById(idElemento);
-      const textoStatus = document.getElementById(idStatus);
-      if (!cartao || !textoStatus) return;
-
-      cartao.classList.remove("normal", "alerta", "critico");
-
-      if (typeof nivel === "string") {
-        const nivelNormalizado = nivel.toLowerCase();
-        if (nivelNormalizado === "critico") {
-          cartao.classList.add("critico");
-          textoStatus.textContent = "Crítico";
-        } else if (nivelNormalizado === "alerta") {
-          cartao.classList.add("alerta");
-          textoStatus.textContent = "Alerta";
-        } else {
-          cartao.classList.add("normal");
-          textoStatus.textContent = "Normal";
-        }
-        return;
-      }
-
-      const valorPercentual = nivel;
-      if (valorPercentual >= 85) {
-        cartao.classList.add("critico");
-        textoStatus.textContent = "Crítico";
-      } else if (valorPercentual >= 70) {
-        cartao.classList.add("alerta");
-        textoStatus.textContent = "Alerta";
-      } else {
-        cartao.classList.add("normal");
-        textoStatus.textContent = "Normal";
-      }
-    }
-
-    // Discretização de % de CPU com controle de recorrência (> 5 capturas consecutivas):
-    // - 0% por mais de 5 capturas consecutivas -> Offline
-    // - 0% a 50% -> Normal
-    // - > 50% até 80% -> Alerta / Monitorar
-    // - > 80% (até 5 capturas consecutivas) -> Crítica / Investigar
-    // - > 80% (mais de 5 capturas consecutivas) -> Crítica
-    function classificarUsoCpu(usoAtual, capturasZero, capturasCriticas) {
-      if (usoAtual <= 0 && capturasZero > LIMITE_CAPTURAS_CONSECUTIVAS) {
-        return { classe: "offline", rotulo: "Offline", codigo: "OFFLINE" };
-      }
-      if (usoAtual <= 50) {
-        return { classe: "normal", rotulo: "Normal", codigo: "NORMAL" };
-      }
-      if (usoAtual <= 80) {
-        return { classe: "alerta", rotulo: "Alerta / Monitorar", codigo: "ALERTA / MONITORAR" };
-      }
-      if (capturasCriticas > LIMITE_CAPTURAS_CONSECUTIVAS) {
-        return { classe: "critico", rotulo: "Crítica", codigo: "CRITICA" };
-      }
-      return { classe: "critico", rotulo: "Crítica / Investigar", codigo: "CRITICA / INVESTIGAR" };
-    }
-
-    function aplicarStatusCpuKPI(usoAtual, capturasZero, capturasCriticas) {
-      const cartao = document.getElementById("kpi1");
-      const textoStatus = document.getElementById("status1");
-      const classificacao = classificarUsoCpu(usoAtual, capturasZero, capturasCriticas);
-      if (!cartao || !textoStatus) return classificacao;
-
-      cartao.classList.remove("normal", "alerta", "critico", "offline");
-      cartao.classList.add(classificacao.classe);
-      textoStatus.textContent = classificacao.rotulo;
-      return classificacao;
-    }
-
-    function classificarNucleosAltaUtilizacao(nucleosAlta, totalNucleos) {
-      const percentual = totalNucleos > 0 ? (nucleosAlta / totalNucleos) * 100 : 0;
-      if (percentual >= 50) {
-        return { classe: "critico", rotulo: "Crítico", percentual };
-      }
-      if (percentual > 25) {
-        return { classe: "alerta", rotulo: "Alerta", percentual };
-      }
-      return { classe: "normal", rotulo: "Baixo", percentual };
-    }
-
-    function aplicarStatusNucleosKPI(nucleosAlta, totalNucleos) {
-      const cartao = document.getElementById("kpi2");
-      const textoStatus = document.getElementById("status2");
-      if (!cartao || !textoStatus) return;
-
-      const classificacao = classificarNucleosAltaUtilizacao(nucleosAlta, totalNucleos);
-      cartao.classList.remove("normal", "alerta", "critico");
-      cartao.classList.add(classificacao.classe);
-      textoStatus.textContent = classificacao.rotulo;
-    }
-
-    function avaliarCondicaoDesempenho(usoAtual, freqAtual, freqMaxima, freqBase, statusCpuCodigo) {
-      if (statusCpuCodigo === "OFFLINE") {
-        return {
-          mensagem: "Servidor Offline - Sem resposta de CPU",
-          subtitulo: "Mais de 5 capturas consecutivas em 0%",
-          criticidadeTecnica: "offline"
-        };
-      }
-
-      const clockBase = freqBase && freqBase > 0
-        ? freqBase
-        : (freqMaxima && freqMaxima >= 4.0 ? freqMaxima * 0.70 : (freqMaxima || 3.20));
-      const clockBoost = freqMaxima && freqMaxima > clockBase ? freqMaxima : clockBase * 1.35;
-
-      const limiarFreqBaixa = clockBase * 0.70;
-      const freqEhBaixa = freqAtual < limiarFreqBaixa;
-      const freqEhModerada = freqAtual >= limiarFreqBaixa && freqAtual <= clockBase;
-      const freqEhAlta = freqAtual > clockBase;
-      const freqPresaNoMaximo = freqAtual >= clockBoost * 0.95;
-
-      const cpuCargaElevada = usoAtual > 50;
-      const cpuCritica = usoAtual > 80;
-      const cpuRepouso = usoAtual <= 30;
-
-      let mensagem = "Demanda normal com frequência intermediária";
-      let subtitulo = "Operação intermediária";
-      let criticidadeTecnica = "normal";
-
-      if (cpuCargaElevada && freqAtual < clockBase) {
-        // Abaixo do Clock Base durante carga elevada/pesada (possível Thermal Throttling / limitação)
-        if (freqEhBaixa || cpuCritica) {
-          mensagem = "Possível Limitação - Investigar";
-          subtitulo = "Investigação a critério do analista";
-          criticidadeTecnica = "critico";
-        } else {
-          mensagem = "Demanda elevada com frequência média";
-          subtitulo = "Frequência intermediária";
-          criticidadeTecnica = "alerta";
-        }
-      } else if (cpuCargaElevada && freqEhAlta) {
-        // Acima do Clock Base até Boost em carga elevada/pesada (desempenho / turbo esperado)
-        mensagem = "CPU sob demanda elevada, mas operando em frequência alta";
-        subtitulo = "Demanda e frequência elevadas";
-        criticidadeTecnica = cpuCritica ? "alerta" : "normal";
-      } else if (!cpuCargaElevada && freqEhBaixa) {
-        // Abaixo de 70% do Clock Base em baixa demanda (ocioso / economia de energia)
-        mensagem = "Baixa Demanda - Operando em Baixa frequência";
-        subtitulo = "Demanda e frequência baixas";
-        criticidadeTecnica = "normal";
-      } else if (!cpuCargaElevada && freqEhAlta) {
-        // Acima do Clock Base em baixa demanda (ou preso no máximo em repouso -> anomalia de alerta)
-        mensagem = "Frequência elevada com baixa demanda — comportamento possivelmente normal.";
-        subtitulo = "Frequência alta e demanda baixa";
-        criticidadeTecnica = (cpuRepouso && freqPresaNoMaximo) ? "alerta" : "normal";
-      } else if (freqEhModerada) {
-        // Entre 70% e 100% do Clock Base em uso cotidiano
-        mensagem = "Demanda normal com frequência intermediária";
-        subtitulo = "Operação intermediária";
-        criticidadeTecnica = "normal";
-      }
-
-      return { mensagem, subtitulo, criticidadeTecnica };
-    }
-
-    function atualizarKPIsEIndicadores(usoAtual, freqAtual) {
-      const percentualFreq = (freqAtual / estadoAtual.freqMaxima) * 100;
-      const limiarAltaUtilizacao = 80;
-      const totalNucleos = estadoAtual.usoNucleos.length;
-      const nucleosAltaUtilizacao = estadoAtual.usoNucleos.filter((uso) => uso >= limiarAltaUtilizacao).length;
-
-      document.getElementById("infoProcessador").textContent = estadoAtual.processador;
-      document.getElementById("valor1").textContent = Math.round(usoAtual);
-
-      // KPI 1: Uso geral da CPU (0–50% Normal, >50–80% Alerta / Monitorar, >80% Crítica / Investigar ou Crítica >5x, >5x 0% Offline)
-      const statusCpu = aplicarStatusCpuKPI(
-        usoAtual,
-        estadoAtual.capturasZeroConsecutivas,
-        estadoAtual.capturasCriticasConsecutivas
-      );
-
-      // KPI 2: Núcleos com Alta Utilização (discretização dinâmica: 0-25% Baixo, 26-49% Alerta, >=50% Crítico)
-      document.getElementById("valor2").textContent = nucleosAltaUtilizacao;
-      const elTotalNucleos = document.getElementById("totalNucleosKpi");
-      if (elTotalNucleos) {
-        elTotalNucleos.textContent = "/ " + totalNucleos;
-      }
-      document.getElementById("subtextoNucleos").textContent = `${nucleosAltaUtilizacao} de ${totalNucleos} núcleos acima de ${limiarAltaUtilizacao}%`;
-      document.getElementById("subtituloNucleos").textContent = estadoAtual.nucleosLogicos + " núcleos lógicos · leitura atual";
-      aplicarStatusNucleosKPI(nucleosAltaUtilizacao, totalNucleos);
-
-      // KPI 3: Frequência Atual e informação de Frequência Máxima
-      document.getElementById("valor3").textContent = formatarDecimalPt(freqAtual, 2);
-      document.getElementById("kpiFreqMaxInfo").textContent = "Máxima: " + formatarDecimalPt(estadoAtual.freqMaxima, 2) + " GHz";
-
-      // KPI 4 (id kpi5 no HTML): Processos ativos
-      document.getElementById("valor5").textContent = estadoAtual.processosAtivos;
-
-      // Porcentagem de uso da frequência e barra de progresso sem cores de criticidade
-      document.getElementById("freqUsoPercentual").textContent = formatarDecimalPt(percentualFreq, 1) + "%";
-      document.getElementById("freqUsoBarra").style.width = Math.min(100, percentualFreq).toFixed(1) + "%";
-
-      // Indicadores atuais dentro dos gráficos de histórico
-      document.getElementById("valorAtualGrafico").textContent = Math.round(usoAtual) + "%";
-      document.getElementById("valorAtualFreqGrafico").textContent = formatarDecimalPt(freqAtual, 2) + " GHz";
-      document.getElementById("badgeTotalProcessos").textContent = "5 / " + estadoAtual.processosAtivos;
-
-      // KPI 5: Condição de Desempenho de CPU (mensagens neutras de acordo com a discretização, sem cores/indicadores)
-      const condicao = avaliarCondicaoDesempenho(
-        usoAtual,
-        freqAtual,
-        estadoAtual.freqMaxima,
-        estadoAtual.freqBase,
-        statusCpu.codigo
-      );
-      const elValorCondicao = document.getElementById("valorCondicao");
-      const elSubtextoCondicao = document.getElementById("subtextoCondicao");
-      if (elValorCondicao) {
-        elValorCondicao.textContent = condicao.mensagem;
-        elValorCondicao.title = condicao.mensagem;
-      }
-      if (elSubtextoCondicao) {
-        elSubtextoCondicao.textContent = condicao.subtitulo;
-      }
-    }
-
-    function obterCoresNucleos(valores) {
-      const maior = Math.max(...valores);
-      return valores.map((v) => (v === maior ? "#153F65" : "#6e8ca8"));
-    }
-
-    function atualizarBadgePicoNucleo(valores) {
-      let idxPico = 0;
-      for (let i = 1; i < valores.length; i++) {
-        if (valores[i] > valores[idxPico]) idxPico = i;
-      }
-      document.getElementById("badgePicoNucleo").textContent =
-        "Pico: " + ROTULOS_NUCLEOS[idxPico] + " · " + valores[idxPico] + "%";
-    }
-
-    function renderizarProcessos() {
-      const container = document.getElementById("listaProcessosMaiorUso");
-      const cabecalho = container.querySelector(".processos-cabecalho");
-      container.innerHTML = "";
-      container.appendChild(cabecalho);
-
-      const ordenado = [...estadoAtual.processos].sort((a, b) => b.uso - a.uso);
-      const escalaBarraMax = Math.max(25, ordenado[0].uso * 1.15);
-
-      ordenado.forEach((proc, index) => {
-        const linha = document.createElement("div");
-        linha.className = "processo-linha";
-        linha.setAttribute("role", "row");
-
-        const larguraBarra = Math.min(100, (proc.uso / escalaBarraMax) * 100).toFixed(1);
-        const ordem = String(index + 1).padStart(2, "0");
-
-        linha.innerHTML = `
-          <div class="processo-nome-col" role="cell">
-            <span class="processo-ordem">${ordem}</span>
-            <span class="processo-nome" title="${proc.nome}">${proc.nome}</span>
-          </div>
-          <div class="processo-uso-col" role="cell">
-            <span class="processo-uso-valor">${formatarDecimalPt(proc.uso, 1)}%</span>
-            <div class="processo-barra-trilha" aria-hidden="true">
-              <div class="processo-barra-preenchimento" style="width: ${larguraBarra}%;"></div>
-            </div>
-          </div>
-          <div class="processo-nucleo-col" role="cell">
-            <span class="nucleo-pill">${proc.nucleo}</span>
-          </div>
-        `;
-        container.appendChild(linha);
-      });
-    }
-
-    // Plugin inline para exibir a porcentagem acima de cada barra de núcleo
-    const rotuloPercentualBarras = {
-      id: "rotuloPercentualBarras",
-      afterDatasetsDraw(chart) {
-        if (chart.config.type !== "bar") return;
-        const { ctx } = chart;
-        const meta = chart.getDatasetMeta(0);
-
-        ctx.save();
-        ctx.font = "600 9px Inter, sans-serif";
-        ctx.fillStyle = "#64748b";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-
-        meta.data.forEach((barra, i) => {
-          const valor = chart.data.datasets[0].data[i];
-          ctx.fillText(valor + "%", barra.x, barra.y - 3);
-        });
-        ctx.restore();
-      }
-    };
-
-    // 1. Gráfico Histórico de utilização geral
-    const graficoUso = new Chart(document.getElementById("graficoUso"), {
-      type: "line",
-      data: {
-        labels: [...horariosAtuais],
-        datasets: [
-          {
-            label: "Uso atual",
-            data: [...estadoAtual.historicoUso],
-            borderColor: "#153F65",
-            backgroundColor: "rgba(21, 63, 101, 0.09)",
-            fill: true,
-            tension: 0.08,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: "#153F65",
-            borderWidth: 2
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 350 },
-        interaction: { intersect: false, mode: "index" },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (context) => "Uso geral: " + context.parsed.y + "%"
-            }
-          }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: "#94a3b8", font: { size: 10 } }
-          },
-          y: {
-            min: 0,
-            max: 100,
-            title: {
-              display: true,
-              text: "Uso (%)",
-              color: "#94a3b8",
-              font: { size: 10 }
-            },
-            ticks: {
-              stepSize: 25,
-              color: "#94a3b8",
-              font: { size: 10 },
-              callback: (valor) => valor + "%"
-            },
-            grid: { color: "#eef2f6" }
-          }
-        }
-      }
-    });
-
-    // 2. Gráfico Utilização por núcleo baseado no gráfico de barras implementado apenas trocando as informações
-    const graficoCPU = new Chart(document.getElementById("graficoCPU"), {
-      type: "bar",
-      data: {
-        labels: ROTULOS_NUCLEOS,
-        datasets: [
-          {
-            label: "Uso do núcleo",
-            data: [...estadoAtual.usoNucleos],
-            backgroundColor: obterCoresNucleos(estadoAtual.usoNucleos),
-            borderRadius: 4,
-            barPercentage: 0.72,
-            categoryPercentage: 0.82
-          }
-        ]
-      },
-      plugins: [rotuloPercentualBarras],
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 350 },
-        layout: {
-          padding: { top: 16 }
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (context) => context.label + ": " + context.parsed.y + "%"
-            }
-          }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: "#94a3b8", font: { size: 10 } }
-          },
-          y: {
-            min: 0,
-            max: 100,
-            title: {
-              display: true,
-              text: "Uso (%)",
-              color: "#94a3b8",
-              font: { size: 10 }
-            },
-            ticks: {
-              stepSize: 25,
-              color: "#94a3b8",
-              font: { size: 10 },
-              callback: (valor) => valor + "%"
-            },
-            grid: { color: "#eef2f6" }
-          }
-        }
-      }
-    });
-
-    // 3. Gráfico Histórico de frequência
-    const graficoFrequencia = new Chart(document.getElementById("graficoFrequencia"), {
-      type: "line",
-      data: {
-        labels: [...horariosAtuais],
-        datasets: [
-          {
-            label: "Frequência",
-            data: [...estadoAtual.historicoFreq],
-            borderColor: "#153F65",
-            backgroundColor: "rgba(21, 63, 101, 0.09)",
-            fill: true,
-            tension: 0.08,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: "#153F65",
-            borderWidth: 2
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 350 },
-        interaction: { intersect: false, mode: "index" },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (context) => "Frequência: " + formatarDecimalPt(context.parsed.y, 2) + " GHz"
-            }
-          }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: "#94a3b8", font: { size: 10 } }
-          },
-          y: {
-            min: 0,
-            max: 5.0,
-            title: {
-              display: true,
-              text: "GHz",
-              color: "#94a3b8",
-              font: { size: 10 }
-            },
-            ticks: {
-              stepSize: 1.25,
-              color: "#94a3b8",
-              font: { size: 10 },
-              callback: (valor) => formatarDecimalPt(valor, 1)
-            },
-            grid: { color: "#eef2f6" }
-          }
-        }
-      }
-    });
-
-    function atualizarHorarioHeader(horaStr) {
-      let elementoHora = document.getElementById("ultimaAtualizacao");
-      if (!elementoHora) {
-        const topBarActions = document.querySelector(".top-bar-actions");
-        if (topBarActions) {
-          const statusContainer = document.createElement("div");
-          statusContainer.className = "top-bar-update-status";
-          statusContainer.innerHTML = `
-            <span class="indicador-dot"></span>
-            <span>Última atualização às <strong id="ultimaAtualizacao">${horaStr}</strong></span>
-          `;
-          topBarActions.prepend(statusContainer);
-          return;
-        }
-      } else {
-        elementoHora.textContent = horaStr;
-      }
-    }
-
-    function aplicarEstadoNosGraficos() {
-      graficoUso.data.labels = [...horariosAtuais];
-      graficoUso.data.datasets[0].data = [...estadoAtual.historicoUso];
-      graficoUso.update();
-
-      graficoFrequencia.data.labels = [...horariosAtuais];
-      graficoFrequencia.data.datasets[0].data = [...estadoAtual.historicoFreq];
-      graficoFrequencia.options.scales.y.max = Number(estadoAtual.freqMaxima.toFixed(1));
-      graficoFrequencia.update();
-
-      graficoCPU.data.datasets[0].data = [...estadoAtual.usoNucleos];
-      graficoCPU.data.datasets[0].backgroundColor = obterCoresNucleos(estadoAtual.usoNucleos);
-      graficoCPU.update();
-
-      atualizarBadgePicoNucleo(estadoAtual.usoNucleos);
-      atualizarKPIsEIndicadores(
-        estadoAtual.historicoUso[estadoAtual.historicoUso.length - 1],
-        estadoAtual.historicoFreq[estadoAtual.historicoFreq.length - 1]
-      );
-      renderizarProcessos();
-    }
-
-    function atualizarDadosMockados() {
-      const cenarioAtual = CENARIOS_MOCK_CONDICAO[indiceCicloCenarios % CENARIOS_MOCK_CONDICAO.length];
-      indiceCicloCenarios++;
-
-      const totalNucleos = estadoAtual.usoNucleos.length;
-      const alvoAltos = Math.min(totalNucleos, Math.max(0, cenarioAtual.nucleosAltos));
-
-      const indicesEmbaralhados = estadoAtual.usoNucleos.map((_, i) => i).sort(() => Math.random() - 0.5);
-      const conjuntoAltos = new Set(indicesEmbaralhados.slice(0, alvoAltos));
-
-      estadoAtual.usoNucleos = estadoAtual.usoNucleos.map((_, idx) => {
-        if (conjuntoAltos.has(idx)) {
-          return Math.round(limitar(82 + Math.random() * 14, 80, 98));
-        }
-        const baseNormal = Math.min(72, Math.max(18, cenarioAtual.pctUso - 10));
-        return Math.round(limitar(baseNormal + (Math.random() * 14 - 7), 12, 76));
-      });
-
-      const mediaUso = cenarioAtual.pctUso;
-
-      // Atualiza contadores de capturas consecutivas (0% -> Offline após >5 | >80% -> Crítica após >5)
-      estadoAtual.capturasZeroConsecutivas = mediaUso <= 0
-        ? estadoAtual.capturasZeroConsecutivas + 1
-        : 0;
-      estadoAtual.capturasCriticasConsecutivas = mediaUso > 80
-        ? estadoAtual.capturasCriticasConsecutivas + 1
-        : 0;
-
-      if (mediaUso <= 0) {
-        estadoAtual.usoNucleos = estadoAtual.usoNucleos.map(() => 0);
-      }
-
-      const clockBase = estadoAtual.freqBase || estadoAtual.freqMaxima * 0.70;
-      let novaFreq;
-      if (mediaUso <= 0) {
-        novaFreq = 0.0;
-      } else if (cenarioAtual.tipoFreq === "baixa") {
-        novaFreq = Number((clockBase * (0.50 + Math.random() * 0.15)).toFixed(2));
-      } else if (cenarioAtual.tipoFreq === "moderada") {
-        novaFreq = Number((clockBase * (0.76 + Math.random() * 0.20)).toFixed(2));
-      } else if (cenarioAtual.tipoFreq === "boostMax") {
-        novaFreq = Number((estadoAtual.freqMaxima * (0.96 + Math.random() * 0.03)).toFixed(2));
-      } else {
-        novaFreq = Number((clockBase + (estadoAtual.freqMaxima - clockBase) * (0.45 + Math.random() * 0.35)).toFixed(2));
-      }
-      novaFreq = mediaUso <= 0 ? 0.0 : Number(limitar(novaFreq, 0.80, estadoAtual.freqMaxima).toFixed(2));
-
-      estadoAtual.historicoUso.shift();
-      estadoAtual.historicoUso.push(mediaUso);
-
-      estadoAtual.historicoFreq.shift();
-      estadoAtual.historicoFreq.push(novaFreq);
-
-      const horaAgora = formatarHorario(new Date());
-      horariosAtuais.shift();
-      horariosAtuais.push(horaAgora.slice(0, 5));
-
-      const idxPico = estadoAtual.usoNucleos.indexOf(Math.max(...estadoAtual.usoNucleos));
-      estadoAtual.processos = estadoAtual.processos.map((proc, idx) => ({
-        ...proc,
-        uso: Number(limitar(proc.uso + (Math.random() * 1.4 - 0.7), 2.5, 26.0).toFixed(1)),
-        nucleo: idx === 0 ? ROTULOS_NUCLEOS[idxPico] : proc.nucleo
-      }));
-      estadoAtual.processosAtivos = Math.round(limitar(estadoAtual.processosAtivos + (Math.random() * 4 - 2), 140, 230));
-
-      aplicarEstadoNosGraficos();
-      atualizarHorarioHeader(horaAgora);
-    }
-
-    document.getElementById("selectServidor").addEventListener("change", function () {
-      servidorSelecionado = this.value;
-      estadoAtual = clonarEstadoServidor(servidorSelecionado);
-      horariosAtuais = [...INTERVALOS_HORARIO];
-      aplicarEstadoNosGraficos();
-      atualizarHorarioHeader(formatarHorario(new Date()));
-    });
-
-    aplicarEstadoNosGraficos();
-    window.addEventListener("DOMContentLoaded", () => {
-      atualizarHorarioHeader(formatarHorario(new Date()));
-    });
-    setTimeout(() => {
-      atualizarHorarioHeader(formatarHorario(new Date()));
-    }, 150);
-
-    setInterval(atualizarDadosMockados, 3000);
-  </script>
+  <!-- Modal do Relatório do Analista (última 1 hora a partir do clique) -->
+  <div class="relatorio-modal-overlay" id="modalRelatorioAnalista" role="dialog" aria-modal="true" aria-labelledby="tituloModalRelatorio" aria-hidden="true" hidden>
+    <div class="relatorio-modal">
+      <header class="relatorio-modal-header">
+        <div>
+          <h3 id="tituloModalRelatorio">Relatório Técnico do Analista — CPU (Última 1 hora)</h3>
+          <p class="relatorio-modal-sub">Gerado exclusivamente para a janela de 1 hora anterior ao momento da solicitação</p>
+        </div>
+        <button type="button" class="relatorio-btn-fechar" id="btnFecharRelatorio" aria-label="Fechar relatório">&times;</button>
+      </header>
+
+      <div class="relatorio-modal-body" id="relatorioAnalistaCorpo"></div>
+
+      <footer class="relatorio-modal-footer">
+        <button type="button" class="relatorio-btn-secundario" id="btnExportarRelatorioJson">Exportar JSON</button>
+        <button type="button" class="relatorio-btn-primario" id="btnImprimirRelatorio">Imprimir / Salvar PDF</button>
+        <button type="button" class="relatorio-btn-secundario" id="btnFecharRelatorioRodape">Fechar</button>
+      </footer>
+    </div>
+  </div>
 </body>
 
 </html>
