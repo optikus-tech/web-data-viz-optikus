@@ -45,7 +45,28 @@ CREATE TABLE IF NOT EXISTS tipo_componente (
     atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- 5. Cargo
+-- 5. Catálogo fixo de modelos de servidor
+CREATE TABLE IF NOT EXISTS modelo_servidor (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fabricante VARCHAR(80) NOT NULL,
+    modelo VARCHAR(150) NOT NULL,
+    responsabilidade VARCHAR(80) NOT NULL,
+    canais_video INT UNSIGNED NULL,
+    cpu_cores_total DECIMAL(8,2) NULL,
+    ram_total_gb DECIMAL(12,2) NULL,
+    armazenamento_total_tb DECIMAL(12,2) NULL,
+    rede_rx_mbps DECIMAL(14,2) NULL,
+    rede_tx_mbps DECIMAL(14,2) NULL,
+    gpu_total_tflops DECIMAL(12,3) NULL,
+    fonte_especificacao VARCHAR(255) NULL,
+    url_fonte VARCHAR(500) NULL,
+    ativo TINYINT(1) NOT NULL DEFAULT 1,
+    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_modelo_servidor (fabricante, modelo)
+);
+
+-- 6. Cargo
 CREATE TABLE IF NOT EXISTS cargo (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(80) NOT NULL,
@@ -57,7 +78,7 @@ CREATE TABLE IF NOT EXISTS cargo (
     FOREIGN KEY (EmpresaId) REFERENCES empresa(id) ON DELETE CASCADE
 );
 
--- 6. Servidor (sem colunas repetidas; herda MAC, Serial e Empresa via id_equipamento)
+-- 7. Servidor (sem colunas repetidas; herda MAC, Serial e Empresa via id_equipamento)
 CREATE TABLE IF NOT EXISTS servidor (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_equipamento INT NOT NULL UNIQUE,
@@ -66,14 +87,180 @@ CREATE TABLE IF NOT EXISTS servidor (
     sistema_operacional VARCHAR(80),
     versao_so VARCHAR(50),
     responsabilidade VARCHAR(80) NOT NULL DEFAULT 'Não informada',
+    id_modelo_servidor INT NULL,
     status ENUM('ONLINE', 'OFFLINE', 'MANUTENCAO') DEFAULT 'ONLINE',
     ultima_comunicacao DATETIME,
     id_local INT NOT NULL,
     criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (id_equipamento) REFERENCES equipamento(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_local) REFERENCES localidade(id) ON DELETE CASCADE
+    FOREIGN KEY (id_local) REFERENCES localidade(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_modelo_servidor) REFERENCES modelo_servidor(id) ON DELETE RESTRICT
 );
+
+INSERT INTO modelo_servidor
+    (fabricante, modelo, responsabilidade, canais_video, fonte_especificacao, url_fonte)
+VALUES
+    ('Intelbras', 'iNVU 7148 M2 IAX FT', 'NVR', 48,
+     'Página oficial Intelbras; capacidade publicada de 48 canais IP.',
+     'https://www.intelbras.com/pt-br/servidor-de-gravacao-e-inteligencia-de-video-de-48-canais-invu-7148-m2-iax-ft'),
+    ('Intelbras', 'iNVU 7016 FT', 'NVR', 16,
+     'Página oficial Intelbras; capacidade publicada de 16 canais IP.',
+     'https://www.intelbras.com/pt-br/servidor-de-gravacao-e-inteligencia-de-video-de-16-canais-invu-7016-ft')
+ON DUPLICATE KEY UPDATE
+    responsabilidade = VALUES(responsabilidade),
+    canais_video = VALUES(canais_video),
+    fonte_especificacao = VALUES(fonte_especificacao),
+    url_fonte = VALUES(url_fonte),
+    ativo = 1;
+
+-- Perfil técnico e benchmarks calibrados por empresa e servidor cadastrado
+CREATE TABLE IF NOT EXISTS simulador_perfil_capacidade_servidor (
+    id_empresa INT NOT NULL,
+    id_servidor INT NOT NULL,
+    cameras_base INT UNSIGNED NULL,
+    operadores_base INT UNSIGNED NULL,
+    percentual_operadores_ativos DECIMAL(5,2) NULL,
+    streams_por_operador DECIMAL(7,2) NULL,
+    cpu_cores_total DECIMAL(8,2) NULL,
+    cpu_cores_por_camera DECIMAL(14,8) NULL,
+    cpu_cores_por_operador DECIMAL(14,8) NULL,
+    ram_total_gb DECIMAL(12,2) NULL,
+    ram_gb_por_camera DECIMAL(14,8) NULL,
+    ram_gb_por_operador DECIMAL(14,8) NULL,
+    armazenamento_total_tb DECIMAL(12,2) NULL,
+    bitrate_mbps_por_camera DECIMAL(10,4) NULL,
+    retencao_dias INT UNSIGNED NULL,
+    rede_rx_mbps DECIMAL(14,2) NULL,
+    rede_tx_mbps DECIMAL(14,2) NULL,
+    overhead_rede_pct DECIMAL(6,2) NULL,
+    margem_seguranca_pct DECIMAL(5,2) NULL,
+    gpu_uso_atual_pct DECIMAL(5,2) NULL,
+    gpu_total_tflops DECIMAL(12,3) NULL,
+    gpu_tflops_por_camera DECIMAL(14,8) NULL,
+    gpu_tflops_por_operador DECIMAL(14,8) NULL,
+    ia_pessoas_por_minuto_atual DECIMAL(14,2) NULL,
+    ia_pessoas_por_minuto_capacidade DECIMAL(14,2) NULL,
+    ia_cpu_cores_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_ram_gb_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_armazenamento_gb_dia_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_retencao_dias INT UNSIGNED NULL,
+    fonte_benchmark VARCHAR(255) NULL,
+    PRIMARY KEY (id_empresa, id_servidor),
+    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_empresa) REFERENCES empresa(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_servidor) REFERENCES servidor(id) ON DELETE CASCADE
+);
+
+-- Estimativas iniciais editáveis para os dois modelos Intelbras do catálogo
+CREATE TABLE IF NOT EXISTS simulador_perfil_capacidade_padrao_modelo (
+    id_modelo_servidor INT PRIMARY KEY,
+    cameras_base INT UNSIGNED NULL,
+    operadores_base INT UNSIGNED NULL,
+    percentual_operadores_ativos DECIMAL(5,2) NULL,
+    streams_por_operador DECIMAL(7,2) NULL,
+    cpu_cores_total DECIMAL(8,2) NULL,
+    cpu_cores_por_camera DECIMAL(14,8) NULL,
+    cpu_cores_por_operador DECIMAL(14,8) NULL,
+    ram_total_gb DECIMAL(12,2) NULL,
+    ram_gb_por_camera DECIMAL(14,8) NULL,
+    ram_gb_por_operador DECIMAL(14,8) NULL,
+    armazenamento_total_tb DECIMAL(12,2) NULL,
+    bitrate_mbps_por_camera DECIMAL(10,4) NULL,
+    retencao_dias INT UNSIGNED NULL,
+    rede_rx_mbps DECIMAL(14,2) NULL,
+    rede_tx_mbps DECIMAL(14,2) NULL,
+    overhead_rede_pct DECIMAL(6,2) NULL,
+    margem_seguranca_pct DECIMAL(5,2) NULL,
+    gpu_uso_atual_pct DECIMAL(5,2) NULL,
+    gpu_total_tflops DECIMAL(12,3) NULL,
+    gpu_tflops_por_camera DECIMAL(14,8) NULL,
+    gpu_tflops_por_operador DECIMAL(14,8) NULL,
+    ia_pessoas_por_minuto_atual DECIMAL(14,2) NULL,
+    ia_pessoas_por_minuto_capacidade DECIMAL(14,2) NULL,
+    ia_cpu_cores_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_ram_gb_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_armazenamento_gb_dia_por_100_pessoas_min DECIMAL(14,4) NULL,
+    ia_retencao_dias INT UNSIGNED NULL,
+    fonte_benchmark VARCHAR(255) NULL,
+    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_modelo_servidor) REFERENCES modelo_servidor(id) ON DELETE CASCADE
+);
+
+INSERT INTO simulador_perfil_capacidade_padrao_modelo (
+    id_modelo_servidor, cameras_base, operadores_base,
+    percentual_operadores_ativos, streams_por_operador,
+    cpu_cores_total, cpu_cores_por_camera, cpu_cores_por_operador,
+    ram_total_gb, ram_gb_por_camera, ram_gb_por_operador,
+    armazenamento_total_tb, bitrate_mbps_por_camera, retencao_dias,
+    rede_rx_mbps, rede_tx_mbps, overhead_rede_pct, margem_seguranca_pct,
+    gpu_uso_atual_pct, gpu_total_tflops, gpu_tflops_por_camera,
+    gpu_tflops_por_operador, fonte_benchmark
+)
+SELECT modelo.id,
+    CASE modelo.modelo
+        WHEN 'iNVU 7148 M2 IAX FT' THEN 24
+        WHEN 'iNVU 7016 FT' THEN 8
+    END,
+    CASE modelo.modelo
+        WHEN 'iNVU 7148 M2 IAX FT' THEN 4
+        WHEN 'iNVU 7016 FT' THEN 2
+    END,
+    50, 4,
+    CASE modelo.modelo
+        WHEN 'iNVU 7148 M2 IAX FT' THEN 16
+        WHEN 'iNVU 7016 FT' THEN 8
+    END,
+    0.02, 0.10,
+    CASE modelo.modelo
+        WHEN 'iNVU 7148 M2 IAX FT' THEN 64
+        WHEN 'iNVU 7016 FT' THEN 32
+    END,
+    0.10, 0.25,
+    CASE modelo.modelo
+        WHEN 'iNVU 7148 M2 IAX FT' THEN 80
+        WHEN 'iNVU 7016 FT' THEN 24
+    END,
+    4, 30,
+    CASE modelo.modelo
+        WHEN 'iNVU 7148 M2 IAX FT' THEN 10000
+        WHEN 'iNVU 7016 FT' THEN 1000
+    END,
+    CASE modelo.modelo
+        WHEN 'iNVU 7148 M2 IAX FT' THEN 10000
+        WHEN 'iNVU 7016 FT' THEN 1000
+    END,
+    15, 20,
+    NULL, NULL, NULL, NULL,
+    'Estimativa inicial de planejamento; validar com telemetria, hardware instalado e benchmark do VMS.'
+FROM modelo_servidor modelo
+WHERE modelo.fabricante = 'Intelbras'
+  AND modelo.modelo IN ('iNVU 7148 M2 IAX FT', 'iNVU 7016 FT')
+ON DUPLICATE KEY UPDATE
+    cameras_base = VALUES(cameras_base),
+    operadores_base = VALUES(operadores_base),
+    percentual_operadores_ativos = VALUES(percentual_operadores_ativos),
+    streams_por_operador = VALUES(streams_por_operador),
+    cpu_cores_total = VALUES(cpu_cores_total),
+    cpu_cores_por_camera = VALUES(cpu_cores_por_camera),
+    cpu_cores_por_operador = VALUES(cpu_cores_por_operador),
+    ram_total_gb = VALUES(ram_total_gb),
+    ram_gb_por_camera = VALUES(ram_gb_por_camera),
+    ram_gb_por_operador = VALUES(ram_gb_por_operador),
+    armazenamento_total_tb = VALUES(armazenamento_total_tb),
+    bitrate_mbps_por_camera = VALUES(bitrate_mbps_por_camera),
+    retencao_dias = VALUES(retencao_dias),
+    rede_rx_mbps = VALUES(rede_rx_mbps),
+    rede_tx_mbps = VALUES(rede_tx_mbps),
+    overhead_rede_pct = VALUES(overhead_rede_pct),
+    margem_seguranca_pct = VALUES(margem_seguranca_pct),
+    gpu_uso_atual_pct = VALUES(gpu_uso_atual_pct),
+    gpu_total_tflops = VALUES(gpu_total_tflops),
+    gpu_tflops_por_camera = VALUES(gpu_tflops_por_camera),
+    gpu_tflops_por_operador = VALUES(gpu_tflops_por_operador),
+    fonte_benchmark = VALUES(fonte_benchmark);
 
 -- 7. Usuário
 CREATE TABLE IF NOT EXISTS usuario (
@@ -190,6 +377,67 @@ VALUES
 (2, 'srv-optikus-ia-01', '192.168.0.11', 'Ubuntu Server', 'Processamento de IA', 1),
 (3, 'srv-optikus-nvr-01', '192.168.0.12', 'Windows Server', 'NVR', 1),
 (4, 'srv-optikus-stream-01', '192.168.0.13', 'Ubuntu Server', 'Gateway de Streaming', 1);
+
+UPDATE servidor 
+JOIN modelo_servidor 
+  ON modelo_servidor.fabricante = 'Intelbras' 
+  AND modelo_servidor.modelo = 'iNVU 7148 M2 IAX FT' 
+SET servidor.id_modelo_servidor = modelo_servidor.id 
+WHERE servidor.id IN (
+    SELECT id FROM (
+        SELECT id FROM servidor 
+        WHERE hostname = 'srv-optikus-nvr-01' 
+        AND responsabilidade = 'NVR'
+    ) AS tmp
+);
+
+-- Estimativa inicial ilustrativa para habilitar o cenário de processamento de IA
+INSERT INTO simulador_perfil_capacidade_servidor (
+    id_empresa,
+    id_servidor,
+    cpu_cores_total,
+    ram_total_gb,
+    armazenamento_total_tb,
+    ia_pessoas_por_minuto_atual,
+    ia_pessoas_por_minuto_capacidade,
+    ia_cpu_cores_por_100_pessoas_min,
+    ia_ram_gb_por_100_pessoas_min,
+    ia_armazenamento_gb_dia_por_100_pessoas_min,
+    ia_retencao_dias,
+    margem_seguranca_pct,
+    fonte_benchmark
+)
+SELECT empresa.id,
+       servidor.id,
+       16.00,
+       64.00,
+       2.00,
+       30.00,
+       60.00,
+       8.00,
+       16.00,
+       0.50,
+       30,
+       20.00,
+       'Estimativa ilustrativa: 16 CPU cores, 64 GB RAM, 2 TB; 30 pessoas/min atuais, 60 benchmark, CPU/RAM/disco por taxa e retenção de 30 dias. Validar em teste de carga.'
+FROM servidor
+JOIN equipamento ON equipamento.id = servidor.id_equipamento
+JOIN empresa ON empresa.id = equipamento.id_empresa
+WHERE servidor.hostname = 'srv-optikus-ia-01'
+  AND servidor.responsabilidade = 'Processamento de IA'
+  AND empresa.razao_social = 'Nexus Tecnologia LTDA'
+ON DUPLICATE KEY UPDATE
+    ia_pessoas_por_minuto_atual = VALUES(ia_pessoas_por_minuto_atual),
+    ia_pessoas_por_minuto_capacidade = VALUES(ia_pessoas_por_minuto_capacidade),
+    cpu_cores_total = VALUES(cpu_cores_total),
+    ram_total_gb = VALUES(ram_total_gb),
+    armazenamento_total_tb = VALUES(armazenamento_total_tb),
+    ia_cpu_cores_por_100_pessoas_min = VALUES(ia_cpu_cores_por_100_pessoas_min),
+    ia_ram_gb_por_100_pessoas_min = VALUES(ia_ram_gb_por_100_pessoas_min),
+    ia_armazenamento_gb_dia_por_100_pessoas_min = VALUES(ia_armazenamento_gb_dia_por_100_pessoas_min),
+    ia_retencao_dias = VALUES(ia_retencao_dias),
+    margem_seguranca_pct = VALUES(margem_seguranca_pct),
+    fonte_benchmark = VALUES(fonte_benchmark);
 
 INSERT INTO tipo_componente (nome) 
 VALUES 

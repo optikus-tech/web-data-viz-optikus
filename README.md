@@ -15,6 +15,7 @@ _Implementação de Referência para o seu Projeto de Primeiro Semestre_
 - Em uma instalação nova, use **/src/database/script-tabelas.sql**. Atenção: esse script recria o banco `optikus`.
 - Para atualizar uma instalação existente sem apagar os dados, use **/src/database/migracao-servidores.sql**.
 - Em um banco existente que já tenha a tabela `parametro_limite`, execute uma vez **/src/database/migracao-parametros-ativos.sql** para permitir atualizar limites sem apagar a configuração usada por capturas antigas.
+- Para habilitar o perfil de processamento de IA em um banco existente, execute **/src/database/migracao-perfil-ia.sql**. A migração adiciona as colunas ausentes sem recriar o banco e pode ser executada novamente.
 - Os números de série autorizados devem ser provisionados na tabela `equipamento`, associados à empresa e ao MAC Address.
 
 
