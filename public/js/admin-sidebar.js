@@ -35,7 +35,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     sidebar.querySelector('[data-sidebar-role-label]').textContent =
-      cargos[cargo] || 'Workspace';
+      currentPage === 'simulador-estresse.html'
+        ? 'Simulador de Estresse'
+        : (cargos[cargo] || 'Workspace');
     const overviewLink = sidebar.querySelector('.nav-item a');
     overviewLink.href = cargo === 'gestor' ? 'overview-gestor.html' : 'overview.html';
     sidebar.querySelectorAll('[data-sidebar-admin-only]').forEach((link) => {
