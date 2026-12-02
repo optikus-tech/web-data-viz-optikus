@@ -45,6 +45,9 @@
                     </svg>
                     Filtrar
                 </button>
+                <button class="btn-filter" type="button" id="btn-abrir-perfil-modelo">
+                    Configurar perfil técnico
+                </button>
             </div>
 
             <button class="user-create" type="button" id="btn-abrir-cadastro">
@@ -75,6 +78,107 @@
         </div>
         <p class="form-feedback" id="mensagem-lista-servidores" role="alert" hidden></p>
     </main>
+
+    <div class="modal-overlay" id="modal-perfil-modelo" aria-hidden="true">
+        <section class="modal-content model-profile-modal" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-perfil-modelo">
+            <header class="modal-header">
+                <div>
+                    <h3 id="titulo-perfil-modelo">Perfil técnico do servidor</h3>
+                    <p class="limit-server-context">O simulador usa o perfil do servidor selecionado; os padrões estimados podem ser ajustados aqui.</p>
+                </div>
+                <button class="btn-close" id="btn-fechar-perfil-modelo" type="button" aria-label="Fechar">&times;</button>
+            </header>
+            <form id="form-perfil-modelo">
+                <div class="modal-body">
+                    <p class="limit-help" id="descricao-perfil-modelo">
+                        Os valores iniciais são estimativas de planejamento, não especificações oficiais do fabricante.
+                        Valide-os com o hardware instalado e os benchmarks do VMS; ao salvar, os ajustes valem para este servidor.
+                    </p>
+                    <div class="form-group">
+                        <label for="select-perfil-modelo">Servidor do simulador</label>
+                        <select class="form-control" id="select-perfil-modelo" required>
+                            <option value="">Carregando servidores...</option>
+                        </select>
+                    </div>
+                    <p class="model-profile-spec-summary" id="resumo-especificacao-modelo" aria-live="polite"></p>
+
+                    <div class="model-profile-groups">
+                        <fieldset data-profile-responsibility="NVR" hidden>
+                            <legend>Capacidade física do equipamento</legend>
+                            <div class="model-profile-grid">
+                                <label class="form-group"><span>Núcleos de CPU</span><input class="form-control" data-model-profile-field="cpu_cores_total" type="number" min="0.01" step="any"></label>
+                                <label class="form-group"><span>RAM total (GB)</span><input class="form-control" data-model-profile-field="ram_total_gb" type="number" min="0.01" step="any"></label>
+                                <label class="form-group"><span>Armazenamento bruto (TB)</span><input class="form-control" data-model-profile-field="armazenamento_total_tb" type="number" min="0.000001" step="any"></label>
+                                <label class="form-group"><span>Rede RX (Mbps)</span><input class="form-control" data-model-profile-field="rede_rx_mbps" type="number" min="0.01" step="any"></label>
+                                <label class="form-group"><span>Rede TX (Mbps)</span><input class="form-control" data-model-profile-field="rede_tx_mbps" type="number" min="0.01" step="any"></label>
+                            </div>
+                        </fieldset>
+                        <fieldset data-profile-responsibility="NVR" hidden>
+                            <legend>Linha de base e benchmark</legend>
+                            <div class="model-profile-grid">
+                                <label class="form-group"><span>Câmeras atuais por equipamento</span><input class="form-control" data-model-profile-field="cameras_base" type="number" min="0" step="1"></label>
+                                <label class="form-group"><span>Operadores atuais por equipamento</span><input class="form-control" data-model-profile-field="operadores_base" type="number" min="0" step="1"></label>
+                                <label class="form-group"><span>CPU por câmera (núcleos)</span><input class="form-control" data-model-profile-field="cpu_cores_por_camera" type="number" min="0.00000001" step="any"></label>
+                                <label class="form-group"><span>CPU por operador ativo (núcleos)</span><input class="form-control" data-model-profile-field="cpu_cores_por_operador" type="number" min="0" step="any"></label>
+                                <label class="form-group"><span>RAM por câmera (GB)</span><input class="form-control" data-model-profile-field="ram_gb_por_camera" type="number" min="0.00000001" step="any"></label>
+                                <label class="form-group"><span>RAM por operador ativo (GB)</span><input class="form-control" data-model-profile-field="ram_gb_por_operador" type="number" min="0" step="any"></label>
+                                <label class="form-group"><span>Bitrate médio por câmera (Mbps)</span><input class="form-control" data-model-profile-field="bitrate_mbps_por_camera" type="number" min="0.0001" step="any"></label>
+                                <label class="form-group"><span>Retenção (dias)</span><input class="form-control" data-model-profile-field="retencao_dias" type="number" min="1" step="1"></label>
+                                <label class="form-group"><span>Operadores ativos (%)</span><input class="form-control" data-model-profile-field="percentual_operadores_ativos" type="number" min="0" max="100" step="any"></label>
+                                <label class="form-group"><span>Streams por operador ativo</span><input class="form-control" data-model-profile-field="streams_por_operador" type="number" min="0" step="any"></label>
+                                <label class="form-group"><span>Overhead de rede (%)</span><input class="form-control" data-model-profile-field="overhead_rede_pct" type="number" min="0" step="any"></label>
+                            </div>
+                        </fieldset>
+                        <fieldset data-profile-responsibility="NVR" hidden>
+                            <legend>GPU (opcional)</legend>
+                            <div class="model-profile-grid">
+                                <label class="form-group"><span>Uso atual da GPU (%)</span><input class="form-control" data-model-profile-field="gpu_uso_atual_pct" type="number" min="0" max="100" step="any"></label>
+                                <label class="form-group"><span>Capacidade total (TFLOPS)</span><input class="form-control" data-model-profile-field="gpu_total_tflops" type="number" min="0.000001" step="any"></label>
+                                <label class="form-group"><span>TFLOPS por câmera</span><input class="form-control" data-model-profile-field="gpu_tflops_por_camera" type="number" min="0.00000001" step="any"></label>
+                                <label class="form-group"><span>TFLOPS por operador ativo</span><input class="form-control" data-model-profile-field="gpu_tflops_por_operador" type="number" min="0" step="any"></label>
+                            </div>
+                        </fieldset>
+                        <fieldset data-profile-responsibility="Processamento de IA" hidden>
+                            <legend>Perfil técnico de Processamento de IA</legend>
+                            <p>Informe capacidades físicas e custos medidos ou estimados por carga de inferência. O armazenamento considera somente artefatos de IA; a gravação de vídeo permanece no perfil NVR.</p>
+                            <h4>Capacidade física do servidor</h4>
+                            <div class="model-profile-grid">
+                                <label class="form-group"><span>CPU total (núcleos)</span><input class="form-control" data-model-profile-field="cpu_cores_total" type="number" min="0.01" step="any"></label>
+                                <label class="form-group"><span>Memória RAM total (GB)</span><input class="form-control" data-model-profile-field="ram_total_gb" type="number" min="0.01" step="any"></label>
+                                <label class="form-group"><span>Armazenamento de IA total (TB)</span><input class="form-control" data-model-profile-field="armazenamento_total_tb" type="number" min="0.000001" step="any"></label>
+                            </div>
+                            <h4>Benchmark e custo da inferência</h4>
+                            <div class="model-profile-grid">
+                                <label class="form-group"><span>Pessoas analisadas atualmente por minuto</span><input class="form-control" data-model-profile-field="ia_pessoas_por_minuto_atual" type="number" min="0" step="any"></label>
+                                <label class="form-group"><span>Capacidade benchmark (pessoas/min)</span><input class="form-control" data-model-profile-field="ia_pessoas_por_minuto_capacidade" type="number" min="0.01" step="any"></label>
+                                <label class="form-group"><span>CPU adicional por +100 pessoas/min (núcleos)</span><input class="form-control" data-model-profile-field="ia_cpu_cores_por_100_pessoas_min" type="number" min="0.0001" step="any"></label>
+                                <label class="form-group"><span>RAM adicional por +100 pessoas/min (GB)</span><input class="form-control" data-model-profile-field="ia_ram_gb_por_100_pessoas_min" type="number" min="0.0001" step="any"></label>
+                                <label class="form-group"><span>Artefatos de IA por dia por +100 pessoas/min (GB)</span><input class="form-control" data-model-profile-field="ia_armazenamento_gb_dia_por_100_pessoas_min" type="number" min="0.0001" step="any"></label>
+                                <label class="form-group"><span>Retenção dos artefatos de IA (dias)</span><input class="form-control" data-model-profile-field="ia_retencao_dias" type="number" min="1" max="3650" step="1"></label>
+                            </div>
+                        </fieldset>
+                    </div>
+                    <fieldset class="model-profile-shared-settings">
+                        <legend>Parâmetros do perfil</legend>
+                        <div class="model-profile-grid">
+                            <label class="form-group"><span>Margem de segurança (%)</span><input class="form-control" data-model-profile-field="margem_seguranca_pct" type="number" min="0" max="99" step="any"></label>
+                            <label class="form-group">
+                                <span>Fonte dos dados e benchmark</span>
+                                <input class="form-control" data-model-profile-field="fonte_benchmark" type="text"
+                                    maxlength="255" placeholder="Ex.: período, versão do VMS ou modelo de IA, resolução e FPS">
+                            </label>
+                        </div>
+                    </fieldset>
+                    <p class="form-feedback" id="mensagem-perfil-modelo" role="alert" aria-live="polite" hidden></p>
+                </div>
+                <footer class="modal-footer">
+                    <button class="btn-secondary" id="btn-cancelar-perfil-modelo" type="button">Cancelar</button>
+                    <button class="btn-primary" id="btn-salvar-perfil-modelo" type="submit">Salvar perfil do servidor</button>
+                </footer>
+            </form>
+        </section>
+    </div>
 
     <div class="modal-overlay" id="modal-servidor" aria-hidden="true">
         <section class="modal-content create-user-modal-content" role="dialog" aria-modal="true"
@@ -111,6 +215,13 @@
                                 <option value="NVR">Gravação NVR</option>
                                 <option value="Gateway de Streaming">Gateway de Streaming</option>
                             </select>
+                        </div>
+                        <div class="form-group" id="grupo-modelo-servidor" hidden>
+                            <label for="id-modelo-servidor">Modelo do servidor NVR</label>
+                            <select class="form-control" id="id-modelo-servidor" name="id_modelo_servidor" disabled>
+                                <option value="">Selecione um modelo...</option>
+                            </select>
+                            <small>As especificações confirmadas do modelo serão carregadas pelo simulador.</small>
                         </div>
                         <div class="form-group">
                             <label for="id-local">Unidade / Local</label>
@@ -186,12 +297,21 @@
     </div>
 
     <div class="modal-overlay" id="modal-detalhes-servidor" aria-hidden="true">
-        <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="titulo-detalhes-servidor">
+        <section class="modal-content server-details-modal" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-detalhes-servidor">
             <header class="modal-header">
                 <h3 id="titulo-detalhes-servidor">Informações do servidor</h3>
                 <button class="btn-close" id="btn-fechar-detalhes" type="button" aria-label="Fechar">&times;</button>
             </header>
             <div class="modal-body server-details" id="detalhes-servidor"></div>
+            <div class="server-model-editor" id="editor-modelo-servidor" hidden>
+                <label for="modelo-servidor-existente">Modelo do servidor NVR</label>
+                <select class="form-control" id="modelo-servidor-existente">
+                    <option value="">Carregando modelos...</option>
+                </select>
+                <p class="form-feedback" id="mensagem-modelo-servidor" role="status" aria-live="polite" hidden></p>
+                <button class="btn-primary" id="btn-salvar-modelo-servidor" type="button">Salvar modelo</button>
+            </div>
             <footer class="modal-footer">
             </footer>
         </section>

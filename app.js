@@ -21,6 +21,7 @@ var usuarioRouter = require("./src/routes/usuarios");
 var servidoresRouter = require("./src/routes/servidores");
 var ajudaRouter = require("./src/routes/ajuda");
 var lucasRouter = require("./src/routes/lucas");
+var redeRouter = require("./src/routes/rede");
 var cpuRouter = require("./src/routes/cpu");
 
 app.use(express.json());
@@ -35,7 +36,6 @@ app.use("/usuarios", usuarioRouter);
 app.use("/servidores", servidoresRouter);
 app.use("/ajuda", ajudaRouter);
 app.use("/lucas", lucasRouter);
-app.use("/cpu", cpuRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`
