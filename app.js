@@ -1,5 +1,5 @@
-// var ambiente_processo = 'producao';
-var ambiente_processo = 'desenvolvimento';
+var ambiente_processo = 'producao';
+// var ambiente_processo = 'desenvolvimento';
 
 var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
 // Acima, temos o uso do operador ternário para definir o caminho do arquivo .env
@@ -39,6 +39,7 @@ app.use("/servidores", servidoresRouter);
 app.use("/ajuda", ajudaRouter);
 app.use("/lucas", lucasRouter);
 app.use("/rede", redeRouter);
+app.use("/cpu", cpuRouter);
 app.use("/dashboard-ram", rambrunaRouter);
 
 app.listen(PORTA_APP, function () {
