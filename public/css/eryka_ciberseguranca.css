@@ -1,0 +1,196 @@
+/* ==========================================================
+   CIBERSEGURANÇA - ajustes desta página
+   Carregado DEPOIS de overview-componentes_fundoazul.css e monitoramento.css.
+   ========================================================== */
+
+/* O top-bar do projeto é fixo (altura var(--topbar-height)); sem esta margem
+   ele cobriria o início da página, porque o tema do overview zera o margin-top. */
+/* KPIs: moldura azul Optikus com os quatro indicadores em cartões brancos. */
+.overview-page .ov-stats.cs-kpi-wrap {
+    background: #173e69;
+    border-color: #173e69;
+}
+
+.overview-page .ov-stats.cs-kpi-wrap > div {
+    background: #fff;
+    border-color: #dce4ed;
+}
+
+.overview-page .cs-header {
+    background: #173e69;
+    border-color: #173e69;
+}
+
+.overview-page .cs-header h2,
+.overview-page .cs-header .dash-breadcrumb {
+    color: #fff !important;
+}
+
+.overview-page.dashboard-content {
+    margin-top: var(--topbar-height);
+    height: calc(100dvh - var(--topbar-height));
+    max-height: calc(100dvh - var(--topbar-height));
+}
+
+/* Cabeçalho */
+.overview-page .ov-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.overview-page .ov-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eaf0f7;
+    color: #102b50 !important;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Abas de servidor e botão de relatório */
+.overview-page .ov-componente-opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.overview-page .ov-componente-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* O tema do overview pinta todos os botões de azul; aqui só a aba ativa fica azul */
+.overview-page .ov-componente-opcoes button:not(.ativo) {
+    background: #fff !important;
+    color: #102b50 !important;
+    border-color: #cbd5e1 !important;
+}
+
+.overview-page .ov-componente-opcoes button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.overview-page .cs-relatorio {
+    gap: 10px;
+}
+
+.overview-page .ov-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: #98a2b3;
+}
+
+.overview-page .ov-dot.normal { background: #4aa8f0; }
+.overview-page .ov-dot.alerta { background: #fbbf24; }
+.overview-page .ov-dot.critico { background: #f87171; }
+
+/* Aviso de erro / ausência de dados */
+.overview-page .cs-aviso {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid #f1c5c5;
+    border-radius: 8px;
+    background: #fff4f4;
+    color: #a83232 !important;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.overview-page .cs-aviso[hidden] {
+    display: none;
+}
+
+.overview-page .cs-aviso.info {
+    border-color: #dce4ed;
+    background: #f8fafc;
+    color: #475569 !important;
+}
+
+.overview-page .cs-aviso button {
+    padding: 6px 12px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.overview-page .cs-aviso.info button {
+    display: none;
+}
+
+/* Seção de análise de segurança (rolagem permitida nesta página) */
+.cs-secao {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cs-secao .cs-largo {
+    grid-column: 1 / -1;
+}
+
+.overview-page .cs-secao .ov-grafico {
+    flex: none;
+    height: 300px;
+}
+
+.overview-page .cs-secao .cs-largo .ov-grafico {
+    height: 380px;
+}
+
+.overview-page .cs-titulo {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+@media (min-width: 900px) {
+    .overview-page.dashboard-content {
+        justify-content: flex-start !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        scrollbar-width: thin;
+    }
+
+    .overview-page.dashboard-content > * {
+        flex-shrink: 0;
+    }
+
+    .overview-page .ov-graficos.ov-g3 {
+        min-height: 300px;
+    }
+}
+
+@media (max-width: 899px) {
+    .cs-secao {
+        grid-template-columns: 1fr;
+    }
+
+    .overview-page .cs-secao .ov-grafico,
+    .overview-page .cs-secao .cs-largo .ov-grafico {
+        height: 280px;
+    }
+}

@@ -22,6 +22,7 @@ var servidoresRouter = require("./src/routes/servidores");
 var ajudaRouter = require("./src/routes/ajuda");
 var lucasRouter = require("./src/routes/lucas");
 var redeRouter = require("./src/routes/rede");
+var cibersegurancaRouter = require("./src/routes/ciberseguranca");
 var cpuRouter = require("./src/routes/cpu");
 var rambrunaRouter = require("./src/routes/rambruna");
 
@@ -39,6 +40,7 @@ app.use("/servidores", servidoresRouter);
 app.use("/ajuda", ajudaRouter);
 app.use("/lucas", lucasRouter);
 app.use("/rede", redeRouter);
+app.use("/ciberseguranca", cibersegurancaRouter);
 app.use("/cpu", cpuRouter);
 app.use("/dashboard-ram", rambrunaRouter);
 
