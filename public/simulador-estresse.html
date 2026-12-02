@@ -27,100 +27,124 @@
         <p>Dimensione uma operação a partir do servidor selecionado e do perfil técnico associado.</p>
       </div>
       <div class="simulator-heading-actions">
-        <span class="demo-tag">Catálogo de equipamentos</span>
-        <button class="button button-outline methodology-trigger" type="button" aria-haspopup="dialog">
+        <button class="button button-primary methodology-trigger" type="button" aria-haspopup="dialog">
           <span aria-hidden="true">ⓘ</span>
           Como funciona
         </button>
       </div>
     </header>
 
-    <section class="scenario-panel" aria-labelledby="scenario-heading">
+    <section class="scenario-panel" id="scenario-panel" aria-labelledby="scenario-heading">
       <div class="panel-heading">
         <h2 id="scenario-heading">Configuração do cenário</h2>
-        <span>A simulação não altera os servidores.</span>
+        <div class="panel-heading-actions">
+          <button class="button button-primary scenario-toggle" id="hide-scenario-button" type="button"
+            aria-controls="scenario-panel" aria-expanded="true">
+            Ocultar configuração
+          </button>
+        </div>
       </div>
 
       <form id="scenario-form">
-        <div class="scenario-selects">
-          <label class="field">
-            <span>Servidor de referência</span>
-            <select id="server-select" name="server"></select>
-          </label>
+        <div class="scenario-form-layout">
+          <div class="scenario-main-column">
+            <div class="scenario-selects">
+              <label class="field">
+                <span>Servidor de referência</span>
+                <select id="server-select" name="server"></select>
+              </label>
 
-          <label class="field">
-            <span>Quantidade de equipamentos com o mesmo perfil</span>
-            <div class="stepper">
-              <button type="button" class="stepper-button" data-step="-1" data-target="equipment-count"
-                aria-label="Diminuir quantidade de equipamentos">−</button>
-              <input id="equipment-count" name="equipmentCount" type="number" min="1" max="10000" step="1" value="1"
-                inputmode="numeric">
-              <button type="button" class="stepper-button" data-step="1" data-target="equipment-count"
-                aria-label="Aumentar quantidade de equipamentos">+</button>
+              <label class="field">
+                <span>Equipamentos equivalentes</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-button" data-step="-1" data-target="equipment-count"
+                    aria-label="Diminuir quantidade de equipamentos">−</button>
+                  <input id="equipment-count" name="equipmentCount" type="number" min="1" max="10000" step="1"
+                    value="1" inputmode="numeric">
+                  <button type="button" class="stepper-button" data-step="1" data-target="equipment-count"
+                    aria-label="Aumentar quantidade de equipamentos">+</button>
+                </div>
+              </label>
             </div>
-          </label>
-        </div>
-        <div class="model-capacity-summary" id="model-capacity-summary" aria-live="polite">
-          Selecione um servidor para carregar automaticamente seu perfil técnico.
-        </div>
 
-        <div class="scenario-inputs">
-          <div class="field">
-            <label for="current-load">Câmeras atuais por equipamento</label>
-            <input id="current-load" class="scenario-baseline-input" type="number" readonly aria-readonly="true">
-            <small>linha de base cadastrada pelo Admin para este servidor</small>
-          </div>
-
-          <div class="field">
-            <label for="added-cameras">Câmeras adicionais por equipamento</label>
-            <div class="stepper">
-              <button type="button" class="stepper-button" data-step="-1" data-target="added-cameras"
-                aria-label="Diminuir câmeras adicionais">−</button>
-              <input id="added-cameras" name="addedCameras" type="number" min="0" max="1000000" step="1" value="0"
-                inputmode="numeric">
-              <button type="button" class="stepper-button" data-step="1" data-target="added-cameras"
-                aria-label="Aumentar câmeras adicionais">+</button>
+            <div class="model-capacity-summary" id="model-capacity-summary" aria-live="polite">
+              Selecione um servidor para carregar automaticamente seu perfil técnico.
             </div>
-            <small>distribuídas igualmente entre os equipamentos</small>
-          </div>
 
-          <div class="field">
-            <label for="current-operators">Operadores atuais por equipamento</label>
-            <input id="current-operators" class="scenario-baseline-input" type="number" readonly aria-readonly="true">
-            <small>linha de base cadastrada pelo Admin para este servidor</small>
-          </div>
+            <div class="scenario-inputs">
+              <section class="scenario-dimension" aria-labelledby="camera-scenario-heading">
+                <h3 id="camera-scenario-heading">Câmeras</h3>
+                <div class="scenario-dimension-fields">
+                  <div class="field">
+                    <label for="current-load">Atuais por equipamento</label>
+                    <input id="current-load" class="scenario-baseline-input" type="number" readonly
+                      aria-readonly="true">
+                    <small>linha de base cadastrada pelo Admin para este servidor</small>
+                  </div>
+                  <div class="field">
+                    <label for="added-cameras">Adicionais por equipamento</label>
+                    <div class="stepper">
+                      <button type="button" class="stepper-button" data-step="-1" data-target="added-cameras"
+                        aria-label="Diminuir câmeras adicionais">−</button>
+                      <input id="added-cameras" name="addedCameras" type="number" min="0" max="1000000" step="1"
+                        value="0" inputmode="numeric">
+                      <button type="button" class="stepper-button" data-step="1" data-target="added-cameras"
+                        aria-label="Aumentar câmeras adicionais">+</button>
+                    </div>
+                    <small>distribuídas igualmente entre os equipamentos</small>
+                  </div>
+                </div>
+              </section>
 
-          <div class="field">
-            <label for="added-operators">Operadores adicionais por equipamento</label>
-            <div class="stepper">
-              <button type="button" class="stepper-button" data-step="-1" data-target="added-operators"
-                aria-label="Diminuir operadores adicionais">−</button>
-              <input id="added-operators" name="addedOperators" type="number" min="0" max="1000000" step="1" value="0"
-                inputmode="numeric">
-              <button type="button" class="stepper-button" data-step="1" data-target="added-operators"
-                aria-label="Aumentar operadores adicionais">+</button>
+              <section class="scenario-dimension" aria-labelledby="operator-scenario-heading">
+                <h3 id="operator-scenario-heading">Operadores</h3>
+                <div class="scenario-dimension-fields">
+                  <div class="field">
+                    <label for="current-operators">Atuais por equipamento</label>
+                    <input id="current-operators" class="scenario-baseline-input" type="number" readonly
+                      aria-readonly="true">
+                    <small>linha de base cadastrada pelo Admin para este servidor</small>
+                  </div>
+                  <div class="field">
+                    <label for="added-operators">Adicionais por equipamento</label>
+                    <div class="stepper">
+                      <button type="button" class="stepper-button" data-step="-1" data-target="added-operators"
+                        aria-label="Diminuir operadores adicionais">−</button>
+                      <input id="added-operators" name="addedOperators" type="number" min="0" max="1000000"
+                        step="1" value="0" inputmode="numeric">
+                      <button type="button" class="stepper-button" data-step="1" data-target="added-operators"
+                        aria-label="Aumentar operadores adicionais">+</button>
+                    </div>
+                    <small>distribuídos igualmente entre os equipamentos</small>
+                  </div>
+                </div>
+              </section>
             </div>
-            <small>distribuídos igualmente entre os equipamentos</small>
           </div>
 
           <div class="total-card" aria-live="polite">
-            <span>Total da operação projetada</span>
+            <span>OPERAÇÃO PROJETADA</span>
             <strong id="estimated-total">0 câmeras</strong>
             <small id="estimated-growth">0 operadores</small>
+            <span class="total-card-capacity-label">Capacidade nominal</span>
+            <strong class="total-card-capacity" id="nominal-capacity">Aguardando servidor</strong>
+            <div class="capacity-progress" role="progressbar" aria-label="Uso dos canais nominais"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="capacity-progress-fill"></span>
+            </div>
+            <small id="remaining-channels">—</small>
+            <p class="total-card-note">Uma visão segura antes de expandir sua operação.</p>
           </div>
-
-          <div class="scenario-actions">
-            <button class="button button-outline" id="reset-button" type="button">
+        </div>
+        <div class="scenario-actions">
+          <p id="scenario-status" class="scenario-status" aria-live="polite"></p>
+          <div class="scenario-action-buttons">
+            <button class="button button-primary" id="reset-button" type="button">
               <span aria-hidden="true">↻</span>
               Restaurar padrão
             </button>
-            <button class="button button-primary" id="run-button" type="submit">
-              <span aria-hidden="true">▶</span>
-              Calcular capacidade
-            </button>
           </div>
         </div>
-        <p id="scenario-status" class="scenario-status" aria-live="polite"></p>
       </form>
     </section>
 
@@ -130,8 +154,12 @@
           <h2 id="results-heading">Resultados da projeção</h2>
           <span id="overall-status" class="status-badge status-unavailable">Carregando</span>
         </div>
-        <span class="status-context">Recursos projetados por equipamento</span>
-        <p id="projection-summary">Carregando modelo e dados do equipamento de referência...</p>
+        <div class="results-heading-actions">
+          <button class="button button-primary scenario-toggle" id="show-scenario-button" type="button"
+            aria-controls="scenario-panel" aria-expanded="false" hidden>
+            Mostrar configuração
+          </button>
+        </div>
       </div>
 
       <div class="metric-cards" id="metric-cards" aria-live="polite"></div>
@@ -154,15 +182,21 @@
         </section>
 
         <section class="result-card risk-card" aria-labelledby="risk-heading">
-          <h3 id="risk-heading">Leitura do risco estimado</h3>
-          <p id="risk-diagnosis"></p>
-          <div class="risk-callout" id="risk-callout"></div>
-          <button class="text-link methodology-trigger" type="button" aria-haspopup="dialog">
-            Entenda as faixas e os limites <span aria-hidden="true">→</span>
-          </button>
+          <div class="risk-card-heading">
+            <span class="risk-heading-icon" id="risk-heading-icon" aria-hidden="true">i</span>
+            <h3 id="risk-heading">Leitura do risco estimado</h3>
+          </div>
+          <div class="risk-card-content">
+            <p id="risk-diagnosis"></p>
+            <div class="risk-callout" id="risk-callout"></div>
+          </div>
         </section>
       </div>
-      <p class="results-footnote">A projeção usa a telemetria do servidor selecionado e o perfil técnico associado. Padrões estimados são identificados na metodologia; a carga pressupõe distribuição uniforme entre equipamentos com o mesmo perfil.</p>
+      <div class="results-bottom-row">
+        <button class="text-link methodology-trigger" type="button" aria-haspopup="dialog">
+          Entenda as faixas e os limites <span aria-hidden="true">→</span>
+        </button>
+      </div>
     </section>
   </main>
 

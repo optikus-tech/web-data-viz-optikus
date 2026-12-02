@@ -8,6 +8,11 @@
     attention: "Atenção",
     critical: "Crítico"
   };
+  const statusIcons = {
+    ok: "✓",
+    attention: "!",
+    critical: "×"
+  };
   let modelosDisponiveis = [];
   let servidoresDisponiveis = [];
   let dadosServidorSelecionado = null;
@@ -26,15 +31,21 @@
     addedOperators: document.getElementById("added-operators"),
     estimatedTotal: document.getElementById("estimated-total"),
     estimatedGrowth: document.getElementById("estimated-growth"),
+    nominalCapacity: document.getElementById("nominal-capacity"),
+    remainingChannels: document.getElementById("remaining-channels"),
+    capacityProgress: document.querySelector(".capacity-progress"),
+    capacityProgressFill: document.getElementById("capacity-progress-fill"),
+    scenarioPanel: document.getElementById("scenario-panel"),
+    hideScenarioButton: document.getElementById("hide-scenario-button"),
+    showScenarioButton: document.getElementById("show-scenario-button"),
     scenarioStatus: document.getElementById("scenario-status"),
     overallStatus: document.getElementById("overall-status"),
-    projectionSummary: document.getElementById("projection-summary"),
     metricCards: document.getElementById("metric-cards"),
     comparisonChart: document.getElementById("comparison-chart"),
     riskDiagnosis: document.getElementById("risk-diagnosis"),
+    riskHeadingIcon: document.getElementById("risk-heading-icon"),
     riskCallout: document.getElementById("risk-callout"),
     resetButton: document.getElementById("reset-button"),
-    runButton: document.getElementById("run-button"),
     modal: document.getElementById("methodology-modal"),
     modalContent: document.getElementById("methodology-description"),
     thresholdsNote: document.getElementById("server-thresholds-note"),
@@ -67,6 +78,10 @@
     if (!model) {
       elements.modelSummary.textContent =
         "Selecione um servidor para consultar o perfil técnico cadastrado.";
+      elements.nominalCapacity.textContent = "Aguardando servidor";
+      elements.remainingChannels.textContent = "—";
+      elements.capacityProgress.setAttribute("aria-valuenow", "0");
+      elements.capacityProgressFill.style.width = "0%";
       return;
     }
 
@@ -78,6 +93,19 @@
     const totalChannels = channels === null || equipmentCount === null
       ? null
       : channels * equipmentCount;
+    const projectedCameras = ((readCount(elements.currentCameras) || 0)
+      + (readCount(elements.addedCameras) || 0)) * (equipmentCount || 0);
+    elements.nominalCapacity.textContent = totalChannels === null
+      ? "Não informado"
+      : `${formatCount(projectedCameras)} de ${formatCount(totalChannels)} canais IP`;
+    elements.remainingChannels.textContent = totalChannels === null
+      ? "Limite nominal não informado"
+      : `${formatCount(Math.max(0, totalChannels - projectedCameras))} canais disponíveis`;
+    const channelUsagePercent = totalChannels
+      ? Math.min(100, projectedCameras / totalChannels * 100)
+      : 0;
+    elements.capacityProgress.setAttribute("aria-valuenow", String(Math.round(channelUsagePercent)));
+    elements.capacityProgressFill.style.width = `${channelUsagePercent}%`;
     const config = configuracaoCarregada || {};
     const estimated = /estimativa/i.test(config.fonte_benchmark || "");
     const qualifier = estimated ? "estimativa " : "";
@@ -86,30 +114,43 @@
         ? config[field]
         : model[field];
     }
-    const specs = [
-      `CPU: ${valueFor("cpu_cores_total") === null ? "pendente" : `${qualifier}${formatNumber(valueFor("cpu_cores_total"))} núcleos`}`,
-      `RAM: ${valueFor("ram_total_gb") === null ? "pendente" : `${qualifier}${formatNumber(valueFor("ram_total_gb"))} GB`}`,
-      `armazenamento: ${valueFor("armazenamento_total_tb") === null ? "pendente" : `${qualifier}${formatNumber(valueFor("armazenamento_total_tb"))} TB`}`,
-      `rede RX/TX: ${valueFor("rede_rx_mbps") === null || valueFor("rede_tx_mbps") === null
-        ? "pendente"
-        : `${qualifier}${formatNumber(valueFor("rede_rx_mbps"))} / ${formatNumber(valueFor("rede_tx_mbps"))} Mbps`}`,
-      `GPU: ${valueFor("gpu_total_tflops") === null ? "pendente" : `${qualifier}${formatNumber(valueFor("gpu_total_tflops"))} TFLOPS`}`
-    ];
+    const details = [];
+    if (valueFor("cpu_cores_total") !== null) {
+      details.push(`CPU ${qualifier}${formatNumber(valueFor("cpu_cores_total"))} núcleos`);
+    }
+    if (valueFor("ram_total_gb") !== null) {
+      details.push(`RAM ${qualifier}${formatNumber(valueFor("ram_total_gb"))} GB`);
+    }
+    const storage = valueFor("armazenamento_total_tb");
+    const networkRx = valueFor("rede_rx_mbps");
+    const networkTx = valueFor("rede_tx_mbps");
+    const gpu = valueFor("gpu_total_tflops");
     elements.modelSummary.replaceChildren();
-    const details = document.createElement("span");
-    details.textContent = `${server ? `${server.hostname} · ` : ""}${model.fabricante} ${model.modelo} · `
-      + `Canais IP: ${channels === null ? "pendente" : formatCount(channels)} por equipamento · `
-      + `Teto nominal: ${totalChannels === null ? "N/D" : formatCount(totalChannels)} canais para `
-      + `${equipmentCount === null ? "quantidade inválida" : formatCount(equipmentCount) + " equipamentos"} · `
-      + specs.join(" · ");
-    elements.modelSummary.appendChild(details);
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "summary-eyebrow";
+    eyebrow.textContent = "PERFIL TÉCNICO ASSOCIADO";
+    const primary = document.createElement("span");
+    primary.className = "summary-primary";
+    primary.textContent = `${channels === null ? "Canais IP não informados" : `${formatCount(channels)} canais IP / equipamento`}`
+      + (details.length ? ` · ${details.join(" · ")}` : "");
+    const secondary = document.createElement("span");
+    secondary.className = "summary-secondary";
+    secondary.textContent = [
+      `Armazenamento: ${storage === null || storage === undefined ? "pendente" : `${qualifier}${formatNumber(storage)} TB`}`,
+      `Rede RX/TX: ${networkRx === null || networkRx === undefined || networkTx === null || networkTx === undefined
+        ? "pendente"
+        : `${qualifier}${formatNumber(networkRx)} / ${formatNumber(networkTx)} Mbps`}`,
+      `GPU: ${gpu === null || gpu === undefined ? "pendente" : `${qualifier}${formatNumber(gpu)} TFLOPS`}`
+    ].join(" · ");
+    elements.modelSummary.append(eyebrow, primary, secondary);
 
     if (model.url_fonte) {
       const source = document.createElement("a");
       source.href = model.url_fonte;
       source.target = "_blank";
       source.rel = "noopener noreferrer";
-      source.textContent = "Fonte oficial";
+      source.className = "summary-source";
+      source.textContent = "Fonte oficial ↗";
       elements.modelSummary.append(" ", source);
     }
   }
@@ -166,6 +207,10 @@
     }[status] || "status-unavailable";
   }
 
+  function statusIcon(status) {
+    return statusIcons[status] || "—";
+  }
+
   function statusColor(status) {
     return {
       ok: "#15945b",
@@ -179,13 +224,13 @@
     elements.comparisonChart.replaceChildren();
     elements.overallStatus.textContent = "Aguardando configuração";
     elements.overallStatus.className = "status-badge status-unavailable";
-    elements.projectionSummary.textContent = message;
+    elements.riskHeadingIcon.textContent = "i";
+    elements.riskHeadingIcon.style.color = "#1683bd";
     elements.riskDiagnosis.textContent = message;
     elements.riskCallout.textContent = "";
   }
 
   function showUnavailable(message) {
-    elements.runButton.disabled = true;
     elements.scenarioStatus.textContent = message;
     elements.scenarioStatus.classList.add("is-error");
     clearResults(message);
@@ -252,7 +297,6 @@
       return false;
     }
 
-    elements.runButton.disabled = false;
     elements.scenarioStatus.textContent =
       `Usando ${server.hostname} como referência de ${model.fabricante} ${model.modelo}. `
       + "A carga será distribuída igualmente entre os equipamentos.";
@@ -310,7 +354,6 @@
     const requestId = ++requisicaoServidor;
     dadosServidorSelecionado = null;
     configuracaoCarregada = null;
-    elements.runButton.disabled = true;
     elements.scenarioStatus.classList.remove("is-error", "is-pending");
 
     updateModelOverview();
@@ -414,7 +457,6 @@
     }
 
     elements.serverSelect.disabled = true;
-    elements.runButton.disabled = true;
     elements.scenarioStatus.textContent = "Carregando servidores NVR cadastrados na empresa...";
     try {
       const [models, servers] = await Promise.all([
@@ -548,7 +590,7 @@
     card.innerHTML = `
       <div class="metric-card-top">
         <h3>${metric.label}</h3>
-        <span class="metric-status">${statusLabels[metric.status]}</span>
+        <span class="metric-status"><i aria-hidden="true">${statusIcon(metric.status)}</i> ${statusLabels[metric.status]}</span>
       </div>
       <div class="metric-main">
         <strong>${formatNumber(metric.projected)}%</strong>
@@ -558,8 +600,13 @@
         <span class="metric-current-reading">${currentText}</span>
         ${detail}
       </div>
+      <div class="metric-progress" role="progressbar"
+        aria-label="${metric.label} projetada" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="${Math.max(0, Math.min(100, metric.projected))}">
+        <span style="width: ${Math.max(0, Math.min(100, metric.projected))}%"></span>
+      </div>
       <div class="metric-capacity">
-        <span>Limite estimado por recurso:</span>
+        <span>Limite por recurso</span>
         <strong>${formatCount(metric.capacity)} câmeras</strong>
       </div>
       <div class="metric-foot">
@@ -620,6 +667,10 @@
     const fleet = projection.fleet;
     const equipmentCount = readEquipmentCount();
     const serverCount = fleet.equipmentRequired;
+    elements.riskHeadingIcon.textContent = statusIcon(projection.overall);
+    elements.riskHeadingIcon.style.color = projection.overall === "ok"
+      ? "#1683bd"
+      : statusColor(projection.overall);
     if (projection.channelLimitReached && projection.channelLimitIsBottleneck) {
       elements.riskDiagnosis.textContent =
         `A operação atinge ou excede os ${formatCount(model.canais_video)} canais nominais de cada equipamento.`;
@@ -641,11 +692,11 @@
         ? `A carga projetada exige cerca de ${formatCount(serverCount)} equipamentos; foram selecionados ${formatCount(equipmentCount)}.`
         : `A carga cabe nos ${formatCount(equipmentCount)} equipamentos selecionados, equivalentes ao servidor de referência ${server.hostname}.`;
     const remaining = fleet.remainingCameraCapacity === null
-      ? "Capacidade restante não calculável sem dados completos."
-      : `Capacidade nominal restante do conjunto: ${formatCount(fleet.remainingCameraCapacity)} câmeras.`;
+      ? "N/D"
+      : formatCount(fleet.remainingCameraCapacity);
     const operatorCapacity = projection.operatorCapacity === null
-      ? "Capacidade de operadores não calculada pelos benchmarks informados."
-      : `Capacidade estimada de operadores no conjunto: ${formatCount(projection.operatorCapacity * equipmentCount)}.`;
+      ? "N/D"
+      : formatCount(projection.operatorCapacity * equipmentCount);
     const expansionLabels = {
       CPU: (value) => `${formatNumber(Math.ceil(value), 0)} núcleos de CPU`,
       RAM: (value) => `${formatNumber(Math.ceil(value), 0)} GB de RAM`,
@@ -659,19 +710,39 @@
         .map((item) => expansionLabels[item.key](item.additional))
         .join(", ")}.`
       : "Não há expansão de hardware estimada para este cenário.";
-    elements.riskCallout.textContent =
-      `${distribution} ${remaining} ${operatorCapacity} ${expansion}`;
+    elements.riskCallout.replaceChildren();
+
+    const distributionCopy = document.createElement("p");
+    distributionCopy.className = "risk-distribution";
+    distributionCopy.textContent = distribution;
+    elements.riskCallout.append(distributionCopy);
+
+    const capacityGrid = document.createElement("div");
+    capacityGrid.className = "risk-capacity-grid";
+    [
+      { value: remaining, label: "de capacidade restante", suffix: " câmeras" },
+      { value: operatorCapacity, label: "capacidade estimada no conjunto", suffix: " operadores" }
+    ].forEach((item) => {
+      const tile = document.createElement("div");
+      tile.className = "risk-capacity-tile";
+      const value = document.createElement("strong");
+      value.textContent = item.value === "N/D" ? item.value : `${item.value}${item.suffix}`;
+      const label = document.createElement("small");
+      label.textContent = item.label;
+      tile.append(value, label);
+      capacityGrid.append(tile);
+    });
+    elements.riskCallout.append(capacityGrid);
+
+    const expansionCopy = document.createElement("p");
+    expansionCopy.className = projection.expansionNeeds.length
+      ? "risk-expansion risk-expansion-needed"
+      : "risk-expansion";
+    expansionCopy.textContent = expansion;
+    elements.riskCallout.append(expansionCopy);
   }
 
   function renderResults(projection) {
-    const server = getSelectedServer();
-    const model = getSelectedModel();
-    elements.projectionSummary.textContent =
-      `${model.fabricante} ${model.modelo} · ${formatCount(projection.projectedCameras)} câmeras/equipamento `
-      + `(${formatCount(projection.fleet.projectedCameras)} no conjunto) · `
-      + `${formatCount(projection.projectedOperators)} operadores/equipamento `
-      + `(${formatCount(projection.fleet.projectedOperators)} no conjunto) · `
-      + `${formatCount(readEquipmentCount())} equipamentos · referência ${server.hostname}`;
     elements.overallStatus.textContent = statusLabels[projection.overall];
     elements.overallStatus.className = `status-badge ${statusClass(projection.overall)}`;
     elements.metricCards.replaceChildren();
@@ -754,6 +825,20 @@
     updateModelOverview();
     loadServerData();
   });
+  elements.hideScenarioButton.addEventListener("click", () => {
+    elements.scenarioPanel.hidden = true;
+    elements.hideScenarioButton.setAttribute("aria-expanded", "false");
+    elements.showScenarioButton.setAttribute("aria-expanded", "false");
+    elements.showScenarioButton.hidden = false;
+    elements.showScenarioButton.focus();
+  });
+  elements.showScenarioButton.addEventListener("click", () => {
+    elements.scenarioPanel.hidden = false;
+    elements.hideScenarioButton.setAttribute("aria-expanded", "true");
+    elements.showScenarioButton.setAttribute("aria-expanded", "true");
+    elements.showScenarioButton.hidden = true;
+    elements.hideScenarioButton.focus();
+  });
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
     runSimulation();
@@ -780,7 +865,6 @@
   });
 
   elements.serverSelect.disabled = true;
-  elements.runButton.disabled = true;
   updateTotal();
   loadServers();
 })();
