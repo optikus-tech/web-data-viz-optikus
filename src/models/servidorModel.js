@@ -968,6 +968,95 @@ function salvarPerfilCapacidadeServidor(empresa, idServidor, configuracao) {
   });
 }
 
+
+
+function listarVisaoGeral(empresa) {
+  var instrucaoSql = `
+    SELECT *
+    FROM vwVisaoGeralOptikus
+    WHERE empresa_razao_social = ?
+    ORDER BY hostname, tipo_componente, componente;
+  `;
+
+  return database.executar(instrucaoSql, [empresa]);
+}
+
+function obterVisaoGeralServidor(empresa, idServidor) {
+  var instrucaoSql = `
+    SELECT *
+    FROM vwVisaoGeralOptikus
+    WHERE empresa_razao_social = ? AND id_servidor = ?
+    ORDER BY tipo_componente, componente;
+  `;
+
+  return database.executar(instrucaoSql, [empresa, idServidor])
+    .then(function (linhas) {
+      if (!linhas.length) return null;
+
+      var base = linhas[0];
+
+      return {
+        id_servidor: base.id_servidor,
+        hostname: base.hostname,
+        ip: base.ip,
+        sistema_operacional: base.sistema_operacional,
+        versao_so: base.versao_so,
+        responsabilidade: base.responsabilidade,
+        status_cadastrado: base.status_cadastrado,
+        status_real: base.status_real,
+        ultima_comunicacao: base.ultima_comunicacao,
+        numero_serie: base.numero_serie,
+        mac_address: base.mac_address,
+        localizacao: base.localizacao,
+        empresa: {
+          id: base.id_empresa,
+          razao_social: base.empresa_razao_social,
+          cnpj: base.empresa_cnpj,
+          status: base.empresa_status
+        },
+        componentes: linhas
+          .filter(function (linha) {
+            return linha.id_componente !== null;
+          })
+          .map(function (linha) {
+            return {
+              id_componente: linha.id_componente,
+              componente: linha.componente,
+              tipo: linha.tipo_componente,
+              fabricante: linha.fabricante,
+              modelo: linha.modelo,
+              capacidade: linha.capacidade === null ? null : Number(linha.capacidade),
+              unidade_medida: linha.unidade_medida,
+              status: linha.componente_status,
+              ultima_captura: {
+                id: linha.id_captura,
+                valor: linha.valor_ultima_captura === null
+                  ? null
+                  : Number(linha.valor_ultima_captura),
+                data: linha.data_ultima_captura,
+                criticidade: linha.criticidade,
+                nivel_alerta: linha.nivel_alerta,
+                status_alerta: linha.status_alerta
+              },
+              limites: {
+                inicio_alto: linha.inicio_alto === null ? null : Number(linha.inicio_alto),
+                inicio_critico: linha.inicio_critico === null ? null : Number(linha.inicio_critico)
+              },
+              ultimas_24h: {
+                media: linha.media_24h === null ? null : Number(linha.media_24h),
+                pico: linha.pico_24h === null ? null : Number(linha.pico_24h),
+                minimo: linha.minimo_24h === null ? null : Number(linha.minimo_24h),
+                qtd_capturas: Number(linha.qtd_capturas_24h),
+                qtd_alto: Number(linha.qtd_alto_24h),
+                qtd_critico: Number(linha.qtd_critico_24h)
+              }
+            };
+          })
+      };
+    });
+}
+
+
 module.exports = {
   listar,
   listarModelos,
@@ -981,5 +1070,6 @@ module.exports = {
   salvarPerfilCapacidadeServidor,
   cadastrar,
   salvarModelo,
-  deletar
+  deletar,
+  listarVisaoGera
 };
