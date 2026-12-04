@@ -534,9 +534,16 @@
                             borderColor: "#192c60",
                             backgroundColor: "rgba(25, 44, 96, 0.08)",
                             borderWidth: 2,
-                            pointRadius: 4,
+
+                            pointRadius: function (context) {
+                                return context.raw?.y > 0 ? 4 : 0;
+                            },
+
                             pointHoverRadius: 6,
-                            pointBackgroundColor: "#192c60",
+                            pointHitRadius: 10,
+                            pointBackgroundColor: "#dc3636",
+                            pointBorderColor: "#dc3636",
+
                             clip: 8,
                             tension: 0,
                             spanGaps: true,
