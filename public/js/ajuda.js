@@ -8,6 +8,32 @@ document.addEventListener("DOMContentLoaded", function () {
     { tipo: "Memoria", nome: "Memória" },
     { tipo: "Disco", nome: "Disco" }
   ];
+  const metricasFixasRede = [
+    {
+      nome: "Latência",
+      normal: { faixa: "Abaixo de 150ms", descricao: "Tempo de resposta dentro da faixa normal." },
+      atencao: { faixa: "De 150ms até 300ms", descricao: "Faixa de atenção para acompanhamento preventivo." },
+      critico: { faixa: "Acima de 300ms", descricao: "Faixa crítica com impacto na comunicação." }
+    },
+    {
+      nome: "Jitter",
+      normal: { faixa: "Abaixo de 10ms", descricao: "Variação de atraso dentro da faixa normal." },
+      atencao: { faixa: "De 10ms até 30ms", descricao: "Faixa de atenção para acompanhamento preventivo." },
+      critico: { faixa: "Acima de 30ms", descricao: "Faixa crítica com instabilidade na rede." }
+    },
+    {
+      nome: "Perda de Pacotes",
+      normal: { faixa: "De 0,2% até 0,5%", descricao: "Perda de pacotes dentro da faixa normal." },
+      atencao: { faixa: "De 0,5% até 1%", descricao: "Faixa de atenção para acompanhamento preventivo." },
+      critico: { faixa: "Acima de 1%", descricao: "Faixa crítica com perda elevada de pacotes." }
+    },
+    {
+      nome: "Perda de Segundos",
+      normal: { faixa: "Abaixo de 0,035ms", descricao: "Perda de tempo dentro da faixa normal." },
+      atencao: { faixa: "De 0,035ms até 0,5ms", descricao: "Faixa de alerta para acompanhamento preventivo." },
+      critico: { faixa: "Acima de 1s", descricao: "Faixa crítica com impacto na continuidade." }
+    }
+  ];
   const faixasPadrao = [
     { tipo: "CPU", inicio_alerta: 75, inicio_critico: 90 },
     { tipo: "Memoria", inicio_alerta: 80, inicio_critico: 90 },
@@ -46,6 +72,23 @@ document.addEventListener("DOMContentLoaded", function () {
     return celula;
   }
 
+  function anexarMetricasFixas() {
+    metricasFixasRede.forEach(function (metrica) {
+      const linha = document.createElement("tr");
+      const nome = document.createElement("td");
+      const forte = document.createElement("strong");
+      forte.textContent = metrica.nome;
+      nome.appendChild(forte);
+      linha.appendChild(nome);
+      linha.append(
+        criarCelulaFaixa(metrica.normal.faixa, metrica.normal.descricao),
+        criarCelulaFaixa(metrica.atencao.faixa, metrica.atencao.descricao),
+        criarCelulaFaixa(metrica.critico.faixa, metrica.critico.descricao)
+      );
+      corpoTabela.appendChild(linha);
+    });
+  }
+
   function renderizarEstadoInicial(texto) {
     corpoTabela.replaceChildren();
     metricas.forEach(function (metrica) {
@@ -61,6 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
       linha.appendChild(estado);
       corpoTabela.appendChild(linha);
     });
+    anexarMetricasFixas();
   }
 
   function renderizarFaixas(faixas, textoStatus) {
@@ -117,6 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
       corpoTabela.appendChild(linha);
     });
 
+    anexarMetricasFixas();
     mensagem.textContent = textoStatus;
   }
 

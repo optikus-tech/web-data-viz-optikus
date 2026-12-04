@@ -16,7 +16,6 @@
   <script src="./js/cpu-config.js" defer></script>
   <script src="./js/cpu-discretizacao.js" defer></script>
   <script src="./js/cpu-dados-service.js" defer></script>
-  <script src="./js/cpu-relatorio-analista.js" defer></script>
   <script src="./js/analise-cpu.js" defer></script>
 </head>
 
@@ -34,12 +33,7 @@
           <select id="selectServidor" class="header-select" aria-label="Selecionar servidor">
             <option value="">Carregando servidores...</option>
           </select>
-          <span class="header-pill">Janela ativa: 1h</span>
-          <button type="button" id="btnRelatorioAnalista" class="btn-relatorio">
-            Gerar Relatório (1h)
-          </button>
         </div>
-        <span class="header-sample-note" id="notaStatusColeta">Conectando aos dados reais...</span>
       </div>
     </header>
 
@@ -221,27 +215,6 @@
       </article>
     </section>
   </main>
-
-  <!-- Modal do Relatório do Analista (última 1 hora a partir do clique) -->
-  <div class="relatorio-modal-overlay" id="modalRelatorioAnalista" role="dialog" aria-modal="true" aria-labelledby="tituloModalRelatorio" aria-hidden="true" hidden>
-    <div class="relatorio-modal">
-      <header class="relatorio-modal-header">
-        <div>
-          <h3 id="tituloModalRelatorio">Relatório Técnico do Analista — CPU (Última 1 hora)</h3>
-          <p class="relatorio-modal-sub">Gerado exclusivamente para a janela de 1 hora anterior ao momento da solicitação</p>
-        </div>
-        <button type="button" class="relatorio-btn-fechar" id="btnFecharRelatorio" aria-label="Fechar relatório">&times;</button>
-      </header>
-
-      <div class="relatorio-modal-body" id="relatorioAnalistaCorpo"></div>
-
-      <footer class="relatorio-modal-footer">
-        <button type="button" class="relatorio-btn-secundario" id="btnExportarRelatorioJson">Exportar JSON</button>
-        <button type="button" class="relatorio-btn-primario" id="btnImprimirRelatorio">Imprimir / Salvar PDF</button>
-        <button type="button" class="relatorio-btn-secundario" id="btnFecharRelatorioRodape">Fechar</button>
-      </footer>
-    </div>
-  </div>
 </body>
 
 </html>
