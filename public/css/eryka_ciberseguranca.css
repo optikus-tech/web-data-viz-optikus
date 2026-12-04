@@ -194,3 +194,8 @@
         height: 280px;
     }
 }
+
+body:has(.overview-page .cs-header),
+.overview-page:has(.cs-header) {
+    background: #f5f6f8 !important;
+}
