@@ -109,57 +109,6 @@
     box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
 }
 
-.header-pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 30px;
-    padding: 5px 10px;
-    border-radius: 8px;
-    background-color: #ffffff;
-    color: #1e293b;
-    font-size: 12px;
-    font-weight: 600;
-    box-sizing: border-box;
-    box-shadow: 0 2px 6px rgba(10, 29, 51, 0.14);
-}
-
-.btn-relatorio {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 30px;
-    padding: 5px 12px;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
-    background-color: #e0f2fe;
-    color: #0f2942;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(10, 29, 51, 0.16);
-    transition: background-color 180ms ease, border-color 180ms ease, transform 120ms ease;
-}
-
-.btn-relatorio:hover {
-    background-color: #bae6fd;
-    border-color: #93c5fd;
-}
-
-.btn-relatorio:active {
-    transform: translateY(1px);
-}
-
-.btn-relatorio:focus-visible {
-    outline: 2px solid #93c5fd;
-    outline-offset: 2px;
-}
-
-.header-sample-note {
-    font-size: 12px;
-    color: #cbd5e1;
-}
-
 /* Grade de KPIs (5 colunas com proporção equilibrada e espaço extra para diagnóstico legível) */
 .kpis {
     display: grid;
@@ -636,20 +585,17 @@
     scrollbar-color: #cbd5e1 transparent;
 }
 
-.grafico-barras-scroll::-webkit-scrollbar,
-.relatorio-modal-body::-webkit-scrollbar {
+.grafico-barras-scroll::-webkit-scrollbar {
     height: 6px;
     width: 6px;
 }
 
-.grafico-barras-scroll::-webkit-scrollbar-thumb,
-.relatorio-modal-body::-webkit-scrollbar-thumb {
+.grafico-barras-scroll::-webkit-scrollbar-thumb {
     background-color: #cbd5e1;
     border-radius: 999px;
 }
 
-.grafico-barras-scroll::-webkit-scrollbar-track,
-.relatorio-modal-body::-webkit-scrollbar-track {
+.grafico-barras-scroll::-webkit-scrollbar-track {
     background: transparent;
 }
 
@@ -806,277 +752,6 @@
     color: #475569;
 }
 
-/* Modal do Relatório do Analista (última 1 hora) */
-.relatorio-modal-overlay[hidden] {
-    display: none;
-}
-
-.relatorio-modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(15, 23, 42, 0.58);
-}
-
-.relatorio-modal {
-    width: min(980px, 100%);
-    max-height: 90vh;
-    background: #ffffff;
-    border-radius: 14px;
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.relatorio-modal-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 22px;
-    background: #153F65;
-    color: #ffffff;
-}
-
-.relatorio-modal-header h3 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 700;
-}
-
-.relatorio-modal-sub {
-    margin: 3px 0 0;
-    font-size: 12px;
-    color: #cbd5e1;
-}
-
-.relatorio-btn-fechar {
-    background: rgba(255, 255, 255, 0.14);
-    border: 0;
-    color: #ffffff;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.relatorio-btn-fechar:hover {
-    background: rgba(255, 255, 255, 0.25);
-}
-
-.relatorio-modal-body {
-    padding: 18px 22px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.relatorio-meta-faixa {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    font-size: 12px;
-    color: #334155;
-}
-
-.relatorio-sep {
-    margin: 0 6px;
-    color: #94a3b8;
-}
-
-.relatorio-secao h4 {
-    margin: 0 0 8px;
-    font-size: 14px;
-    font-weight: 700;
-    color: #0f172a;
-}
-
-.relatorio-secao-topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 8px;
-}
-
-.relatorio-secao-topo h4 {
-    margin: 0;
-}
-
-.relatorio-tags-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
-}
-
-.relatorio-alertas-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.relatorio-alerta-item {
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-}
-
-.relatorio-alerta-item p {
-    margin: 3px 0 0;
-    color: #334155;
-}
-
-.relatorio-alerta-critico {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
-}
-
-.relatorio-alerta-alerta {
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    color: #92400e;
-}
-
-.relatorio-distribuicao {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 8px;
-    font-size: 12px;
-    color: #334155;
-}
-
-.relatorio-kpis-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.relatorio-kpi-box {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-}
-
-.relatorio-kpi-label {
-    font-size: 11px;
-    font-weight: 600;
-    color: #475569;
-}
-
-.relatorio-kpi-valor {
-    font-size: 18px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #0f172a;
-}
-
-.relatorio-kpi-sub {
-    font-size: 12px;
-    color: #475569;
-}
-
-.relatorio-tabela-wrap {
-    overflow-x: auto;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-}
-
-.relatorio-tabela {
-    width: 100%;
-    min-width: 0 !important;
-    table-layout: auto !important;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-
-.relatorio-tabela th,
-.relatorio-tabela td {
-    width: auto !important;
-    padding: 8px 10px;
-    text-align: left !important;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.relatorio-tabela td {
-    font-variant-numeric: tabular-nums;
-}
-
-.relatorio-tabela th {
-    background: #f8fafc;
-    color: #334155;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.relatorio-celula-vazia,
-.relatorio-vazio {
-    text-align: center !important;
-    color: #475569;
-    font-size: 12px;
-    padding: 10px;
-    margin: 0;
-}
-
-.relatorio-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    padding: 12px 22px;
-    border-top: 1px solid #e2e8f0;
-    background: #f8fafc;
-}
-
-.relatorio-btn-primario,
-.relatorio-btn-secundario {
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.relatorio-btn-primario {
-    background: #153F65;
-    color: #ffffff;
-    border: 1px solid #153F65;
-}
-
-.relatorio-btn-primario:hover {
-    background: #1d5282;
-}
-
-.relatorio-btn-secundario {
-    background: #ffffff;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-}
-
-.relatorio-btn-secundario:hover {
-    background: #f1f5f9;
-}
-
 /* Banners e notas de disponibilidade / schema real */
 .cpu-status-banner {
     display: flex;
@@ -1139,61 +814,6 @@
     line-height: 1.3;
 }
 
-.relatorio-observacoes-box {
-    margin-bottom: 14px;
-    padding: 9px 12px;
-    border-radius: 8px;
-    background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
-    color: #334155;
-    font-size: 12px;
-}
-
-.relatorio-observacoes-box ul {
-    margin: 5px 0 0 18px;
-    padding: 0;
-}
-
-.relatorio-observacoes-box li {
-    margin-bottom: 2px;
-}
-
-/* Impressão / Salvar PDF apenas do relatório de 1h */
-@media print {
-    body {
-        height: auto !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-    }
-
-    .sidebar,
-    .top-bar,
-    .cpu-dashboard,
-    .relatorio-modal-footer,
-    .relatorio-btn-fechar {
-        display: none !important;
-    }
-
-    .relatorio-modal-overlay {
-        position: static !important;
-        padding: 0 !important;
-        background: transparent !important;
-        display: block !important;
-    }
-
-    .relatorio-modal {
-        width: 100% !important;
-        max-height: none !important;
-        border: 0 !important;
-        box-shadow: none !important;
-    }
-
-    .relatorio-modal-body {
-        overflow: visible !important;
-        padding: 12px 0 !important;
-    }
-}
-
 /* Responsividade para telas menores */
 @media (max-width: 1200px) {
     .dashboard-content.users-page.cpu-dashboard {
@@ -1215,10 +835,6 @@
     .grafico-barras-scroll {
         height: 190px;
     }
-
-    .relatorio-kpis-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 @media (max-width: 768px) {
@@ -1237,10 +853,6 @@
 
 @media (max-width: 540px) {
     .kpis {
-        grid-template-columns: 1fr;
-    }
-
-    .relatorio-kpis-grid {
         grid-template-columns: 1fr;
     }
 
