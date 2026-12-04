@@ -1301,13 +1301,13 @@
 /* Fundo geral um pouco mais escuro, para destacar os cards brancos */
 body.ram-dashboard,
 .ram-dashboard .dashboard-content {
-    background: #e7ecf2;
+    background: #f5f6f8;
 }
 
 /* Borda azul-marinho ultrafina nos gráficos */
 .ram-dashboard .history-panel,
 .ram-dashboard .comparison-panel {
-    border: 0.5px solid #123f68;
+    border: 1px solid #e2e6ed;
 }
 
 /* Cabeçalho sem título: só os controles, alinhados à direita */
@@ -1402,7 +1402,7 @@ body.ram-dashboard,
 
 /* Borda azul-marinho ultrafina nas KPIs (corpo do card sempre neutro) */
 .ram-dashboard .kpi-card {
-    border: 0.5px solid #123f68;
+    border: 1px solid #e2e6ed;
 }
 
 /* O nível de urgência muda apenas a cor do valor da métrica */
