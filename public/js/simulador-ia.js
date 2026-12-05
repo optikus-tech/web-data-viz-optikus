@@ -44,7 +44,14 @@
   };
   let aiProfile = null;
   let telemetry = null;
+  let lastProjection = null;
   let requestNumber = 0;
+
+  function notifyProjectionState() {
+    document.dispatchEvent(new CustomEvent("simulador-ia:updated", {
+      detail: { ready: Boolean(lastProjection) }
+    }));
+  }
 
   function formatNumber(value, maximumFractionDigits) {
     return new Intl.NumberFormat("pt-BR", {
@@ -169,6 +176,7 @@
   }
 
   function clearMetric(message, state, updateStatus, preserveProfile) {
+    lastProjection = null;
     if (!preserveProfile) {
       elements.currentRate.value = "";
       elements.retentionDays.value = "";
@@ -184,6 +192,7 @@
     elements.riskDiagnosis.textContent = "";
     elements.riskCallout.textContent = "";
     if (message && updateStatus !== false) setStatus(message, state || "is-pending");
+    notifyProjectionState();
   }
 
   function createMetricCard(metric, projection) {
@@ -399,6 +408,7 @@
       return;
     }
 
+    lastProjection = projection;
     updateScenarioProjection(projection);
     elements.metricCards.replaceChildren(
       ...projection.metrics.map((metric) => createMetricCard(metric, projection))
@@ -407,6 +417,7 @@
       ...projection.metrics.map(createComparisonRow)
     );
     renderRisk(projection);
+    notifyProjectionState();
 
     if (projection.additionalEquipmentRequired > 0) {
       setStatus(
@@ -478,6 +489,7 @@
     requestNumber += 1;
     aiProfile = null;
     telemetry = null;
+    lastProjection = null;
     clearMetric(null, null, false);
   }
 
@@ -487,6 +499,15 @@
 
   function getTelemetry() {
     return telemetry;
+  }
+
+  function getLatestProjection() {
+    if (!lastProjection) return null;
+    return {
+      projection: lastProjection,
+      config: aiProfile ? aiProfile.configuracao : null,
+      telemetry
+    };
   }
 
   elements.addedRate.addEventListener("input", renderProjection);
@@ -505,6 +526,7 @@
   window.SimuladorIA = {
     clear,
     getConfiguration,
+    getLatestProjection,
     getTelemetry,
     loadProfile,
     renderProjection
