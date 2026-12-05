@@ -17,11 +17,15 @@
   let servidoresDisponiveis = [];
   let dadosServidorSelecionado = null;
   let configuracaoCarregada = null;
+  let ultimaProjecaoNvr = null;
+  let enviandoRelatorioSlack = false;
   let requisicaoServidor = 0;
   let lastFocusedElement = null;
 
   const elements = {
     form: document.getElementById("scenario-form"),
+    sendSlackReportButton: document.getElementById("send-slack-report-button"),
+    slackReportFeedback: document.getElementById("slack-report-feedback"),
     serverSelect: document.getElementById("server-select"),
     equipmentCount: document.getElementById("equipment-count"),
     scenarioFormLayout: document.querySelector(".scenario-form-layout"),
@@ -305,7 +309,35 @@
     }[status] || "#71849b";
   }
 
+  function setSlackFeedback(message, state) {
+    if (!elements.slackReportFeedback) return;
+    elements.slackReportFeedback.classList.remove("is-pending", "is-success", "is-error");
+    if (!message) {
+      elements.slackReportFeedback.textContent = "";
+      elements.slackReportFeedback.hidden = true;
+      return;
+    }
+    if (state) elements.slackReportFeedback.classList.add(state);
+    elements.slackReportFeedback.textContent = message;
+    elements.slackReportFeedback.hidden = false;
+  }
+
+  function hasActiveProjection() {
+    if (isAiServerSelected()) {
+      return Boolean(window.SimuladorIA && SimuladorIA.getLatestProjection());
+    }
+    return Boolean(ultimaProjecaoNvr && dadosServidorSelecionado && configuracaoCarregada);
+  }
+
+  function updateSlackReportButtonState() {
+    if (!elements.sendSlackReportButton) return;
+    elements.sendSlackReportButton.disabled = enviandoRelatorioSlack || !hasActiveProjection();
+    elements.sendSlackReportButton.setAttribute("aria-busy", enviandoRelatorioSlack ? "true" : "false");
+  }
+
   function clearResults(message) {
+    ultimaProjecaoNvr = null;
+    updateSlackReportButtonState();
     elements.metricCards.replaceChildren();
     elements.comparisonChart.replaceChildren();
     elements.overallStatus.textContent = "Aguardando configuração";
@@ -504,6 +536,9 @@
     const requestId = ++requisicaoServidor;
     dadosServidorSelecionado = null;
     configuracaoCarregada = null;
+    ultimaProjecaoNvr = null;
+    setSlackFeedback(null);
+    updateSlackReportButtonState();
     elements.scenarioStatus.classList.remove("is-error", "is-pending");
     setScenarioMode(server);
     clearResults("Carregando dados e perfil técnico do servidor...");
@@ -923,6 +958,7 @@
   }
 
   function renderResults(projection) {
+    ultimaProjecaoNvr = projection;
     elements.overallStatus.textContent = statusLabels[projection.overall];
     elements.overallStatus.className = `status-badge ${statusClass(projection.overall)}`;
     elements.metricCards.replaceChildren();
@@ -934,6 +970,212 @@
     });
     updateRiskCopy(projection);
     elements.scenarioStatus.classList.remove("is-error", "is-pending");
+    updateSlackReportButtonState();
+  }
+
+  function buildSlackReportPayload() {
+    const server = getSelectedServer();
+    const company = sessionStorage.getItem("empresa") || "";
+    if (!server || !company) return null;
+
+    const solicitante = sessionStorage.getItem("nome")
+      || sessionStorage.getItem("NOME_USUARIO")
+      || sessionStorage.getItem("email")
+      || sessionStorage.getItem("EMAIL_USUARIO")
+      || null;
+
+    if (isAiServerSelected()) {
+      const aiState = window.SimuladorIA ? SimuladorIA.getLatestProjection() : null;
+      if (!aiState || !aiState.projection) return null;
+      const projection = aiState.projection;
+      const config = aiState.config || {};
+      const aiDiagnosisEl = document.getElementById("ai-risk-diagnosis");
+      const aiCalloutEl = document.getElementById("ai-risk-callout");
+
+      return {
+        empresa: company,
+        solicitante,
+        gerado_em: new Date().toISOString(),
+        modo: "IA",
+        servidor: {
+          id: server.id,
+          hostname: server.hostname,
+          responsabilidade: server.responsabilidade,
+          modelo: null
+        },
+        cenario: {
+          equipamentos: projection.equipmentCount,
+          taxa_atual_pessoas_min: projection.currentPeoplePerMinute,
+          taxa_adicional_pessoas_min: projection.addedPeoplePerMinute,
+          taxa_projetada_pessoas_min: projection.projectedPeoplePerMinute,
+          taxa_projetada_total_pessoas_min: projection.projectedPeoplePerMinuteTotal,
+          benchmark_pessoas_min: projection.capacityPeoplePerMinute,
+          benchmark_total_pessoas_min: projection.totalCapacityPeoplePerMinute,
+          retencao_dias: projection.retentionDays,
+          cpu_cores_total: config.cpu_cores_total ?? null,
+          ram_total_gb: config.ram_total_gb ?? null,
+          armazenamento_total_tb: config.armazenamento_total_tb ?? null,
+          margem_seguranca_pct: config.margem_seguranca_pct ?? null,
+          fonte_benchmark: config.fonte_benchmark || null
+        },
+        resultado: {
+          status: projection.status,
+          status_label: statusLabels[projection.status] || projection.status,
+          gargalo: projection.bottleneck,
+          diagnostico: aiDiagnosisEl ? aiDiagnosisEl.textContent : "",
+          distribuicao: aiCalloutEl ? aiCalloutEl.textContent : "",
+          equipamentos_necessarios: projection.equipmentRequired,
+          folga_operacional_pessoas_min: projection.remainingOperationalPeoplePerMinute,
+          expansoes: (projection.expansionNeeds || []).map((item) => ({
+            recurso: item.key,
+            adicional: item.additional,
+            unidade: item.unit
+          }))
+        },
+        metricas: (projection.metrics || []).map((metric) => ({
+          chave: metric.key,
+          rotulo: metric.label,
+          atual: metric.current,
+          projetado: metric.projected,
+          limite_alerta: metric.alertLimit,
+          limite_critico: metric.criticalLimit,
+          capacidade: metric.capacity,
+          unidade_capacidade: "pessoas/min",
+          status: metric.status,
+          status_label: statusLabels[metric.status] || metric.status,
+          detalhe: metric.detail || null
+        })),
+        ultimas_capturas: aiState.telemetry ? aiState.telemetry.capturas : null
+      };
+    }
+
+    if (!ultimaProjecaoNvr || !dadosServidorSelecionado || !configuracaoCarregada) {
+      return null;
+    }
+
+    const model = getSelectedModel();
+    const projection = ultimaProjecaoNvr;
+    const fleet = projection.fleet || {};
+    const config = configuracaoCarregada;
+    const equipmentCount = fleet.equipmentCount || readEquipmentCount() || 1;
+    const currentCameras = readCount(elements.currentCameras) || 0;
+    const addedCameras = readCount(elements.addedCameras) || 0;
+    const currentOperators = readCount(elements.currentOperators) || 0;
+    const addedOperators = readCount(elements.addedOperators) || 0;
+    const channelsPerEquipment = model && model.canais_video !== null && model.canais_video !== undefined
+      ? Number(model.canais_video)
+      : null;
+    const totalChannels = channelsPerEquipment === null ? null : channelsPerEquipment * equipmentCount;
+    const projectedTotalCameras = (currentCameras + addedCameras) * equipmentCount;
+    const distributionEl = elements.riskCallout.querySelector(".risk-distribution");
+    const expansionEl = elements.riskCallout.querySelector(".risk-expansion");
+
+    return {
+      empresa: company,
+      solicitante,
+      gerado_em: new Date().toISOString(),
+      modo: "NVR",
+      servidor: {
+        id: server.id,
+        hostname: server.hostname,
+        responsabilidade: server.responsabilidade,
+        modelo: model ? `${model.fabricante} ${model.modelo}` : null
+      },
+      cenario: {
+        equipamentos: equipmentCount,
+        cameras_atuais_por_equipamento: currentCameras,
+        cameras_adicionais_por_equipamento: addedCameras,
+        cameras_projetadas_por_equipamento: currentCameras + addedCameras,
+        cameras_projetadas_totais: projectedTotalCameras,
+        canais_nominais_por_equipamento: channelsPerEquipment,
+        canais_nominais_totais: totalChannels,
+        canais_disponiveis: totalChannels === null ? null : Math.max(0, totalChannels - projectedTotalCameras),
+        operadores_atuais_por_equipamento: currentOperators,
+        operadores_adicionais_por_equipamento: addedOperators,
+        operadores_projetados_por_equipamento: currentOperators + addedOperators,
+        operadores_projetados_totais: (currentOperators + addedOperators) * equipmentCount,
+        cpu_cores_total: config.cpu_cores_total ?? null,
+        ram_total_gb: config.ram_total_gb ?? null,
+        armazenamento_total_tb: config.armazenamento_total_tb ?? null,
+        rede_rx_mbps: config.rede_rx_mbps ?? null,
+        rede_tx_mbps: config.rede_tx_mbps ?? null,
+        retencao_dias: config.retencao_dias ?? null,
+        margem_seguranca_pct: config.margem_seguranca_pct ?? null,
+        fonte_benchmark: config.fonte_benchmark || null
+      },
+      resultado: {
+        status: projection.overall,
+        status_label: statusLabels[projection.overall] || projection.overall,
+        gargalo: projection.bottleneck,
+        diagnostico: elements.riskDiagnosis.textContent,
+        distribuicao: distributionEl ? distributionEl.textContent : "",
+        equipamentos_necessarios: fleet.equipmentRequired ?? projection.serversRequiredTotal ?? null,
+        capacidade_restante_cameras: fleet.remainingCameraCapacity ?? null,
+        capacidade_operadores_conjunto: projection.operatorCapacity !== null
+          ? projection.operatorCapacity * equipmentCount
+          : null,
+        expansoes: (projection.expansionNeeds || []).map((item) => ({
+          recurso: item.key,
+          adicional: item.additional,
+          unidade: item.unit
+        })),
+        resumo_expansao: expansionEl ? expansionEl.textContent : ""
+      },
+      metricas: (projection.metrics || []).map((metric) => ({
+        chave: metric.key,
+        rotulo: metric.label,
+        atual: metric.current,
+        projetado: metric.projected,
+        limite_alerta: metric.alertLimit,
+        limite_critico: metric.criticalLimit,
+        capacidade: metric.capacity,
+        unidade_capacidade: "câmeras",
+        status: metric.status,
+        status_label: statusLabels[metric.status] || metric.status,
+        detalhe: metric.detail || null
+      })),
+      ultimas_capturas: dadosServidorSelecionado.captures || null
+    };
+  }
+
+  async function enviarRelatorioSlack() {
+    if (enviandoRelatorioSlack || !elements.sendSlackReportButton) return;
+    const payload = buildSlackReportPayload();
+    if (!payload) {
+      setSlackFeedback(
+        "Conclua uma simulação válida antes de enviar o relatório ao Slack.",
+        "is-error"
+      );
+      updateSlackReportButtonState();
+      return;
+    }
+
+    const originalContent = elements.sendSlackReportButton.innerHTML;
+    enviandoRelatorioSlack = true;
+    elements.sendSlackReportButton.textContent = "Enviando...";
+    updateSlackReportButtonState();
+    setSlackFeedback("Gerando PDF e acionando o bot do Slack (#relatorio-estresse)...", "is-pending");
+
+    try {
+      const resposta = await requisitarJson("/servidores/simulador/relatorio-slack", payload);
+      const arquivoTxt = resposta && resposta.arquivo ? `: ${resposta.arquivo}` : ".";
+      setSlackFeedback(
+        `Relatório enviado ao Slack (#relatorio-estresse)${arquivoTxt}`,
+        "is-success"
+      );
+    } catch (error) {
+      console.error("Erro ao enviar relatório de estresse ao Slack:", error);
+      setSlackFeedback(
+        error && error.message
+          ? error.message
+          : "Não foi possível enviar o relatório ao Slack.",
+        "is-error"
+      );
+    } finally {
+      enviandoRelatorioSlack = false;
+      elements.sendSlackReportButton.innerHTML = originalContent;
+      updateSlackReportButtonState();
+    }
   }
 
   function normalizeCountInputs() {
@@ -1061,8 +1303,13 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !elements.modal.hidden) closeMethodology();
   });
+  document.addEventListener("simulador-ia:updated", updateSlackReportButtonState);
+  if (elements.sendSlackReportButton) {
+    elements.sendSlackReportButton.addEventListener("click", enviarRelatorioSlack);
+  }
 
   elements.serverSelect.disabled = true;
   updateTotal();
+  updateSlackReportButtonState();
   loadServers();
 })();

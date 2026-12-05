@@ -99,6 +99,58 @@ body.simulator-body {
   background: #102f4d;
 }
 
+.simulator-heading .button-slack {
+  border-color: #fff;
+  background: #fff;
+  color: #173d60;
+  font-weight: 600;
+}
+
+.simulator-heading .button-slack:hover:not(:disabled) {
+  border-color: #e6f0f8;
+  background: #e6f0f8;
+}
+
+.simulator-heading .button-slack:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.simulator-heading .button-slack[aria-busy="true"] {
+  cursor: wait;
+}
+
+.slack-report-feedback {
+  margin: -8px 0 18px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.slack-report-feedback[hidden] {
+  display: none;
+}
+
+.slack-report-feedback.is-pending {
+  border-color: #cde1f2;
+  background: #eef6fc;
+  color: #174a75;
+}
+
+.slack-report-feedback.is-success {
+  border-color: #b7e4c7;
+  background: #eaf7ef;
+  color: #166534;
+}
+
+.slack-report-feedback.is-error {
+  border-color: #f5c2c7;
+  background: #ffebeb;
+  color: #b42318;
+}
+
 .button {
   min-height: 46px;
   display: inline-flex;
