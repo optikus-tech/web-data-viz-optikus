@@ -1,1 +1,27 @@
-{"name":"web-data-viz","version":"1.0.0","description":"","main":"app.js","scripts":{"client":"node app.js","slack":"cd optikus-slack && node app.js","relatorio":"python relatorio-ciber/relatorio_ciber.py","captura:ciber-local":"node scripts/capturar-ciber-local.js","start":"concurrently \"npm run client\" \"npm run slack\" \"npm run relatorio\"","dev":"nodemon --exec node app.js"},"author":"Feito pelos desenvolvedores @ São Paulo Tech School / Bandtec Digital School","license":"MIT","dependencies":{"@slack/bolt":"^5.1.0","concurrently":"^8.2.2","cors":"^2.8.5","dotenv":"^16.6.1","express":"^4.17.1","mysql2":"^3.9.4","nodemon":"^2.0.7","path":"^0.12.7"}}
+{
+    "name": "web-data-viz",
+    "version": "1.0.0",
+    "description": "",
+    "main": "app.js",
+    "scripts": {
+        "client": "node app.js",
+        "slack": "cd optikus-slack && node app.js",
+        "relatorio": "python relatorio-ciber/relatorio_ciber.py",
+        "captura:ciber-local": "node scripts/capturar-ciber-local.js",
+        "reports": "cd optikus-reports && node app.js",
+        "start": "concurrently \"npm run client\" \"npm run slack\" \"npm run relatorio\" \"npm run reports\"",
+        "dev": "nodemon --exec node app.js"
+    },
+    "author": "Feito pelos desenvolvedores @ São Paulo Tech School / Bandtec Digital School",
+    "license": "MIT",
+    "dependencies": {
+        "@slack/bolt": "^5.1.0",
+        "concurrently": "^8.2.2",
+        "cors": "^2.8.5",
+        "dotenv": "^16.6.1",
+        "express": "^4.17.1",
+        "mysql2": "^3.9.4",
+        "nodemon": "^2.0.7",
+        "path": "^0.12.7"
+    }
+}
