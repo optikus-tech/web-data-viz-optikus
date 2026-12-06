@@ -108,10 +108,70 @@
             <td><strong>Disco</strong></td>
             <td colspan="3">As faixas serão exibidas após selecionar um servidor.</td>
           </tr>
+          <tr>
+            <td><strong>Latência</strong></td>
+            <td>
+              <span class="limite">Abaixo de 150ms</span>
+              <p>Tempo de resposta dentro da faixa normal.</p>
+            </td>
+            <td>
+              <span class="limite">De 150ms até 300ms</span>
+              <p>Faixa de atenção para acompanhamento preventivo.</p>
+            </td>
+            <td>
+              <span class="limite">Acima de 300ms</span>
+              <p>Faixa crítica com impacto na comunicação.</p>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Jitter</strong></td>
+            <td>
+              <span class="limite">Abaixo de 10ms</span>
+              <p>Variação de atraso dentro da faixa normal.</p>
+            </td>
+            <td>
+              <span class="limite">De 10ms até 30ms</span>
+              <p>Faixa de atenção para acompanhamento preventivo.</p>
+            </td>
+            <td>
+              <span class="limite">Acima de 30ms</span>
+              <p>Faixa crítica com instabilidade na rede.</p>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Perda de Pacotes</strong></td>
+            <td>
+              <span class="limite">De 0,2% até 0,5%</span>
+              <p>Perda de pacotes dentro da faixa normal.</p>
+            </td>
+            <td>
+              <span class="limite">De 0,5% até 1%</span>
+              <p>Faixa de atenção para acompanhamento preventivo.</p>
+            </td>
+            <td>
+              <span class="limite">Acima de 1%</span>
+              <p>Faixa crítica com perda elevada de pacotes.</p>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Perda de Segundos</strong></td>
+            <td>
+              <span class="limite">Abaixo de 0,035ms</span>
+              <p>Perda de tempo dentro da faixa normal.</p>
+            </td>
+            <td>
+              <span class="limite">De 0,035ms até 0,5ms</span>
+              <p>Faixa de alerta para acompanhamento preventivo.</p>
+            </td>
+            <td>
+              <span class="limite">Acima de 1s</span>
+              <p>Faixa crítica com impacto na continuidade.</p>
+            </td>
+          </tr>
         </tbody>
       </table>
       <div class="discretizacao-notas">
-        <p>Os limites de normalidade, alerta e crítico são configurados por servidor e por métrica (CPU, memória e disco). O perfil sugerido no cadastro é apenas inicial; o administrador pode personalizar essas faixas.</p>
+        <p>Os limites de normalidade, alerta e crítico são configurados por servidor e por métrica (CPU, memória, disco, latência, jitter, perda de pacotes e perda de segundos). O perfil sugerido no cadastro é apenas inicial; o administrador pode personalizar essas faixas.</p>
         <p>O coletor grava as métricas observadas e associa cada captura à faixa ativa correspondente. Capturas antigas mantêm a referência ao limite que estava valendo quando foram registradas.</p>
         <p>Nos gráficos, as capturas são agrupadas para exibição de acordo com o intervalo selecionado.</p>
       </div>

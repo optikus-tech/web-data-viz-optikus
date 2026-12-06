@@ -4,7 +4,6 @@
   const cfg = global.CPU_CONFIG;
   const disc = global.CpuDiscretizacao;
   const dadosService = global.CpuDadosService;
-  const relatorioService = global.CpuRelatorioAnalista;
 
   let servidorSelecionado = null;
   let estadoServidor = null;
@@ -76,11 +75,6 @@
     banner.hidden = false;
     banner.className = `cpu-status-banner cpu-status-banner-${tipo || "info"}`;
     banner.innerHTML = mensagemHtml;
-  }
-
-  function atualizarNotaStatusColeta(texto) {
-    const nota = document.getElementById("notaStatusColeta");
-    if (nota) nota.textContent = texto;
   }
 
   function atualizarHorarioHeader(horaStr) {
@@ -845,7 +839,6 @@
         ? `Nenhuma captura nas últimas ${estadoServidor.janelaHoras || 1}h (último registro no banco em ${disp.ultimaCapturaGeral}).`
         : "Nenhuma captura de CPU registrada no banco de dados para este servidor.";
       atualizarBannerStatus("alerta", `<strong>Sem capturas na janela:</strong> ${escaparHtml(ultima)}`);
-      atualizarNotaStatusColeta("Dados reais · MySQL optikus · aguardando dados");
       renderizarEstadoVazio(titulo, ultima, {
         tipo: "aguardando",
         mensagemGrafico: "Aguardando dados",
@@ -870,10 +863,8 @@
         "info",
         "<strong>Coleta básica de CPU:</strong> este servidor possui apenas o componente <em>Processador</em> (<code>CPU_DETALHADA</code> ausente)."
       );
-      atualizarNotaStatusColeta("Dados reais · MySQL optikus · coleta básica");
     } else {
       atualizarBannerStatus(null, "");
-      atualizarNotaStatusColeta("Observabilidade em tempo real · MySQL optikus");
     }
 
     atualizarKPIs(leituraAtual, avaliacao, analiseProc);
@@ -909,7 +900,6 @@
         "erro",
         `<strong>Erro ao capturar os dados:</strong> ${escaparHtml(erro.message || "Falha ao consultar o banco de dados.")}`
       );
-      atualizarNotaStatusColeta("Erro ao capturar os dados");
     } finally {
       carregandoDashboard = false;
     }
@@ -968,13 +958,6 @@
         }
       });
     }
-
-    const btnRelatorio = document.getElementById("btnRelatorioAnalista");
-    if (btnRelatorio) {
-      btnRelatorio.addEventListener("click", function () {
-        relatorioService.abrirModalRelatorio(estadoServidor, Date.now());
-      });
-    }
   }
 
   async function boot() {
@@ -998,7 +981,6 @@
         selectServidor.innerHTML = '<option value="">Sessão não iniciada</option>';
         selectServidor.disabled = true;
       }
-      atualizarNotaStatusColeta("Sessão da empresa ausente");
       atualizarBannerStatus(
         "erro",
         '<strong>Sessão não encontrada:</strong> faça login em <a href="./login.html">login.html</a> para carregar os servidores da sua empresa.'
@@ -1021,7 +1003,6 @@
       servidorSelecionado = preencherSelectServidores(servidores);
 
       if (!servidorSelecionado) {
-        atualizarNotaStatusColeta(`Empresa ${empresa} · sem servidores cadastrados`);
         atualizarBannerStatus(
           "alerta",
           `<strong>Nenhum servidor cadastrado:</strong> a empresa <em>${escaparHtml(empresa)}</em> não possui servidores no banco.`
@@ -1049,7 +1030,6 @@
       }, cfg.INTERVALO_ATUALIZACAO_MS);
     } catch (erro) {
       console.error("Erro ao inicializar análise de CPU:", erro);
-      atualizarNotaStatusColeta("Erro ao capturar os dados");
       atualizarBannerStatus(
         "erro",
         `<strong>Erro ao capturar os dados:</strong> ${escaparHtml(erro.message || "Verifique se o servidor Node está atualizado e conectado ao MySQL.")}`
