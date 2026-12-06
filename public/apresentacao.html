@@ -6610,21 +6610,17 @@
             <div class="proj-pillars">
               <article class="proj-pillar-card highlight reveal d-1">
                 <div class="proj-pillar-head">
-                  <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>O que é &amp; Problema</span>
+                  <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>Acompanhamento</span>
                   <span class="pill-tag pill-blue">Postura &amp; Risco</span>
                 </div>
-                <p class="proj-pillar-text">Painel de postura cibernética que correlaciona <strong>anomalias físicas de hardware e rede</strong> com riscos de rede, revelando indícios de DDoS, Flood ou Cryptojacking no CFTV.</p>
+                <p class="proj-pillar-text">Acompanha em tempo real possíveis vulnerabilidades, monitorando a <strong>disponibilidade, os acessos e a integridade dos equipamentos</strong>, além de possíveis incidentes e ataques.</p>
               </article>
 
               <article class="proj-pillar-card reveal d-2">
                 <div class="proj-pillar-head">
-                  <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>Para que serve &amp; Como funciona</span>
+                  <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>Integração de Cibersegurança</span>
                 </div>
-                <ul class="proj-feat-list">
-                  <li>Calcula o Score de Risco (0–100) cruzando CPU/RAM/Rede em janelas de 30, 60 ou 180 min.</li>
-                  <li>Avalia 12 domínios de conformidade, 8 zonas de risco e histórico mensal de vulnerabilidades.</li>
-                  <li>Gera laudo executivo completo em PDF via microserviço Python (Flask + Matplotlib + ReportLab).</li>
-                </ul>
+                <p class="proj-pillar-text">Segundo Goldoni et al. (2024), a Política Nacional de Cibersegurança (PNCiber), instituída no Brasil em 2023, evidencia que a governança da cibersegurança no país ainda se apresenta fragmentada e carente de maturidade institucional.</p>
               </article>
 
               <article class="proj-pillar-card reveal d-3">
@@ -6634,11 +6630,11 @@
                 </div>
                 <div class="proj-persona-row">
                   <div class="proj-persona-avatars">
-                    <img src="./img/apresentacao/pedro.jpg" alt="Persona Analista Pedro" />
+                    <img src="./img/apresentacao/josue.png" alt="Analista Josue" />
                   </div>
                   <div class="proj-persona-copy">
-                    <strong>Analista Pedro</strong>
-                    <span>Investiga ameaças correlatas em <code>ciberseguranca.html</code> e emite em um clique o relatório PDF para resposta e auditoria.</span>
+                    <strong>Analista de Segurança Josue</strong>
+                    <span>Monitora sistemas e redes, identifica vulnerabilidades e ameaças digitais, analisa alertas e incidentes e busca antecipar riscos que afetem as operações.</span>
                   </div>
                 </div>
               </article>
@@ -6646,38 +6642,20 @@
 
             <div class="proj-visual-panel reveal d-2">
               <div class="proj-visual-head">
-                <span class="proj-visual-title">Prévia Conceitual · Correlação &amp; Laudo PDF</span>
-                <span class="pill-tag pill-cyan"><code>ciberseguranca.html</code></span>
+                <span class="proj-visual-title">Auditoria e Inteligência de Ameaças</span>
+                <span class="pill-tag pill-cyan">Analista de Segurança</span>
               </div>
+              <div lang="he" dir="rtl" style="flex:0 0 auto;width:100%;padding:clamp(0.6rem,1.5vh,1rem) 0;color:#a5b4fc;font-size:clamp(2.6rem,5.2vw,4.2rem);font-weight:900;line-height:1;text-align:center;">&#x05D0;&#x05D1;&#x05D8;&#x05D7;&#x05D4;</div>
               <div class="proj-illus-wrap">
-                <svg class="proj-illus-svg" viewBox="0 0 540 310" role="img" aria-label="Ilustração do painel de cibersegurança, domínios de conformidade e laudo PDF">
-                  <rect x="12" y="12" width="224" height="176" rx="14" fill="#0c1b4d" stroke="#00aeef" stroke-opacity="0.5"/>
-                  <text x="26" y="34" fill="#93e7ff" font-size="12.3" font-weight="800">ÍNDICE DE RISCO CIBER</text>
-                  <text x="26" y="72" fill="#ffffff" font-size="30" font-weight="900">68 / 100</text>
-                  <rect x="26" y="84" width="116" height="23" rx="11" fill="#451a1d" stroke="#f87171"/>
-                  <text x="84" y="100" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="800">NÍVEL: ALTO</text>
-                  <text x="26" y="128" fill="#cbd5e1" font-size="12.4">Indício principal detectado:</text>
-                  <text x="26" y="147" fill="#7ee3ff" font-size="12.6" font-weight="700">Jitter + pico de CPU anômalo</text>
-                  <text x="26" y="170" fill="#94a3b8" font-size="11.8">Janelas: 30 · 60 · 180 min</text>
-
-                  <rect x="248" y="12" width="280" height="176" rx="14" fill="#071336" stroke="#2563eb" stroke-opacity="0.45"/>
-                  <text x="264" y="34" fill="#93e7ff" font-size="12.3" font-weight="800">ZONAS &amp; DOMÍNIOS DO BANCO</text>
-                  <text x="264" y="62" fill="#ffffff" font-size="12.4" font-weight="700">Borda de vídeo (Risco)</text>
-                  <rect x="264" y="70" width="244" height="10" rx="5" fill="#0f235e"/><rect x="264" y="70" width="190" height="10" rx="5" fill="#f87171"/>
-                  <text x="264" y="102" fill="#ffffff" font-size="12.4" font-weight="700">Acesso remoto (Risco)</text>
-                  <rect x="264" y="110" width="244" height="10" rx="5" fill="#0f235e"/><rect x="264" y="110" width="170" height="10" rx="5" fill="#f59e0b"/>
-                  <text x="264" y="142" fill="#ffffff" font-size="12.4" font-weight="700">12 Domínios · Meta ≥ 70 pts</text>
-                  <rect x="264" y="150" width="244" height="10" rx="5" fill="#0f235e"/><rect x="264" y="150" width="146" height="10" rx="5" fill="#00aeef"/>
-                  <text x="264" y="176" fill="#93c5fd" font-size="11.6">ciber_dominio · ciber_zona_risco · ciber_vuln</text>
-
-                  <rect x="12" y="200" width="516" height="98" rx="14" fill="#091947" stroke="#38bdf8" stroke-opacity="0.45"/>
-                  <text x="28" y="228" fill="#ffffff" font-size="13.6" font-weight="800">Saída Executiva: Geração de Laudo PDF (relatorio_ciber.py)</text>
-                  <text x="28" y="253" fill="#cbd5e1" font-size="12">Node envia snapshot JSON ao serviço Flask + ReportLab com gráficos e recomendações.</text>
-                  <text x="28" y="277" fill="#7ee3ff" font-size="12" font-weight="700">Atende: Analista Pedro · Evidência auditável para resposta a incidentes CFTV</text>
-                </svg>
+                <div class="proj-pillar-text">
+                  <p>(Avtacha)</p>
+                  <p>Em hebraico, o que significa segurança, proteção ou vigilância.</p>
+                  <p>Com reconhecimento de terreno, Antes de entrar em Canaã, Moisés enviou doze espias para mapear as defesas, vulnerabilidades e forças do adversário (Números 13).</p>
+                  <p>Na segurança da informação, essa prática corresponde aos testes de invasão (pentests) e à análise de vulnerabilidades para entender os pontos fracos de um ambiente.</p>
+                </div>
               </div>
               <div class="proj-visual-foot">
-                <span>Fluxo a seguir: <strong>DFD de Cibersegurança + Modelo do Banco (ciber_dominio, vulnerabilidade e zona_risco)</strong></span>
+                <span>Monitora ameaças, protege a integridade dos dados e apoia a resposta a incidentes.</span>
               </div>
             </div>
           </div>
