@@ -5996,7 +5996,7 @@
       </div>
     </section>
 
-    <!-- ===================================================
+       <!-- ===================================================
          SOLUÇÃO 4 — BRUNA MARCELINO (DASHBOARD DE MEMÓRIA RAM)
          =================================================== -->
     <section class="slide" data-title="05. Solução · Bruna (Memória RAM)">
@@ -6030,21 +6030,9 @@
             <div class="proj-pillars">
               <article class="proj-pillar-card highlight reveal d-1">
                 <div class="proj-pillar-head">
-                  <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>O que é &amp; Problema</span>
-                  <span class="pill-tag pill-blue">Comportamento</span>
+                  <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>Problemática</span>
                 </div>
-                <p class="proj-pillar-text">Painel analítico de comportamento de memória que diferencia consumo normal de <strong>vazamentos progressivos (memory leaks)</strong> nos buffers do servidor VMS.</p>
-              </article>
-
-              <article class="proj-pillar-card reveal d-2">
-                <div class="proj-pillar-head">
-                  <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>Para que serve &amp; Como funciona</span>
-                </div>
-                <ul class="proj-feat-list">
-                  <li>Calcula a taxa horária de crescimento de uso (+p.p./h) sobre a série temporal da RAM.</li>
-                  <li>Cronometra o tempo acumulado acima do limite crítico e registra o pico com hora exata.</li>
-                  <li>Permite comparar tendências nas janelas de 6h, 12h e 24h entre servidores da frota.</li>
-                </ul>
+                <p class="proj-pillar-text">Um dos problemas é que falhas de hardware, como a utilização excessiva de memória RAM, podem comprometer o desempenho dos servidores e, consequentemente, a disponibilidade do sistema de monitoramento.</p>
               </article>
 
               <article class="proj-pillar-card reveal d-3">
@@ -6058,7 +6046,7 @@
                   </div>
                   <div class="proj-persona-copy">
                     <strong>Analista Pedro</strong>
-                    <span>Filtra servidor e janela em <code>RAM_bruna.html</code> para diagnosticar acúmulo contínuo de buffers e planejar reinício ou ajuste preventivo.</span>
+                    <span>Filtra o servidor e o período em <code>RAM_bruna.html</code> para acompanhar o consumo, identificar anomalias e agir antes que haja interrupções.</span>
                   </div>
                 </div>
               </article>
@@ -6066,35 +6054,60 @@
 
             <div class="proj-visual-panel reveal d-2">
               <div class="proj-visual-head">
-                <span class="proj-visual-title">Prévia Conceitual · Taxa de Crescimento &amp; Tempo Crítico</span>
+                <span class="proj-visual-title">Do risco à prevenção</span>
                 <span class="pill-tag pill-cyan"><code>RAM_bruna.html</code></span>
               </div>
               <div class="proj-illus-wrap">
-                <svg class="proj-illus-svg" viewBox="0 0 540 310" role="img" aria-label="Ilustração do comportamento de memória RAM e taxa p.p./h">
-                  <rect x="12" y="12" width="164" height="66" rx="12" fill="#0c1b4d" stroke="#2563eb" stroke-opacity="0.5"/>
-                  <text x="22" y="34" fill="#93e7ff" font-size="11.8" font-weight="800">TAXA DE CRESCIMENTO</text>
-                  <text x="22" y="62" fill="#ffffff" font-size="21.5" font-weight="800">+2,8 p.p./h</text>
+                <svg class="proj-illus-svg" viewBox="0 0 540 310" role="img" aria-label="Cadeia de risco: uso excessivo de RAM compromete o desempenho do servidor e a disponibilidade do monitoramento CFTV. A solução acompanha o consumo em tempo real, identifica alertas e antecipa problemas.">
+                  <defs>
+                    <marker id="ramRiskArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                      <path d="M1 1.5 L9 5 L1 8.5Z" fill="#60a5fa"/>
+                    </marker>
+                  </defs>
 
-                  <rect x="188" y="12" width="164" height="66" rx="12" fill="#0c1b4d" stroke="#00aeef" stroke-opacity="0.5"/>
-                  <text x="198" y="34" fill="#93e7ff" font-size="11.8" font-weight="800">TEMPO ACIMA CRÍTICO</text>
-                  <text x="198" y="62" fill="#fca5a5" font-size="21.5" font-weight="800">14 min</text>
+                  <!-- Cadeia do risco -->
+                  <rect x="12" y="12" width="150" height="82" rx="12" fill="#0c1b4d" stroke="#00aeef" stroke-opacity=".7"/>
+                  <text x="87" y="34" text-anchor="middle" fill="#93e7ff" font-size="11" font-weight="800">CAUSA</text>
+                  <text x="87" y="58" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">Uso excessivo</text>
+                  <text x="87" y="77" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">de memória RAM</text>
 
-                  <rect x="364" y="12" width="164" height="66" rx="12" fill="#0c1b4d" stroke="#2563eb" stroke-opacity="0.5"/>
-                  <text x="374" y="34" fill="#93e7ff" font-size="11.8" font-weight="800">PICO NA JANELA (12H)</text>
-                  <text x="374" y="62" fill="#38bdf8" font-size="21.5" font-weight="800">89,6%</text>
+                  <path d="M162 53 H195" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#ramRiskArrow)"/>
 
-                  <rect x="12" y="90" width="516" height="208" rx="14" fill="#071336" stroke="#00aeef" stroke-opacity="0.35"/>
-                  <line x1="38" y1="138" x2="504" y2="138" stroke="#f87171" stroke-width="2" stroke-dasharray="6 4"/>
-                  <text x="42" y="129" fill="#fca5a5" font-size="12.5" font-weight="700">FAIXA CRÍTICA DE MEMÓRIA (85%)</text>
+                  <rect x="195" y="12" width="150" height="82" rx="12" fill="#0c1b4d" stroke="#f59e0b" stroke-opacity=".8"/>
+                  <text x="270" y="34" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="800">EFEITO</text>
+                  <text x="270" y="58" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">Desempenho do</text>
+                  <text x="270" y="77" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">servidor comprometido</text>
 
-                  <polygon points="38,248 110,234 185,212 260,186 335,160 400,130 468,122 500,136 500,268 38,268" fill="#00aeef" opacity="0.16"/>
-                  <polyline points="38,248 110,234 185,212 260,186 335,160 400,130 468,122 500,136" fill="none" stroke="#00aeef" stroke-width="4" stroke-linecap="round"/>
-                  <circle cx="468" cy="122" r="6" fill="#f87171" stroke="#ffffff" stroke-width="2"/>
-                  <text x="38" y="286" fill="#94a3b8" font-size="12.5">Janelas: 6h · 12h · 24h · Taxa calculada sobre série temporal ordenada</text>
+                  <path d="M345 53 H378" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#ramRiskArrow)"/>
+
+                  <rect x="378" y="12" width="150" height="82" rx="12" fill="#0c1b4d" stroke="#f87171" stroke-opacity=".85"/>
+                  <text x="453" y="34" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">IMPACTO</text>
+                  <text x="453" y="58" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">Monitoramento CFTV</text>
+                  <text x="453" y="77" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">indisponível</text>
+
+                  <!-- Transição para a solução -->
+                  <path d="M270 100 V128" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#ramRiskArrow)"/>
+                  <text x="284" y="119" fill="#bae6fd" font-size="12" font-weight="700">Solução Optikus</text>
+
+                  <!-- Solução -->
+                  <rect x="12" y="134" width="516" height="164" rx="14" fill="#091947" stroke="#00aeef" stroke-opacity=".65"/>
+                  <text x="270" y="162" text-anchor="middle" fill="#93e7ff" font-size="12" font-weight="800">MONITORAMENTO DA SAÚDE DA MEMÓRIA RAM</text>
+
+                  <circle cx="44" cy="195" r="12" fill="#00aeef"/>
+                  <text x="44" y="200" text-anchor="middle" fill="#04102e" font-size="13" font-weight="900">1</text>
+                  <text x="68" y="200" fill="#ffffff" font-size="15" font-weight="700">Acompanha o consumo em tempo real</text>
+
+                  <circle cx="44" cy="233" r="12" fill="#00aeef"/>
+                  <text x="44" y="238" text-anchor="middle" fill="#04102e" font-size="13" font-weight="900">2</text>
+                  <text x="68" y="238" fill="#ffffff" font-size="15" font-weight="700">Identifica situações de alerta e criticidade</text>
+
+                  <circle cx="44" cy="271" r="12" fill="#00aeef"/>
+                  <text x="44" y="276" text-anchor="middle" fill="#04102e" font-size="13" font-weight="900">3</text>
+                  <text x="68" y="276" fill="#ffffff" font-size="15" font-weight="700">Antecipa possíveis problemas</text>
                 </svg>
               </div>
               <div class="proj-visual-foot">
-                <span>Fluxo a seguir (DFD): <strong>psutil → Banco de Dados → Taxa p.p./h → Analista Pedro</strong></span>
+                <span>Fluxo a seguir (DFD): <strong>psutil → Banco de Dados → Dashboard + Slack → Analista Pedro</strong></span>
               </div>
             </div>
           </div>
@@ -6107,7 +6120,7 @@
       </div>
     </section>
 
-<section class="slide" data-title="05. DFD · Bruna (RAM)">
+        <section class="slide" data-title="05. DFD · Bruna (RAM)">
       <div class="diamond diamond-tr decorative" aria-hidden="true"></div>
 
       <div class="slide-content">
@@ -6136,138 +6149,131 @@
         <div class="slide-main">
           <div class="dfd-board">
             <div class="dfd-canvas">
-              <svg class="dfd-svg" viewBox="0 0 1160 440" role="img" aria-label="Diagrama de Fluxo de Dados do Dashboard de Memória RAM de Bruna Marcelino">
+              <svg class="dfd-svg" viewBox="0 0 1160 440" role="img" aria-label="Fluxo de dados do Dashboard de Memória RAM: servidores, coleta Python com psutil, MySQL, consulta e processamento, dashboard, integração com Slack e Analista Pedro">
                 <defs>
-                  <marker id="dfdArrow4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#60a5fa"/>
-                  </marker>
-                  <marker id="dfdArrowOut4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#38bdf8"/>
+                  <marker id="dfdArrow4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M1 1.5 L9 5 L1 8.5Z" fill="#60a5fa"/>
                   </marker>
                 </defs>
 
-                <!-- E1: Agente Coletor CFTV -->
+                <!-- E1 · Servidores CFTV -->
                 <g class="dfd-seq dfd-t1">
-                  <rect x="12" y="24" width="212" height="88" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
-                  <text x="24" y="44" fill="#bae6fd" font-size="10" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA</text>
-                  <text x="24" y="69" fill="#ffffff" font-size="15" font-weight="800">Agente Coletor CFTV</text>
-                  <text x="24" y="90" fill="#cbd5e1" font-size="11.2">Coleta contínua no servidor</text>
+                  <rect x="12" y="32" width="232" height="126" rx="4" fill="#071336" stroke="#93c5fd" stroke-opacity=".65"/>
+                  <text x="30" y="55" fill="#93e7ff" font-size="12" font-weight="800">ENTIDADE EXTERNA</text>
+                  <text x="30" y="82" fill="#ffffff" font-size="17" font-weight="800">Servidores CFTV</text>
+                  <text x="30" y="105" fill="#cbd5e1" font-size="13" font-weight="500">Infraestrutura de monitoramento</text>
+                  <text x="30" y="124" fill="#cbd5e1" font-size="13" font-weight="500">Utilização de memória RAM</text>
                 </g>
 
-                <!-- E1 -> P1 -->
-                <g class="dfd-seq-flow dfd-t2">
-                  <path d="M 224 68 L 304 68" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow4)"/>
-                  <rect x="228" y="35" width="72" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="264" y="50" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">% uso RAM</text>
-                </g>
-
-                <!-- P1 -->
+                <!-- P1 · Coleta Python -->
                 <g class="dfd-seq dfd-t2">
-                  <rect x="308" y="24" width="224" height="88" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="320" y="34" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="335" y="47" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P1</text>
-                  <text x="358" y="47" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">INGESTÃO RAM</text>
-                  <text x="320" y="72" fill="#ffffff" font-size="14" font-weight="800">Registrar Capturas</text>
-                  <text x="320" y="92" fill="#93e7ff" font-size="11">Armazena % RAM por leitura</text>
+                  <rect x="310" y="32" width="232" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+                  <text x="328" y="55" fill="#93e7ff" font-size="12" font-weight="800">P1 · COLETA PYTHON</text>
+                  <text x="328" y="82" fill="#ffffff" font-size="17" font-weight="800">Agente de coleta</text>
+                  <text x="328" y="105" fill="#cbd5e1" font-size="13" font-weight="500">Biblioteca psutil</text>
+                  <text x="328" y="124" fill="#cbd5e1" font-size="13" font-weight="500">% de uso da memória RAM</text>
                 </g>
 
                 <!-- P1 -> D1 -->
-                <g class="dfd-seq-flow dfd-t3">
-                  <path d="M 532 68 L 620 68" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow4)"/>
-                  <rect x="537" y="30" width="78" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="44" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">% RAM +</text><text x="576" y="56" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">data/hora</text>
+                <!-- E1 -> P1 -->
+                <g class="dfd-seq-flow dfd-t2">
+                  <path d="M244 95 H310" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="277" y="83" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Leitura</text>
                 </g>
 
-                <!-- D1: Banco de Dados -->
+                <!-- D1 · MySQL -->
                 <g class="dfd-seq dfd-t3">
-                  <path d="M 858 24 L 624 24 L 624 112 L 858 112" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
-                  <line x1="629" y1="24" x2="629" y2="112" stroke="#00aeef" stroke-width="3"/>
-                  <line x1="635" y1="24" x2="635" y2="112" stroke="#7dd3ff" stroke-width="1.5"/>
-                  <text x="646" y="45" fill="#38bdf8" font-size="9.8" font-weight="800" letter-spacing="0.06em">D1 · BANCO DE DADOS (MYSQL)</text>
-                  <text x="646" y="69" fill="#ffffff" font-size="14.2" font-weight="800">Histórico de RAM</text>
-                  <text x="646" y="90" fill="#bae6fd" font-size="11">Tabelas captura e componente</text>
-                </g>
-                <!-- D2: Banco de Dados -->
-                <g class="dfd-seq dfd-t3">
-                  <path d="M 224 204 L 12 204 L 12 292 L 224 292" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
-                  <line x1="17" y1="204" x2="17" y2="292" stroke="#00aeef" stroke-width="3"/>
-                  <line x1="23" y1="204" x2="23" y2="292" stroke="#7dd3ff" stroke-width="1.5"/>
-                  <text x="33" y="225" fill="#38bdf8" font-size="9.6" font-weight="800" letter-spacing="0.05em">D2 · BANCO DE DADOS (MYSQL)</text>
-                  <text x="33" y="249" fill="#ffffff" font-size="13.5" font-weight="800">Servidores e Limites</text>
-                  <text x="33" y="270" fill="#bae6fd" font-size="9.8">servidor · parametro_limite · alerta</text>
+                  <rect x="608" y="32" width="232" height="126" rx="4" fill="#071336" stroke="#93c5fd" stroke-opacity=".65"/>
+                  <path d="M615 32V158 M621 32V158" stroke="#00aeef" stroke-width="2"/>
+                  <text x="630" y="55" fill="#93e7ff" font-size="12" font-weight="800">D1 · MYSQL</text>
+                  <text x="630" y="82" fill="#ffffff" font-size="17" font-weight="800">Histórico de consumo</text>
+                  <text x="630" y="105" fill="#cbd5e1" font-size="13" font-weight="500">Capturas de RAM por servidor</text>
+                  <text x="630" y="124" fill="#cbd5e1" font-size="13" font-weight="500">Servidor · componente · limites</text>
                 </g>
 
-                <!-- D1 -> P2 & D2 -> P2 -->
                 <g class="dfd-seq-flow dfd-t3">
-                  <path d="M 741 112 L 741 146 L 420 146 L 420 200" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow4)"/>
-                  <rect x="455" y="135" width="250" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="580" y="150" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Uso atual, média, pico e histórico (6h–24h)</text>
-
-                  <path d="M 224 250 L 304 250" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow4)"/>
-                  <rect x="228" y="208" width="72" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="264" y="222" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Limites</text><text x="264" y="234" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">e status</text>
+                  <path d="M542 95 H608" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="575" y="83" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">INSERT</text>
                 </g>
 
-                <!-- E2 (Analista Pedro) -> P2 -->
-                <g class="dfd-seq-flow dfd-t4">
-                  <path d="M 960 176 L 502 176 L 502 200" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow4)"/>
-                  <rect x="719" y="165" width="198" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="818" y="180" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Servidor + período (6h, 12h ou 24h)</text>
-                </g>
-
-                <!-- P2 -->
+                <!-- P4 · Integração Slack -->
                 <g class="dfd-seq dfd-t4">
-                  <rect x="308" y="204" width="224" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="320" y="214" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="335" y="227" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P2</text>
-                  <text x="358" y="227" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">BACK-END REST</text>
-                  <text x="320" y="252" fill="#ffffff" font-size="14" font-weight="800">Validar &amp; Agregar Leitura</text>
-                  <text x="320" y="272" fill="#93e7ff" font-size="11">POST /dashboard-ram/dashboard</text>
+                  <rect x="906" y="32" width="232" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+                  <text x="924" y="55" fill="#93e7ff" font-size="12" font-weight="800">P4 · INTEGRAÇÃO SLACK</text>
+                  <text x="924" y="82" fill="#ffffff" font-size="17" font-weight="800">Relatórios periódicos</text>
+                  <text x="924" y="105" fill="#cbd5e1" font-size="13" font-weight="500">Consulta o histórico de RAM</text>
+                  <text x="924" y="124" fill="#cbd5e1" font-size="13" font-weight="500">Monta e encaminha o relatório</text>
+                </g>
+
+                <g class="dfd-seq-flow dfd-t4">
+                  <path d="M840 95 H906" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="873" y="83" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Dados</text>
+                </g>
+
+                <!-- D1 -> P2 -->
+                <g class="dfd-seq-flow dfd-t4">
+                  <path d="M724 158 V250" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="740" y="208" fill="#bae6fd" font-size="12" font-weight="700" text-anchor="start">SQL</text>
+                </g>
+
+                <!-- P2 · Consulta e processamento -->
+                <g class="dfd-seq dfd-t5">
+                  <rect x="608" y="250" width="232" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+                  <text x="626" y="273" fill="#93e7ff" font-size="12" font-weight="800">P2 · CONSULTA E PROCESSAMENTO</text>
+                  <text x="626" y="300" fill="#ffffff" font-size="17" font-weight="800">Back-end da aplicação</text>
+                  <text x="626" y="323" fill="#cbd5e1" font-size="13" font-weight="500">Consulta SQL · agrega leituras</text>
+                  <text x="626" y="342" fill="#cbd5e1" font-size="13" font-weight="500">Média, pico e taxa p.p./h</text>
                 </g>
 
                 <!-- P2 -> P3 -->
-                <g class="dfd-seq-flow dfd-t4">
-                  <path d="M 532 250 L 620 250" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow4)"/>
-                  <rect x="537" y="208" width="78" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="222" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Histórico</text><text x="576" y="234" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">+ frota</text>
-                </g>
-
-                <!-- P3 -->
-                <g class="dfd-seq dfd-t4">
-                  <rect x="624" y="204" width="234" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="636" y="214" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="651" y="227" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P3</text>
-                  <text x="674" y="227" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">ANÁLISE FRONT-END</text>
-                  <text x="636" y="252" fill="#ffffff" font-size="14" font-weight="800">Projetar Taxa &amp; Diagnóstico</text>
-                  <text x="636" y="272" fill="#93e7ff" font-size="11">p.p./h · Chart.js · RAM_bruna.html</text>
-                </g>
-
-                <!-- P3 -> E2 & P3 -> P4 -->
                 <g class="dfd-seq-flow dfd-t5">
-                  <path d="M 858 222 L 956 222" stroke="#00aeef" stroke-width="2.4" fill="none" marker-end="url(#dfdArrowOut4)"/>
-                  <rect x="863" y="206" width="90" height="32" rx="7" fill="#0a2763" stroke="#00aeef"/><text x="908" y="220" text-anchor="middle" fill="#e0f7ff" font-size="9.8" font-weight="700">KPIs, p.p./h</text><text x="908" y="232" text-anchor="middle" fill="#e0f7ff" font-size="9.8" font-weight="700">e gráfico</text>
-
-                  <path d="M 716 296 L 716 370 L 956 370" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow4)"/>
-                  <rect x="740" y="359" width="192" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="836" y="374" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Diagnóstico + gráfico Base64</text>
+                  <path d="M608 313 H542" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="575" y="301" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">JSON</text>
                 </g>
 
-                <!-- P4 -->
+                <!-- P3 · Dashboard -->
                 <g class="dfd-seq dfd-t5">
-                  <rect x="960" y="324" width="184" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="972" y="334" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="987" y="347" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P4</text>
-                  <text x="1010" y="347" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">EXPORTAÇÃO</text>
-                  <text x="972" y="372" fill="#ffffff" font-size="13.5" font-weight="800">Gerar Relatório RAM</text>
-                  <text x="972" y="392" fill="#93e7ff" font-size="11">Impressão / PDF (window.print)</text>
+                  <rect x="310" y="250" width="232" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+                  <text x="328" y="273" fill="#93e7ff" font-size="12" font-weight="800">P3 · VISUALIZAÇÃO</text>
+                  <text x="328" y="300" fill="#ffffff" font-size="17" font-weight="800">Dashboard de RAM</text>
+                  <text x="328" y="323" fill="#cbd5e1" font-size="13" font-weight="500">RAM_bruna.html</text>
+                  <text x="328" y="342" fill="#cbd5e1" font-size="13" font-weight="500">Indicadores e gráficos · Chart.js</text>
                 </g>
 
-                <!-- P4 -> E2 -->
+                <!-- P3 -> E2 -->
                 <g class="dfd-seq-flow dfd-t6">
-                  <path d="M 1052 324 L 1052 246" stroke="#00aeef" stroke-width="2.4" fill="none" marker-end="url(#dfdArrowOut4)"/>
-                  <rect x="978" y="274" width="148" height="22" rx="6" fill="#0a2763" stroke="#00aeef"/><text x="1052" y="289" text-anchor="middle" fill="#e0f7ff" font-size="10" font-weight="700">Relatório de RAM (PDF)</text>
+                  <path d="M310 313 H244" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="277" y="301" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Indicadores</text>
                 </g>
 
-                <!-- E2: Analista Pedro -->
+                <!-- E2 · Analista Pedro -->
                 <g class="dfd-seq dfd-t6">
-                  <rect x="960" y="136" width="184" height="106" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
-                  <text x="972" y="156" fill="#bae6fd" font-size="10" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA</text>
-                  <text x="972" y="182" fill="#ffffff" font-size="15.5" font-weight="800">Analista Pedro</text>
-                  <text x="972" y="203" fill="#cbd5e1" font-size="11.2">Analista de Infraestrutura</text>
-                  <text x="972" y="220" fill="#cbd5e1" font-size="11.2">Monitora RAM e emite PDF</text>
+                  <rect x="12" y="250" width="232" height="126" rx="4" fill="#071336" stroke="#93c5fd" stroke-opacity=".65"/>
+                  <text x="30" y="273" fill="#93e7ff" font-size="12" font-weight="800">ENTIDADE EXTERNA</text>
+                  <text x="30" y="300" fill="#ffffff" font-size="17" font-weight="800">Analista Pedro</text>
+                  <text x="30" y="323" fill="#cbd5e1" font-size="13" font-weight="500">Seleciona servidor e período</text>
+                  <text x="30" y="342" fill="#cbd5e1" font-size="13" font-weight="500">Acompanha a infraestrutura</text>
+                </g>
+
+                <!-- P4 -> E3 (Slack) -->
+                <g class="dfd-seq-flow dfd-t5">
+                  <path d="M1022 158 V250" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="1038" y="208" fill="#bae6fd" font-size="12" font-weight="700" text-anchor="start">Relatório</text>
+                </g>
+
+                <!-- E3 · Slack -->
+                <g class="dfd-seq dfd-t6">
+                  <rect x="906" y="250" width="232" height="126" rx="4" fill="#071336" stroke="#93c5fd" stroke-opacity=".65"/>
+                  <text x="924" y="273" fill="#93e7ff" font-size="12" font-weight="800">ENTIDADE EXTERNA · SAÍDA</text>
+                  <text x="924" y="300" fill="#ffffff" font-size="17" font-weight="800">Slack</text>
+                  <text x="924" y="323" fill="#cbd5e1" font-size="13" font-weight="500">Recebe relatórios periódicos</text>
+                  <text x="924" y="342" fill="#cbd5e1" font-size="13" font-weight="500">Acesso fora da dashboard</text>
+                </g>
+
+                <!-- E3 -> E2 (analista recebe no Slack) -->
+                <g class="dfd-seq-flow dfd-t6">
+                  <path d="M1022 376 V414 H128 V376" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow4)"/>
+                  <text x="575" y="405" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Relatórios periódicos de infraestrutura (via Slack)</text>
                 </g>
               </svg>
             </div>
@@ -6276,7 +6282,7 @@
               <div class="dfd-legend-items">
                 <span class="dfd-leg-item"><span class="dfd-glyph-entity"></span> Entidade Externa</span>
                 <span class="dfd-leg-item"><span class="dfd-glyph-process"></span> Processo (P1–P4)</span>
-                <span class="dfd-leg-item"><span class="dfd-glyph-store"></span> Banco de Dados (D1–D2)</span>
+                <span class="dfd-leg-item"><span class="dfd-glyph-store"></span> Banco de Dados (D1)</span>
                 <span class="dfd-leg-item"><span class="dfd-glyph-flow"></span> Fluxo de Dados</span>
               </div>
               <button type="button" class="dfd-replay-btn" data-dfd-replay>↻ Reproduzir fluxo</button>
