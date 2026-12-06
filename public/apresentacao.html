@@ -5627,7 +5627,7 @@
                   <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>O que é &amp; Problema</span>
                   <span class="pill-tag pill-blue">Continuidade</span>
                 </div>
-                <p class="proj-pillar-text">Monitor de continuidade de enlace que traduz <strong>microquedas, jitter e perda de pacotes</strong> em tempo real de vídeo comprometido, expondo lacunas silenciosas no stream.</p>
+                <p class="proj-pillar-text">Painel que estima o <strong>impacto das instabilidades de rede na transmissão de vídeo</strong>, identificando períodos de potencial comprometimento no CFTV.</p>
               </article>
 
               <article class="proj-pillar-card reveal d-2">
@@ -5635,9 +5635,9 @@
                   <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>Para que serve &amp; Como funciona</span>
                 </div>
                 <ul class="proj-feat-list">
-                  <li>Agente Java mede janelas de 60s e calcula exatamente os Segundos Perdidos na rede IP.</li>
+                  <li>Transforma a taxa de perda de pacotes em segundos estimados de transmissão comprometida, por janela de 60s.</li>
                   <li>Consolida o Índice de Continuidade da Rede (ICR %) nas janelas de 1h, 6h e 24h.</li>
-                  <li>Classifica cada ocorrência via faixas ativas e destaca os 10 últimos alertas graves.</li>
+                  <li>Classifica as janelas por criticidade e evidencia as ocorrências mais relevantes.</li>
                 </ul>
               </article>
 
@@ -5652,7 +5652,7 @@
                   </div>
                   <div class="proj-persona-copy">
                     <strong>Analista Pedro</strong>
-                    <span>Alterna períodos de 1h, 6h e 24h em <code>dashboard-rede.html</code> para localizar switches, links ou horários exatos de queda de frames.</span>
+                    <span>Seleciona servidores e períodos para dimensionar impactos, identificar instabilidades e priorizar investigações.</span>
                   </div>
                 </div>
               </article>
@@ -5660,40 +5660,37 @@
 
             <div class="proj-visual-panel reveal d-2">
               <div class="proj-visual-head">
-                <span class="proj-visual-title">Prévia Conceitual · Continuidade por Janelas de 60s</span>
-                <span class="pill-tag pill-cyan"><code>dashboard-rede.html</code></span>
+                <span class="proj-visual-title">Da perda de pacotes à continuidade da transmissão</span>
+                <span class="pill-tag pill-cyan"><code>overview-analista.html</code></span>
               </div>
               <div class="proj-illus-wrap">
-                <svg class="proj-illus-svg" viewBox="0 0 540 310" role="img" aria-label="Ilustração do Índice de Continuidade de Rede ICR e segundos perdidos">
-                  <rect x="12" y="12" width="188" height="172" rx="14" fill="#0c1b4d" stroke="#00aeef" stroke-opacity="0.5"/>
-                  <text x="106" y="36" text-anchor="middle" fill="#93e7ff" font-size="12.4" font-weight="800">ÍNDICE ICR (6H)</text>
-                  <circle cx="106" cy="108" r="50" fill="none" stroke="#1e3a8a" stroke-width="12"/>
-                  <circle cx="106" cy="108" r="50" fill="none" stroke="#00aeef" stroke-width="12" stroke-dasharray="296 314" transform="rotate(-90 106 108)"/>
-                  <text x="106" y="114" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900">98,4%</text>
-                  <text x="106" y="170" text-anchor="middle" fill="#cbd5e1" font-size="12.2">Meta mínima: 99,0%</text>
-
-                  <rect x="212" y="12" width="316" height="172" rx="14" fill="#071336" stroke="#2563eb" stroke-opacity="0.45"/>
-                  <text x="228" y="36" fill="#93e7ff" font-size="12.4" font-weight="800">SEGUNDOS PERDIDOS POR MINUTO</text>
-                  <rect x="234" y="126" width="22" height="32" rx="4" fill="#3b82f6"/>
-                  <rect x="266" y="138" width="22" height="20" rx="4" fill="#3b82f6"/>
-                  <rect x="298" y="68" width="22" height="90" rx="4" fill="#f87171"/>
-                  <rect x="330" y="114" width="22" height="44" rx="4" fill="#60a5fa"/>
-                  <rect x="362" y="84" width="22" height="74" rx="4" fill="#f59e0b"/>
-                  <rect x="394" y="136" width="22" height="22" rx="4" fill="#3b82f6"/>
-                  <rect x="426" y="142" width="22" height="16" rx="4" fill="#3b82f6"/>
-                  <rect x="458" y="98" width="22" height="60" rx="4" fill="#00aeef"/>
-                  <text x="298" y="60" fill="#fca5a5" font-size="12" font-weight="800">4,2s</text>
-                  <text x="224" y="175" fill="#94a3b8" font-size="11.8">Coleta contínua Java · Ciclos de 60s · 1h / 6h / 24h</text>
-
-                  <rect x="12" y="196" width="516" height="102" rx="14" fill="#091947" stroke="#3b82f6" stroke-opacity="0.4"/>
-                  <text x="28" y="220" fill="#7ee3ff" font-size="12.4" font-weight="800">ÚLTIMOS ALERTAS GRAVES DETECTADOS</text>
-                  <text x="28" y="246" fill="#ffffff" font-size="13" font-weight="700">14:20 · CRÍTICO · 4,2s perdidos em srv-optikus-gw-01</text>
-                  <text x="28" y="268" fill="#cbd5e1" font-size="12.5">14:06 · ALTO · Jitter elevado (32 ms) com queda momentânea de fluxo</text>
-                  <text x="28" y="289" fill="#93c5fd" font-size="11.8">Classificação automática via tabela parametro_limite (BAIXO → CRÍTICO)</text>
-                </svg>
+                <svg class="proj-illus-svg" viewBox="0 0 540 390" role="img" aria-label="Modelo probabilístico e cálculo do ICR">
+<rect x="12" y="8" width="168" height="62" rx="12" fill="#0c1b4d" stroke="#2563eb" stroke-opacity=".65"/>
+<text x="96" y="33" fill="#ffffff" font-size="20" font-weight="800" text-anchor="middle">28 FPS</text>
+<text x="96" y="53" fill="#93e7ff" font-size="12" font-weight="600" text-anchor="middle">Taxa de quadros</text>
+<rect x="186" y="8" width="168" height="62" rx="12" fill="#0c1b4d" stroke="#2563eb" stroke-opacity=".65"/>
+<text x="270" y="33" fill="#ffffff" font-size="20" font-weight="800" text-anchor="middle">6 Mbps</text>
+<text x="270" y="53" fill="#93e7ff" font-size="12" font-weight="600" text-anchor="middle">Bitrate</text>
+<rect x="360" y="8" width="168" height="62" rx="12" fill="#0c1b4d" stroke="#2563eb" stroke-opacity=".65"/>
+<text x="444" y="33" fill="#ffffff" font-size="20" font-weight="800" text-anchor="middle">1.400 B</text>
+<text x="444" y="53" fill="#93e7ff" font-size="12" font-weight="600" text-anchor="middle">Tamanho do pacote</text>
+<text x="270" y="93" fill="#00aeef" font-size="20" font-weight="800" text-anchor="middle">↓</text>
+<text x="270" y="116" fill="#ffffff" font-size="18" font-weight="800" text-anchor="middle">≈ 20 pacotes por frame</text>
+<rect x="12" y="132" width="516" height="103" rx="12" fill="#0c1b4d" stroke="#2563eb" stroke-opacity=".65"/>
+<text x="28" y="154" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">JAVA · MODELO PROBABILÍSTICO</text>
+<text x="270" y="183" fill="#ffffff" font-size="25" font-weight="800" text-anchor="middle">T = 60 × [1 − (1 − p)²⁰]</text>
+<text x="28" y="207" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">p = taxa de perda de pacotes (fração)</text>
+<text x="28" y="224" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">T = segundos estimados perdidos por janela</text>
+<rect x="12" y="246" width="516" height="103" rx="12" fill="#091947" stroke="#00aeef" stroke-opacity=".65"/>
+<text x="28" y="268" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">BACKEND · ÍNDICE DE CONTINUIDADE (ICR)</text>
+<text x="270" y="297" fill="#ffffff" font-size="23" font-weight="800" text-anchor="middle">ICR = (1 − ΣT / (60 × N)) × 100</text>
+<text x="28" y="321" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">N = número de janelas efetivamente monitoradas</text>
+<text x="28" y="338" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">ΣT = soma dos segundos estimados perdidos</text>
+<text x="270" y="373" fill="#93c5fd" font-size="12" font-weight="600" text-anchor="middle">Estimativa de impacto, não medição direta do vídeo.</text>
+</svg>
               </div>
               <div class="proj-visual-foot">
-                <span>Fluxo a seguir (DFD): <strong>Coletor Java (60s) → MySQL → Cálculo ICR → Analista Pedro</strong></span>
+                <span>Fluxo a seguir (DFD): <strong>Java → MySQL → Node.js → Analista Pedro</strong></span>
               </div>
             </div>
           </div>
@@ -5714,7 +5711,7 @@
           <div class="slide-title-group reveal d-1">
             <span class="slide-kicker">05 · Diagrama de Fluxo de Dados · 3 de 6</span>
             <h2 class="slide-title">MONITORAMENTO DE REDE (ICR)</h2>
-            <p class="dfd-context-line">Calcula o Índice de Continuidade da Rede (ICR) e os segundos perdidos de transmissão de vídeo (1h, 6h ou 24h), destacando severidades e ocorrências.</p>
+            <p class="dfd-context-line">Da coleta ICMP à análise de continuidade: consolidação por minuto, persistência, consulta e visualização.</p>
           </div>
           <div class="dfd-header-right reveal d-1">
             <div class="dfd-owner-chip">
@@ -5735,144 +5732,89 @@
         <div class="slide-main">
           <div class="dfd-board">
             <div class="dfd-canvas">
-              <svg class="dfd-svg" viewBox="0 0 1160 440" role="img" aria-label="Diagrama de Fluxo de Dados do Monitoramento de Rede de Giulia Bortoletto">
-                <defs>
-                  <marker id="dfdArrow3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#60a5fa"/>
-                  </marker>
-                  <marker id="dfdArrowOut3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#38bdf8"/>
-                  </marker>
-                </defs>
-
-                <!-- E1: Coletor de Rede (Java) -->
-                <g class="dfd-seq dfd-t1">
-                  <rect x="12" y="24" width="212" height="88" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
-                  <text x="24" y="44" fill="#bae6fd" font-size="10" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA</text>
-                  <text x="24" y="69" fill="#ffffff" font-size="15" font-weight="800">Coletor de Rede (Java)</text>
-                  <text x="24" y="90" fill="#cbd5e1" font-size="11.2">Janelas de 60s nos servidores</text>
-                </g>
-
-                <!-- E1 -> P1 -->
-                <g class="dfd-seq-flow dfd-t2">
-                  <path d="M 224 68 L 304 68" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow3)"/>
-                  <rect x="226" y="30" width="76" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="264" y="44" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Segundos</text><text x="264" y="56" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">perd. (60s)</text>
-                </g>
-
-                <!-- P1 -->
-                <g class="dfd-seq dfd-t2">
-                  <rect x="308" y="24" width="224" height="88" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="320" y="34" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="335" y="47" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P1</text>
-                  <text x="358" y="47" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">INGESTÃO REDE</text>
-                  <text x="320" y="72" fill="#ffffff" font-size="14" font-weight="800">Registrar Perdas de Vídeo</text>
-                  <text x="320" y="92" fill="#93e7ff" font-size="11">Associa faixa BAIXO–CRITICO</text>
-                </g>
-
-                <!-- P1 -> D1 -->
-                <g class="dfd-seq-flow dfd-t3">
-                  <path d="M 532 68 L 620 68" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow3)"/>
-                  <rect x="537" y="30" width="78" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="44" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Perda +</text><text x="576" y="56" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">data/hora</text>
-                </g>
-
-                <!-- D1: Banco de Dados -->
-                <g class="dfd-seq dfd-t3">
-                  <path d="M 858 24 L 624 24 L 624 112 L 858 112" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
-                  <line x1="629" y1="24" x2="629" y2="112" stroke="#00aeef" stroke-width="3"/>
-                  <line x1="635" y1="24" x2="635" y2="112" stroke="#7dd3ff" stroke-width="1.5"/>
-                  <text x="646" y="45" fill="#38bdf8" font-size="9.8" font-weight="800" letter-spacing="0.06em">D1 · BANCO DE DADOS (MYSQL)</text>
-                  <text x="646" y="69" fill="#ffffff" font-size="14.2" font-weight="800">Histórico de Perdas</text>
-                  <text x="646" y="90" fill="#bae6fd" font-size="11">Tabela captura · Segundos Perdidos</text>
-                </g>
-                <!-- D2: Banco de Dados -->
-                <g class="dfd-seq dfd-t3">
-                  <path d="M 224 204 L 12 204 L 12 292 L 224 292" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
-                  <line x1="17" y1="204" x2="17" y2="292" stroke="#00aeef" stroke-width="3"/>
-                  <line x1="23" y1="204" x2="23" y2="292" stroke="#7dd3ff" stroke-width="1.5"/>
-                  <text x="33" y="225" fill="#38bdf8" font-size="9.6" font-weight="800" letter-spacing="0.05em">D2 · BANCO DE DADOS (MYSQL)</text>
-                  <text x="33" y="249" fill="#ffffff" font-size="13.5" font-weight="800">Servidores e Limites</text>
-                  <text x="33" y="270" fill="#bae6fd" font-size="9.8">servidor · componente · parametro_limite</text>
-                </g>
-
-                <!-- D2 -> P2 & D1 -> P3 -->
-                <g class="dfd-seq-flow dfd-t3">
-                  <path d="M 224 250 L 304 250" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow3)"/>
-                  <rect x="226" y="208" width="76" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="264" y="222" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Servidores</text><text x="264" y="234" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">+ faixas</text>
-
-                  <path d="M 741 112 L 741 200" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow3)"/>
-                  <rect x="616" y="145" width="250" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="741" y="160" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Perdas por horário + 10 últimos alertas graves</text>
-                </g>
-
-                <!-- E2 (Analista Pedro) -> P2 (clean bottom corridor y=370) -->
-                <g class="dfd-seq-flow dfd-t4">
-                  <path d="M 960 370 L 420 370 L 420 300" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow3)"/>
-                  <rect x="583" y="359" width="214" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="690" y="374" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Servidor + período (1h, 6h ou 24h)</text>
-                </g>
-
-                <!-- P2 -->
-                <g class="dfd-seq dfd-t4">
-                  <rect x="308" y="204" width="224" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="320" y="214" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="335" y="227" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P2</text>
-                  <text x="358" y="227" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">CONTROLLER REDE</text>
-                  <text x="320" y="252" fill="#ffffff" font-size="14" font-weight="800">Validar Empresa &amp; Janela</text>
-                  <text x="320" y="272" fill="#93e7ff" font-size="11">/servidores/listar · redeController</text>
-                </g>
-
-                <!-- P2 -> P3 -->
-                <g class="dfd-seq-flow dfd-t4">
-                  <path d="M 532 250 L 620 250" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow3)"/>
-                  <rect x="537" y="208" width="78" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="222" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Filtro</text><text x="576" y="234" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">validado</text>
-                </g>
-
-                <!-- P3 -->
-                <g class="dfd-seq dfd-t4">
-                  <rect x="624" y="204" width="234" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="636" y="214" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="651" y="227" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P3</text>
-                  <text x="674" y="227" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">MODEL &amp; CÁLCULO</text>
-                  <text x="636" y="252" fill="#ffffff" font-size="14" font-weight="800">Calcular ICR &amp; Distribuição</text>
-                  <text x="636" y="272" fill="#93e7ff" font-size="11">POST /rede/dashboard · redeModel</text>
-                </g>
-
-                <!-- P3 -> P4 -->
-                <g class="dfd-seq-flow dfd-t5">
-                  <path d="M 858 228 L 956 228" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow3)"/>
-                  <rect x="864" y="186" width="88" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="908" y="200" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">ICR % +</text><text x="908" y="212" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">severidades</text>
-                </g>
-
-                <!-- P4 -->
-                <g class="dfd-seq dfd-t5">
-                  <rect x="960" y="156" width="184" height="96" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="972" y="166" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="987" y="179" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P4</text>
-                  <text x="1010" y="179" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">VISUALIZAÇÃO</text>
-                  <text x="972" y="206" fill="#ffffff" font-size="13.5" font-weight="800">Exibir Painel de Rede</text>
-                  <text x="972" y="226" fill="#93e7ff" font-size="11">dashboard-rede.html · Chart.js</text>
-                </g>
-
-                <!-- P4 -> E2 -->
-                <g class="dfd-seq-flow dfd-t6">
-                  <path d="M 1052 252 L 1052 316" stroke="#00aeef" stroke-width="2.4" fill="none" marker-end="url(#dfdArrowOut3)"/>
-                  <rect x="969" y="273" width="166" height="22" rx="6" fill="#0a2763" stroke="#00aeef"/><text x="1052" y="288" text-anchor="middle" fill="#e0f7ff" font-size="10" font-weight="700">ICR %, gráficos e ocorrências</text>
-                </g>
-
-                <!-- E2: Analista Pedro -->
-                <g class="dfd-seq dfd-t6">
-                  <rect x="960" y="320" width="184" height="98" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
-                  <text x="972" y="340" fill="#bae6fd" font-size="10" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA</text>
-                  <text x="972" y="365" fill="#ffffff" font-size="15.5" font-weight="800">Analista Pedro</text>
-                  <text x="972" y="386" fill="#cbd5e1" font-size="11.2">Analista de Infraestrutura</text>
-                  <text x="972" y="403" fill="#cbd5e1" font-size="11.2">Diagnostica quedas de vídeo</text>
-                </g>
-              </svg>
+              <svg class="dfd-svg" viewBox="0 0 1160 440" role="img" aria-label="Fluxo de dados do monitoramento de rede">
+<defs>
+<marker id="dfdArrow3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M1 1.5 L9 5 L1 8.5Z" fill="#60a5fa"/>
+</marker>
+</defs>
+<g class="dfd-seq dfd-t1">
+<rect x="20" y="32" width="300" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+<text x="42" y="55" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">P1 · COLETA JAVA</text>
+<text x="42" y="82" fill="#ffffff" font-size="17" font-weight="800" text-anchor="start">Agente de monitoramento</text>
+<text x="42" y="105" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">ICMP / Ping · Windows e Linux</text>
+<text x="42" y="124" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Latência, jitter e perda de pacotes</text>
+</g>
+<g class="dfd-seq dfd-t2">
+<rect x="430" y="32" width="300" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+<text x="452" y="55" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">P2 · PROCESSAMENTO JAVA</text>
+<text x="452" y="82" fill="#ffffff" font-size="17" font-weight="800" text-anchor="start">Modelo e consolidação</text>
+<text x="452" y="105" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Taxa de perda → segundos estimados</text>
+<text x="452" y="124" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Janelas de 60s · criticidade</text>
+</g>
+<g class="dfd-seq dfd-t3">
+<rect x="840" y="32" width="300" height="126" rx="4" fill="#071336" stroke="#93c5fd" stroke-opacity=".65"/>
+<path d="M847 32V158 M853 32V158" stroke="#00aeef" stroke-width="2"/>
+<text x="862" y="55" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">D1 · MYSQL</text>
+<text x="862" y="82" fill="#ffffff" font-size="17" font-weight="800" text-anchor="start">Capturas e parâmetros</text>
+<text x="862" y="105" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Histórico das métricas de rede</text>
+<text x="862" y="124" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Servidor · componente · limites</text>
+</g>
+<g class="dfd-seq dfd-t4">
+<rect x="840" y="250" width="300" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+<text x="862" y="273" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">P3 · NODE.JS / EXPRESS</text>
+<text x="862" y="300" fill="#ffffff" font-size="17" font-weight="800" text-anchor="start">Consulta e indicadores</text>
+<text x="862" y="323" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Controller + Model · SQL</text>
+<text x="862" y="342" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">ICR, perdas e distribuição</text>
+</g>
+<g class="dfd-seq dfd-t5">
+<rect x="430" y="250" width="300" height="126" rx="16" fill="#0d2e8a" stroke="#3b82f6" stroke-opacity=".65"/>
+<text x="452" y="273" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">P4 · VISUALIZAÇÃO</text>
+<text x="452" y="300" fill="#ffffff" font-size="17" font-weight="800" text-anchor="start">Dashboard de rede</text>
+<text x="452" y="323" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">overview-analista.html</text>
+<text x="452" y="342" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">JavaScript · Chart.js</text>
+</g>
+<g class="dfd-seq dfd-t6">
+<rect x="20" y="250" width="300" height="126" rx="4" fill="#071336" stroke="#93c5fd" stroke-opacity=".65"/>
+<text x="42" y="273" fill="#93e7ff" font-size="12" font-weight="800" text-anchor="start">ENTIDADE EXTERNA</text>
+<text x="42" y="300" fill="#ffffff" font-size="17" font-weight="800" text-anchor="start">Analista Pedro</text>
+<text x="42" y="323" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Seleciona servidor e período</text>
+<text x="42" y="342" fill="#cbd5e1" font-size="13" font-weight="500" text-anchor="start">Prioriza investigações técnicas</text>
+</g>
+<g class="dfd-seq-flow dfd-t2">
+<path d="M320 95 H430" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow3)"/>
+<text x="375" y="83" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Métricas</text>
+</g>
+<g class="dfd-seq-flow dfd-t3">
+<path d="M730 95 H840" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow3)"/>
+<text x="785" y="83" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Spring JDBC</text>
+</g>
+<g class="dfd-seq-flow dfd-t4">
+<path d="M990 158 V250" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow3)"/>
+<text x="990" y="201" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">
+</text>
+</g>
+<text x="1004" y="207" fill="#bae6fd" font-size="12" font-weight="700" text-anchor="start">SQL</text>
+<g class="dfd-seq-flow dfd-t5">
+<path d="M840 313 H730" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow3)"/>
+<text x="785" y="301" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">JSON</text>
+</g>
+<g class="dfd-seq-flow dfd-t6">
+<path d="M430 313 H320" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow3)"/>
+<text x="375" y="301" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Indicadores</text>
+</g>
+<g class="dfd-seq-flow dfd-t6">
+<path d="M170 376 V414 H990 V376" stroke="#60a5fa" stroke-width="2.4" fill="none" marker-end="url(#dfdArrow3)"/>
+<text x="580" y="405" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">Servidor + período · POST /rede/dashboard (via interface)</text>
+</g>
+</svg>
             </div>
 
             <div class="dfd-legend-bar">
               <div class="dfd-legend-items">
                 <span class="dfd-leg-item"><span class="dfd-glyph-entity"></span> Entidade Externa</span>
                 <span class="dfd-leg-item"><span class="dfd-glyph-process"></span> Processo (P1–P4)</span>
-                <span class="dfd-leg-item"><span class="dfd-glyph-store"></span> Banco de Dados (D1–D2)</span>
+                <span class="dfd-leg-item"><span class="dfd-glyph-store"></span> Banco de Dados (D1)</span>
                 <span class="dfd-leg-item"><span class="dfd-glyph-flow"></span> Fluxo de Dados</span>
               </div>
               <button type="button" class="dfd-replay-btn" data-dfd-replay>↻ Reproduzir fluxo</button>
@@ -5882,7 +5824,7 @@
 
         <footer class="slide-footer">
           <span class="section-num" data-morph="footer-num" data-morph-mode="translate">05.</span>
-          <span class="footer-meta">dashboard-rede.html · POST /rede/dashboard · redeModel.js · REDE (Segundos Perdidos)</span>
+          <span class="footer-meta">overview-analista.html · POST /rede/dashboard · redeModel.js · REDE (Segundos Perdidos)</span>
         </footer>
       </div>
     </section>
