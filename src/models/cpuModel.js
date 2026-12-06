@@ -480,7 +480,7 @@ function listarServidores(empresa) {
         WHERE c_nuc.id_servidor = servidor.id
           AND c_nuc.status = 'ATIVO'
           AND tc_nuc.nome = 'CPU_DETALHADA'
-          AND c_nuc.nome LIKE 'Núcleo C%'
+          AND c_nuc.nome LIKE 'N%cleo C%'
       ) AS qtd_nucleos_componentes,
       EXISTS (
         SELECT 1

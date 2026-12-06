@@ -220,9 +220,11 @@
 
       function obterMetricaRede(servidor, nome) {
         if (!servidor) return null;
+        var alvo = normalizarTexto(nome);
         return servidor.metricas.find(function (metrica) {
-          return normalizarTexto(metrica.tipo) === "REDE"
-            && normalizarTexto(metrica.nome) === normalizarTexto(nome);
+          if (normalizarTexto(metrica.tipo) !== "REDE") return false;
+          var atual = normalizarTexto(metrica.nome);
+          return atual === alvo || (alvo === "LATENCIA" && atual.indexOf("LAT") === 0 && atual.slice(-4) === "NCIA");
         }) || null;
       }
 

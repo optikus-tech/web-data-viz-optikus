@@ -1,5 +1,9 @@
+-- Força UTF-8 na sessão: sem isso, rodar o script por um cliente latin1
+-- (ex.: mysql no terminal da instância) grava "Latência" como "LatÃªncia".
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS optikus;
-CREATE DATABASE IF NOT EXISTS optikus;
+CREATE DATABASE IF NOT EXISTS optikus CHARACTER SET utf8mb4;
 USE optikus;
 
 -- 1. Localidade
@@ -755,6 +759,70 @@ JOIN (
 ) f ON f.nome = c.nome
 JOIN alerta a ON a.nivel = f.crit
 WHERE NOT EXISTS (SELECT 1 FROM parametro_limite p WHERE p.id_componente = c.id);
+
+-- 3b. Leituras iniciais de rede (Latência, Jitter, Perda de Pacotes, Segundos Perdidos)
+-- para os servidores do seed; em produção, o coletor insere novas capturas.
+INSERT INTO captura (valor, id_componente, parametroId, criado_em)
+SELECT leituras.valor, c.id, pl.id, leituras.criado_em
+FROM (
+    SELECT
+        base.hostname,
+        base.componente,
+        ROUND(GREATEST(0.001, base.valor_base * periodo.fator), 3) AS valor,
+        periodo.criado_em
+    FROM (
+        SELECT 'srv-optikus-storage-01' AS hostname, 'Latência' AS componente, 24.500 AS valor_base
+        UNION ALL SELECT 'srv-optikus-storage-01', 'Jitter', 3.200
+        UNION ALL SELECT 'srv-optikus-storage-01', 'Perda de Pacotes', 0.050
+        UNION ALL SELECT 'srv-optikus-storage-01', 'Segundos Perdidos', 0.010
+        UNION ALL SELECT 'srv-optikus-ia-01', 'Latência', 42.800
+        UNION ALL SELECT 'srv-optikus-ia-01', 'Jitter', 5.400
+        UNION ALL SELECT 'srv-optikus-ia-01', 'Perda de Pacotes', 0.100
+        UNION ALL SELECT 'srv-optikus-ia-01', 'Segundos Perdidos', 0.020
+        UNION ALL SELECT 'srv-optikus-nvr-01', 'Latência', 185.000
+        UNION ALL SELECT 'srv-optikus-nvr-01', 'Jitter', 14.500
+        UNION ALL SELECT 'srv-optikus-nvr-01', 'Perda de Pacotes', 0.400
+        UNION ALL SELECT 'srv-optikus-nvr-01', 'Segundos Perdidos', 0.180
+        UNION ALL SELECT 'srv-optikus-stream-01', 'Latência', 68.300
+        UNION ALL SELECT 'srv-optikus-stream-01', 'Jitter', 7.800
+        UNION ALL SELECT 'srv-optikus-stream-01', 'Perda de Pacotes', 0.200
+        UNION ALL SELECT 'srv-optikus-stream-01', 'Segundos Perdidos', 0.030
+        UNION ALL SELECT 'srv-optikus-ia-02', 'Latência', 51.200
+        UNION ALL SELECT 'srv-optikus-ia-02', 'Jitter', 6.100
+        UNION ALL SELECT 'srv-optikus-ia-02', 'Perda de Pacotes', 0.120
+        UNION ALL SELECT 'srv-optikus-ia-02', 'Segundos Perdidos', 0.025
+        UNION ALL SELECT 'srv-optikus-nvr-02', 'Latência', 320.000
+        UNION ALL SELECT 'srv-optikus-nvr-02', 'Jitter', 35.000
+        UNION ALL SELECT 'srv-optikus-nvr-02', 'Perda de Pacotes', 1.500
+        UNION ALL SELECT 'srv-optikus-nvr-02', 'Segundos Perdidos', 1.200
+    ) base
+    CROSS JOIN (
+        SELECT 0.90 AS fator, DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 DAY) AS criado_em
+        UNION ALL SELECT 0.85, DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 5 HOUR)
+        UNION ALL SELECT 0.92, DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 4 HOUR)
+        UNION ALL SELECT 1.05, DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 3 HOUR)
+        UNION ALL SELECT 0.96, DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 2 HOUR)
+        UNION ALL SELECT 1.08, DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 HOUR)
+        UNION ALL SELECT 1.00, CURRENT_TIMESTAMP
+    ) periodo
+) leituras
+JOIN servidor s ON s.hostname = leituras.hostname
+JOIN componente c ON c.id_servidor = s.id AND c.status = 'ATIVO' AND c.nome = leituras.componente
+JOIN tipo_componente tc ON tc.id = c.id_tipo AND tc.nome = 'REDE'
+JOIN parametro_limite pl
+  ON pl.id_componente = c.id
+  AND pl.ativo = 1
+  AND leituras.valor BETWEEN pl.valor_minimo AND pl.valor_maximo
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM captura existente
+    WHERE existente.id_componente = c.id
+      AND existente.criado_em >= DATE_FORMAT(leituras.criado_em, '%Y-%m-%d %H:00:00')
+      AND existente.criado_em < DATE_ADD(
+          DATE_FORMAT(leituras.criado_em, '%Y-%m-%d %H:00:00'),
+          INTERVAL 1 HOUR
+      )
+);
 
 -- 4. Servidores novos: já nascem com os 4 componentes e os limites
 DROP TRIGGER IF EXISTS trg_servidor_componentes_rede;
