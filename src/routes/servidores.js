@@ -34,6 +34,10 @@ router.post("/simulador/perfil/salvar", function (req, res) {
     servidorController.salvarPerfilCapacidadeServidor(req, res);
 });
 
+router.post("/simulador/relatorio-slack", function (req, res) {
+    servidorController.enviarRelatorioSimuladorSlack(req, res);
+});
+
 router.post("/localidades", function (req, res) {
     servidorController.listarLocalidades(req, res);
 });

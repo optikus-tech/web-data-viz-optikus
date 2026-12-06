@@ -1,6 +1,9 @@
 var net = require("net");
 var servidorModel = require("../models/servidorModel");
 
+var RELATORIO_ESTRESSE_URL = process.env.RELATORIO_ESTRESSE_URL || "http://localhost:5051/relatorio-estresse";
+var RELATORIO_ESTRESSE_TIMEOUT_MS = 60000;
+
 var responsabilidadesPermitidas = [
   "Armazenamento",
   "Processamento de IA",
@@ -492,6 +495,76 @@ function deletar(req, res) {
     });
 }
 
+function enviarRelatorioSimuladorSlack(req, res) {
+  var payload = req.body;
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return res.status(400).send("Dados do relatório inválidos.");
+  }
+
+  var empresa = typeof payload.empresa === "string" ? payload.empresa.trim() : "";
+  var servidor = payload.servidor && typeof payload.servidor === "object" && !Array.isArray(payload.servidor)
+    ? payload.servidor
+    : null;
+  var hostname = servidor && typeof servidor.hostname === "string" ? servidor.hostname.trim() : "";
+  var modo = typeof payload.modo === "string" ? payload.modo.trim().toUpperCase() : "";
+
+  if (!empresa) {
+    return res.status(400).send("Empresa não informada.");
+  }
+  if (!hostname) {
+    return res.status(400).send("Informe o servidor de referência da simulação.");
+  }
+  if (modo !== "NVR" && modo !== "IA") {
+    return res.status(400).send("Modo de simulação inválido.");
+  }
+  if (!Array.isArray(payload.metricas) || payload.metricas.length === 0) {
+    return res.status(400).send("Nenhuma métrica projetada disponível para envio.");
+  }
+
+  var controle = new AbortController();
+  var limite = setTimeout(function () { controle.abort(); }, RELATORIO_ESTRESSE_TIMEOUT_MS);
+
+  return fetch(RELATORIO_ESTRESSE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: controle.signal
+  })
+    .then(function (resposta) {
+      return resposta.text().then(function (texto) {
+        var corpoJson = null;
+        if (texto) {
+          try {
+            corpoJson = JSON.parse(texto);
+          } catch (e) {
+            corpoJson = null;
+          }
+        }
+        if (!resposta.ok) {
+          var detalhe = (corpoJson && (corpoJson.erro || corpoJson.mensagem)) || texto || ("HTTP " + resposta.status);
+          var statusErro = resposta.status === 400 ? 400 : 502;
+          return res.status(statusErro).send(detalhe);
+        }
+        return res.status(200).json(corpoJson || {
+          ok: true,
+          mensagem: "Relatório enviado para o canal #relatorio-estresse no Slack."
+        });
+      });
+    })
+    .catch(function (erro) {
+      console.error("Erro ao acionar o Coleta_metricas.py para enviar relatório ao Slack:", erro && erro.message ? erro.message : erro);
+      if (erro && erro.name === "AbortError") {
+        return res.status(502).send("Tempo limite excedido ao aguardar o envio do relatório pelo Coleta_metricas.py.");
+      }
+      return res.status(502).send(
+        "Não foi possível conectar ao bot do Coleta_metricas.py (" + RELATORIO_ESTRESSE_URL + "). Verifique se o Coleta_metricas.py está em execução."
+      );
+    })
+    .finally(function () {
+      clearTimeout(limite);
+    });
+}
+
 module.exports = {
   listar,
   listarModelos,
@@ -504,5 +577,6 @@ module.exports = {
   validarNumeroSerie,
   cadastrar,
   salvarModelo,
-  deletar
+  deletar,
+  enviarRelatorioSimuladorSlack
 };
