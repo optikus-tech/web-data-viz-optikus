@@ -4404,17 +4404,17 @@
     </section>
 
     <!-- ===================================================
-         SLIDE 11: 03. ARQUITETURA TÉCNICA DA SOLUÇÃO (PDF Page 7 Diagram Preserved)
+         SLIDE 11B: 03. ARQUITETURA DISTRIBUÍDA EM NUVEM (AWS EC2)
          =================================================== -->
-    <section class="slide" data-title="03. Arquitetura Técnica">
-      <div class="diamond diamond-bl decorative" aria-hidden="true"></div>
+    <section class="slide" data-title="03. Arquitetura Distribuída (EC2)">
+      <div class="diamond diamond-tr decorative" aria-hidden="true"></div>
 
       <div class="slide-content">
         <header class="slide-header">
           <div class="slide-title-group reveal d-1">
-            <span class="slide-kicker">03 · Infraestrutura &amp; Implantação</span>
-            <h2 class="slide-title">ARQUITETURA TÉCNICA DA SOLUÇÃO</h2>
-            <div class="slide-rule"><span></span></div>
+            <span class="slide-kicker">03 · Infraestrutura &amp; Implantação · Arquitetura Distribuída</span>
+            <h2 class="slide-title">ARQUITETURA DISTRIBUÍDA EM NUVEM (AWS EC2)</h2>
+            <p class="dfd-context-line">Cada integrante executa scripts Python e Java em sua instância, enviando métricas ao MySQL central da EC2 principal e alertas/relatórios ao Slack único do grupo.</p>
           </div>
           <div class="corner-brand" data-morph="brand-eye" data-morph-mode="scale">
             <svg width="38" height="38" viewBox="0 0 581.35 581.35" style="color:#fff" aria-hidden="true">
@@ -4424,19 +4424,186 @@
         </header>
 
         <div class="slide-main">
-          <div class="arch-diagram-wrap">
-            <div class="arch-diagram-card reveal d-2">
-              <img
-                src="./img/apresentacao/arquitetura-tecnica.png"
-                alt="Diagrama de Arquitetura Técnica da Solução Optikus: Servidor do Cliente (Memória, Disco, CPU, Rede, agentes Python e Java), Slack, AWS Instância EC2 (Containers MySQL e Web-data-wiz com HTML5, CSS3 e JS) e usuários RH, Gestor e Analistas"
-              />
+          <div class="dfd-board" style="background:#ffffff;color:#0f172a;border:2px solid rgba(0,174,239,0.58);box-shadow:0 22px 52px rgba(0,10,40,0.48),0 0 32px rgba(0,174,239,0.14);">
+            <div class="dfd-canvas">
+              <svg class="dfd-svg" viewBox="0 0 1160 440" role="img" aria-label="Diagrama da Arquitetura Distribuída: Instâncias Individuais dos Integrantes com Python e Java, Instância AWS EC2 Principal com MySQL, Web-data-viz e scripts locais, Slack único do grupo e perfis RH, Gestor e Analistas">
+                <defs>
+                  <marker id="archArrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1d4ed8"/>
+                  </marker>
+                  <marker id="archArrowCyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0284c7"/>
+                  </marker>
+                </defs>
+
+                <!-- ZONA 1: Instâncias AWS EC2 dos Integrantes -->
+                <g class="dfd-seq dfd-t1">
+                  <rect x="12" y="106" width="272" height="320" rx="14" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 4"/>
+                  <rect x="24" y="116" width="58" height="17" rx="8.5" fill="#0284c7"/>
+                  <text x="53" y="128" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">AWS EC2</text>
+                  <text x="89" y="128" fill="#1e3a8a" font-size="9.8" font-weight="800" letter-spacing="0.05em">INSTÂNCIAS DOS INTEGRANTES</text>
+                  <text x="24" y="142" fill="#475569" font-size="9.4" font-weight="600">6 instâncias · CPU, RAM, Disco e Rede</text>
+
+                  <!-- Bruna -->
+                  <rect x="24" y="149" width="248" height="38" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+                  <text x="35" y="172" fill="#0f172a" font-size="12" font-weight="800">Instância · Bruna</text>
+                  <rect x="166" y="159" width="50" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+                  <text x="191" y="171.5" text-anchor="middle" fill="#0369a1" font-size="9.2" font-weight="800">Python</text>
+                  <rect x="222" y="159" width="40" height="18" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+                  <text x="242" y="171.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="800">Java</text>
+
+                  <!-- Daniel -->
+                  <rect x="24" y="194" width="248" height="38" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+                  <text x="35" y="217" fill="#0f172a" font-size="12" font-weight="800">Instância · Daniel</text>
+                  <rect x="166" y="204" width="50" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+                  <text x="191" y="216.5" text-anchor="middle" fill="#0369a1" font-size="9.2" font-weight="800">Python</text>
+                  <rect x="222" y="204" width="40" height="18" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+                  <text x="242" y="216.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="800">Java</text>
+
+                  <!-- Eryka -->
+                  <rect x="24" y="239" width="248" height="38" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+                  <text x="35" y="262" fill="#0f172a" font-size="12" font-weight="800">Instância · Eryka</text>
+                  <rect x="166" y="249" width="50" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+                  <text x="191" y="261.5" text-anchor="middle" fill="#0369a1" font-size="9.2" font-weight="800">Python</text>
+                  <rect x="222" y="249" width="40" height="18" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+                  <text x="242" y="261.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="800">Java</text>
+
+                  <!-- Giulia -->
+                  <rect x="24" y="284" width="248" height="38" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+                  <text x="35" y="307" fill="#0f172a" font-size="12" font-weight="800">Instância · Giulia</text>
+                  <rect x="166" y="294" width="50" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+                  <text x="191" y="306.5" text-anchor="middle" fill="#0369a1" font-size="9.2" font-weight="800">Python</text>
+                  <rect x="222" y="294" width="40" height="18" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+                  <text x="242" y="306.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="800">Java</text>
+
+                  <!-- José -->
+                  <rect x="24" y="329" width="248" height="38" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+                  <text x="35" y="352" fill="#0f172a" font-size="12" font-weight="800">Instância · José</text>
+                  <rect x="166" y="339" width="50" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+                  <text x="191" y="351.5" text-anchor="middle" fill="#0369a1" font-size="9.2" font-weight="800">Python</text>
+                  <rect x="222" y="339" width="40" height="18" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+                  <text x="242" y="351.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="800">Java</text>
+
+                  <!-- Lucas -->
+                  <rect x="24" y="374" width="248" height="38" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+                  <text x="35" y="397" fill="#0f172a" font-size="12" font-weight="800">Instância · Lucas</text>
+                  <rect x="166" y="384" width="50" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+                  <text x="191" y="396.5" text-anchor="middle" fill="#0369a1" font-size="9.2" font-weight="800">Python</text>
+                  <rect x="222" y="384" width="40" height="18" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.1"/>
+                  <text x="242" y="396.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="800">Java</text>
+                </g>
+
+                <!-- FLUXO 1: Instâncias Individuais -> Slack Único -->
+                <g class="dfd-seq-flow dfd-t2">
+                  <circle cx="148" cy="106" r="3.8" fill="#0284c7"/>
+                  <path d="M 148 106 L 148 61 L 462 61" stroke="#0284c7" stroke-width="2.3" fill="none" marker-end="url(#archArrowCyan)"/>
+                  <rect x="211" y="28" width="200" height="24" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+                  <text x="311" y="44" text-anchor="middle" fill="#0c4a6e" font-size="10.2" font-weight="700">Alertas e relatórios (Python)</text>
+                </g>
+
+                <!-- ZONA 2: Slack Único do Grupo -->
+                <g class="dfd-seq dfd-t4">
+                  <rect x="466" y="24" width="304" height="74" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.2"/>
+                  <text x="618" y="42" text-anchor="middle" fill="#0369a1" font-size="9.5" font-weight="800" letter-spacing="0.08em">NOTIFICAÇÕES · CANAL ÚNICO DO GRUPO</text>
+                  <text x="618" y="65" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">Slack</text>
+                  <text x="618" y="84" text-anchor="middle" fill="#0c4a6e" font-size="11" font-weight="700">Alertas e Relatórios Automáticos</text>
+                </g>
+
+                <!-- ZONA 3: Instância Central AWS EC2 -->
+                <g class="dfd-seq dfd-t3">
+                  <rect x="396" y="196" width="452" height="230" rx="16" fill="#f0f7ff" stroke="#0284c7" stroke-width="2"/>
+                  <rect x="412" y="212" width="64" height="18" rx="9" fill="#0284c7"/>
+                  <text x="444" y="225" text-anchor="middle" fill="#ffffff" font-size="9.8" font-weight="900">AWS EC2</text>
+                  <text x="484" y="225" fill="#0c4a6e" font-size="10.2" font-weight="800" letter-spacing="0.05em">INSTÂNCIA PRINCIPAL DO GRUPO · LUCAS</text>
+                  <text x="412" y="244" fill="#334155" font-size="10.2" font-weight="600">Sob domínio de Lucas S</text>
+
+                  <!-- 3B: MySQL Central -->
+                  <rect x="414" y="253" width="98" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+                  <text x="463" y="265" text-anchor="middle" fill="#0369a1" font-size="8.8" font-weight="800">Container Docker</text>
+                  <path d="M 602 276 L 414 276 L 414 408 L 602 408" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>
+                  <line x1="419" y1="276" x2="419" y2="408" stroke="#0284c7" stroke-width="3"/>
+                  <line x1="425" y1="276" x2="425" y2="408" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="438" y="304" fill="#0284c7" font-size="9.6" font-weight="800" letter-spacing="0.06em">BANCO CENTRAL</text>
+                  <text x="438" y="334" fill="#0f172a" font-size="16" font-weight="800">MySQL</text>
+                  <text x="438" y="362" fill="#334155" font-size="10.2" font-weight="600">Dados consolidados de</text>
+                  <text x="438" y="380" fill="#334155" font-size="10.2" font-weight="600">todas as instâncias</text>
+
+                  <!-- 3C: Web-data-viz -->
+                  <rect x="650" y="253" width="98" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+                  <text x="699" y="265" text-anchor="middle" fill="#0369a1" font-size="8.8" font-weight="800">Container Docker</text>
+                  <rect x="650" y="276" width="180" height="132" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                  <text x="664" y="304" fill="#0284c7" font-size="9.6" font-weight="800" letter-spacing="0.06em">APLICAÇÃO WEB</text>
+                  <text x="664" y="334" fill="#0f172a" font-size="15.5" font-weight="800">Web-data-viz</text>
+                  <text x="664" y="362" fill="#1e3a8a" font-size="10.4" font-weight="700">Node.js · HTML5 · CSS3</text>
+                  <text x="664" y="380" fill="#475569" font-size="10.2" font-weight="600">Dashboards &amp; Relatórios</text>
+                </g>
+
+                <!-- FLUXO 2: Instâncias Individuais -> MySQL Central -->
+                <g class="dfd-seq-flow dfd-t3">
+                  <path d="M 272 168 L 298 168 M 272 213 L 298 213 M 272 258 L 298 258 M 272 303 L 298 303 M 272 348 L 298 348 M 272 393 L 298 393 M 298 168 L 298 393" stroke="#1d4ed8" stroke-width="2" fill="none"/>
+                  <path d="M 298 342 L 410 342" stroke="#1d4ed8" stroke-width="2.4" fill="none" marker-end="url(#archArrowBlue)"/>
+                  <rect x="304" y="297" width="86" height="36" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+                  <text x="347" y="313" text-anchor="middle" fill="#1e3a8a" font-size="9.6" font-weight="700">Envio / INSERT</text>
+                  <text x="347" y="325" text-anchor="middle" fill="#1e3a8a" font-size="9.6" font-weight="700">de métricas</text>
+                </g>
+
+                <!-- FLUXO 3: Web-data-viz -> MySQL e Slack -->
+                <g class="dfd-seq-flow dfd-t4">
+                  <path d="M 650 342 L 606 342" stroke="#1d4ed8" stroke-width="2.2" fill="none" marker-end="url(#archArrowBlue)"/>
+                  <text x="626" y="329" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="800">SQL</text>
+
+                  <circle cx="760" cy="276" r="3.8" fill="#0284c7"/>
+                  <path d="M 760 276 L 760 102" stroke="#0284c7" stroke-width="2.3" fill="none" marker-end="url(#archArrowCyan)"/>
+                  <rect x="770" y="135" width="156" height="24" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+                  <text x="848" y="151" text-anchor="middle" fill="#0c4a6e" font-size="9.8" font-weight="700">Envio de relatórios (Java)</text>
+                </g>
+
+                <!-- FLUXO 4: Perfis de Acesso -> Web-data-viz -->
+                <g class="dfd-seq-flow dfd-t5">
+                  <path d="M 954 206 L 924 206 M 954 296 L 924 296 M 954 386 L 924 386 M 924 206 L 924 386" stroke="#0284c7" stroke-width="2.2" fill="none"/>
+                  <path d="M 924 342 L 834 342" stroke="#0284c7" stroke-width="2.3" fill="none" marker-end="url(#archArrowCyan)"/>
+                  <rect x="854" y="297" width="64" height="34" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+                  <text x="886" y="312" text-anchor="middle" fill="#0c4a6e" font-size="9.5" font-weight="700">HTTPS</text>
+                  <text x="886" y="324" text-anchor="middle" fill="#0c4a6e" font-size="9.5" font-weight="700">Acesso</text>
+                </g>
+
+                <!-- ZONA 4: Perfis de Acesso -->
+                <g class="dfd-seq dfd-t6">
+                  <text x="954" y="156" fill="#1e3a8a" font-size="10" font-weight="800" letter-spacing="0.08em">PERFIS DE ACESSO</text>
+
+                  <rect x="954" y="170" width="194" height="72" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="968" y="191" fill="#2563eb" font-size="9.5" font-weight="800" letter-spacing="0.08em">USUÁRIO</text>
+                  <text x="968" y="213" fill="#0f172a" font-size="15" font-weight="800">RH</text>
+                  <text x="968" y="231" fill="#475569" font-size="10.3" font-weight="600">Gestão de equipe e acessos</text>
+
+                  <rect x="954" y="260" width="194" height="72" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="968" y="281" fill="#2563eb" font-size="9.5" font-weight="800" letter-spacing="0.08em">USUÁRIO</text>
+                  <text x="968" y="303" fill="#0f172a" font-size="15" font-weight="800">Gestor</text>
+                  <text x="968" y="321" fill="#475569" font-size="10.3" font-weight="600">Indicadores, SLA e relatórios</text>
+
+                  <rect x="954" y="350" width="194" height="72" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="968" y="371" fill="#2563eb" font-size="9.5" font-weight="800" letter-spacing="0.08em">USUÁRIOS</text>
+                  <text x="968" y="393" fill="#0f172a" font-size="15" font-weight="800">Analistas</text>
+                  <text x="968" y="411" fill="#475569" font-size="10.3" font-weight="600">Dashboards, diagnóstico e PDF</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="dfd-legend-bar" style="border-top:1px solid #e2e8f0;">
+              <div class="dfd-legend-items" style="color:#334155;">
+                <span class="dfd-leg-item"><span class="dfd-glyph-entity" style="background:#ffffff;border-color:#2563eb;"></span> Instâncias / Slack / Perfis</span>
+                <span class="dfd-leg-item"><span class="dfd-glyph-process" style="background:#dbeafe;border-color:#2563eb;"></span> Scripts &amp; Web-data-viz</span>
+                <span class="dfd-leg-item"><span class="dfd-glyph-store" style="background:#ffffff;border-color:#0284c7;"></span> Banco Central (MySQL)</span>
+                <span class="dfd-leg-item"><span class="dfd-glyph-flow" style="filter:brightness(0.72) saturate(1.4);"></span> Inserção &amp; Notificações</span>
+              </div>
+              <button type="button" class="dfd-replay-btn" data-dfd-replay style="background:#f1f5f9;color:#0369a1;border-color:#0284c7;">↻ Reproduzir fluxo</button>
             </div>
           </div>
         </div>
 
         <footer class="slide-footer">
           <span class="section-num" data-morph="footer-num" data-morph-mode="translate">03.</span>
-          <span class="footer-meta">Diagrama oficial · Servidor do Cliente, Slack e AWS EC2 (Docker)</span>
+          <span class="footer-meta">Arquitetura Distribuída · Instâncias dos Integrantes (Python + Java), AWS EC2 Principal (MySQL + Web-data-viz) e Slack Único</span>
         </footer>
       </div>
     </section>
@@ -6169,9 +6336,9 @@
                   <span class="proj-pillar-tag"><span class="proj-pillar-dot"></span>Para que serve &amp; Como funciona</span>
                 </div>
                 <ul class="proj-feat-list">
-                  <li>Monitora carga por núcleo lógico (&gt;80%), clock em GHz e volatilidade (desvio padrão).</li>
-                  <li>Registra ciclos em alerta na última 1h e ranqueia o Top 5 Processos consumidores.</li>
-                  <li>Gera relatório técnico detalhado da última hora diretamente na interface web.</li>
+                  <li>Monitora carga por núcleo lógico (&gt;80%), clock em GHz e picos de carga.</li>
+                  <li>Discretiza saturação, núcleos isolados e processos persistentes no período escolhido, ranqueando o Top 5 processos.</li>
+                  <li>Dispara alertas automáticos no Slack pelo script Python e gera o relatório técnico com discretizações do período.</li>
                 </ul>
               </article>
 
@@ -6186,7 +6353,7 @@
                   </div>
                   <div class="proj-persona-copy">
                     <strong>Analista Pedro</strong>
-                    <span>Inspeciona threads ofensores em <code>analiseCpu-Jose.html</code>, isola a causa raiz do gargalo e emite o relatório técnico de 1h.</span>
+                    <span>Investiga núcleos e processos ofensores no painel e consulta o relatório técnico.</span>
                   </div>
                 </div>
               </article>
@@ -6198,38 +6365,33 @@
                 <span class="pill-tag pill-cyan"><code>analiseCpu-Jose.html</code></span>
               </div>
               <div class="proj-illus-wrap">
-                <svg class="proj-illus-svg" viewBox="0 0 540 310" role="img" aria-label="Ilustração de uso de CPU por núcleo e top processos">
-                  <rect x="12" y="12" width="252" height="178" rx="14" fill="#0c1b4d" stroke="#2563eb" stroke-opacity="0.5"/>
-                  <text x="26" y="34" fill="#93e7ff" font-size="12.3" font-weight="800">MAPA POR NÚCLEO LÓGICO</text>
-                  <rect x="26" y="48" width="104" height="32" rx="7" fill="#071336" stroke="#3b82f6"/>
-                  <text x="78" y="68" text-anchor="middle" fill="#ffffff" font-size="12.3" font-weight="700">Core 01 · 54%</text>
-                  <rect x="142" y="48" width="104" height="32" rx="7" fill="#2d1522" stroke="#f87171"/>
-                  <text x="194" y="68" text-anchor="middle" fill="#fca5a5" font-size="12.3" font-weight="800">Core 02 · 91%</text>
-                  <rect x="26" y="90" width="104" height="32" rx="7" fill="#071336" stroke="#3b82f6"/>
-                  <text x="78" y="110" text-anchor="middle" fill="#ffffff" font-size="12.3" font-weight="700">Core 03 · 63%</text>
-                  <rect x="142" y="90" width="104" height="32" rx="7" fill="#2d1522" stroke="#f87171"/>
-                  <text x="194" y="110" text-anchor="middle" fill="#fca5a5" font-size="12.3" font-weight="800">Core 04 · 86%</text>
-                  <text x="26" y="148" fill="#cbd5e1" font-size="12" font-weight="700">Frequência: 3,8 GHz · 2 núcleos &gt;80%</text>
-                  <text x="26" y="168" fill="#7dd3fc" font-size="12" font-weight="700">Desvio padrão: ±11,4% · 6 ciclos/h</text>
+                <svg class="proj-illus-svg" viewBox="0 0 540 220" role="img" aria-label="Ilustração de uso de CPU por núcleo e top processos">
+                  <rect x="12" y="12" width="252" height="196" rx="14" fill="#0c1b4d" stroke="#2563eb" stroke-opacity="0.5"/>
+                  <text x="26" y="36" fill="#93e7ff" font-size="12.3" font-weight="800">MAPA POR NÚCLEO LÓGICO</text>
+                  <rect x="26" y="52" width="104" height="34" rx="7" fill="#071336" stroke="#3b82f6"/>
+                  <text x="78" y="73" text-anchor="middle" fill="#ffffff" font-size="12.3" font-weight="700">Core 01 · 54%</text>
+                  <rect x="142" y="52" width="104" height="34" rx="7" fill="#2d1522" stroke="#f87171"/>
+                  <text x="194" y="73" text-anchor="middle" fill="#fca5a5" font-size="12.3" font-weight="800">Core 02 · 91%</text>
+                  <rect x="26" y="96" width="104" height="34" rx="7" fill="#071336" stroke="#3b82f6"/>
+                  <text x="78" y="117" text-anchor="middle" fill="#ffffff" font-size="12.3" font-weight="700">Core 03 · 63%</text>
+                  <rect x="142" y="96" width="104" height="34" rx="7" fill="#2d1522" stroke="#f87171"/>
+                  <text x="194" y="117" text-anchor="middle" fill="#fca5a5" font-size="12.3" font-weight="800">Core 04 · 86%</text>
+                  <text x="26" y="160" fill="#cbd5e1" font-size="12" font-weight="700">Frequência: 3,8 GHz · 50% núcleos &gt;80%</text>
+                  <text x="26" y="182" fill="#7dd3fc" font-size="12" font-weight="700">Discretização dinâmica no período</text>
 
-                  <rect x="276" y="12" width="252" height="178" rx="14" fill="#071336" stroke="#00aeef" stroke-opacity="0.4"/>
-                  <text x="292" y="34" fill="#93e7ff" font-size="12.3" font-weight="800">TOP PROCESSOS CONSUMIDORES</text>
-                  <text x="292" y="64" fill="#ffffff" font-size="13" font-weight="700">1. ffmpeg-rtsp</text>
-                  <rect x="408" y="53" width="102" height="12" rx="6" fill="#0f235e"/><rect x="408" y="53" width="84" height="12" rx="6" fill="#f87171"/>
-                  <text x="292" y="98" fill="#ffffff" font-size="13" font-weight="700">2. optikus-ia</text>
-                  <rect x="408" y="87" width="102" height="12" rx="6" fill="#0f235e"/><rect x="408" y="87" width="64" height="12" rx="6" fill="#00aeef"/>
-                  <text x="292" y="132" fill="#ffffff" font-size="13" font-weight="700">3. mysqld</text>
-                  <rect x="408" y="121" width="102" height="12" rx="6" fill="#0f235e"/><rect x="408" y="121" width="42" height="12" rx="6" fill="#3b82f6"/>
-                  <text x="292" y="166" fill="#94a3b8" font-size="12">Snapshot ao vivo dos processos do host</text>
-
-                  <rect x="12" y="204" width="516" height="94" rx="14" fill="#091947" stroke="#38bdf8" stroke-opacity="0.45"/>
-                  <text x="28" y="232" fill="#ffffff" font-size="14" font-weight="800">Entrega adicional: Relatório Técnico CPU (Última 1 Hora)</text>
-                  <text x="28" y="256" fill="#cbd5e1" font-size="12.2">Consolida série horária, alertas registrados no período e recomendação de balanceamento.</text>
-                  <text x="28" y="278" fill="#7ee3ff" font-size="12" font-weight="700">Rotas: /cpu/kpis · /cpu/analise-1h · cpu-relatorio-analista.js</text>
+                  <rect x="276" y="12" width="252" height="196" rx="14" fill="#071336" stroke="#00aeef" stroke-opacity="0.4"/>
+                  <text x="292" y="36" fill="#93e7ff" font-size="12.3" font-weight="800">TOP PROCESSOS CONSUMIDORES</text>
+                  <text x="292" y="68" fill="#ffffff" font-size="13" font-weight="700">1. ffmpeg-rtsp</text>
+                  <rect x="408" y="57" width="102" height="12" rx="6" fill="#0f235e"/><rect x="408" y="57" width="84" height="12" rx="6" fill="#f87171"/>
+                  <text x="292" y="104" fill="#ffffff" font-size="13" font-weight="700">2. optikus-ia</text>
+                  <rect x="408" y="93" width="102" height="12" rx="6" fill="#0f235e"/><rect x="408" y="93" width="64" height="12" rx="6" fill="#00aeef"/>
+                  <text x="292" y="140" fill="#ffffff" font-size="13" font-weight="700">3. mysqld</text>
+                  <rect x="408" y="129" width="102" height="12" rx="6" fill="#0f235e"/><rect x="408" y="129" width="42" height="12" rx="6" fill="#3b82f6"/>
+                  <text x="292" y="182" fill="#94a3b8" font-size="12">Snapshot ao vivo dos processos do host</text>
                 </svg>
               </div>
               <div class="proj-visual-foot">
-                <span>Fluxo a seguir (DFD): <strong>psutil + processos → /cpu/* → Diagnóstico → Analista Pedro</strong></span>
+                <span>Fluxo a seguir (DFD): <strong>Script Python (coleta dinâmica) → MySQL &amp; Slack → Discretização &amp; Relatório → Analista Pedro</strong></span>
               </div>
             </div>
           </div>
@@ -6250,7 +6412,7 @@
           <div class="slide-title-group reveal d-1">
             <span class="slide-kicker">05 · Diagrama de Fluxo de Dados · 5 de 6</span>
             <h2 class="slide-title">ANÁLISE ANALÍTICA DE CPU</h2>
-            <p class="dfd-context-line">Monitora núcleos acima de 80%, frequência relativa (GHz) e top 5 processos persistentes em janela de 1h, com discretização e relatório técnico.</p>
+            <p class="dfd-context-line">Monitora núcleos acima de 80%, frequência relativa (GHz) e top 5 processos, com discretização dinâmica, alertas automáticos no Slack e relatório técnico.</p>
           </div>
           <div class="dfd-header-right reveal d-1">
             <div class="dfd-owner-chip">
@@ -6281,128 +6443,127 @@
                   </marker>
                 </defs>
 
-                <!-- E1: Coletor CPU Detalhada -->
+                <!-- E1: Script_Capturas_Cpu.py -->
                 <g class="dfd-seq dfd-t1">
-                  <rect x="12" y="24" width="212" height="88" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
-                  <text x="24" y="44" fill="#bae6fd" font-size="10" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA</text>
-                  <text x="24" y="69" fill="#ffffff" font-size="15" font-weight="800">Coletor CPU Detalhada</text>
-                  <text x="24" y="90" fill="#cbd5e1" font-size="11">Núcleos C0..Cn, GHz e processos</text>
+                  <rect x="12" y="100" width="212" height="92" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
+                  <text x="24" y="119" fill="#bae6fd" font-size="9.5" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA · PYTHON</text>
+                  <text x="24" y="142" fill="#ffffff" font-size="14.2" font-weight="800">Script_Capturas_Cpu.py</text>
+                  <text x="24" y="162" fill="#cbd5e1" font-size="10.6">Coletor Python (captura dinâmica)</text>
+                  <text x="24" y="178" fill="#cbd5e1" font-size="10.4">Núcleos C0..Cn, GHz e processos</text>
                 </g>
 
                 <!-- E1 -> P1 -->
                 <g class="dfd-seq-flow dfd-t2">
-                  <path d="M 224 68 L 304 68" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
-                  <rect x="226" y="30" width="76" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="264" y="44" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">CPU, núcleos</text><text x="264" y="56" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">e GHz</text>
+                  <path d="M 224 146 L 304 146" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
+                  <rect x="228" y="106" width="76" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="266" y="120" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">CPU, núcleos</text><text x="266" y="132" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">e GHz</text>
                 </g>
 
                 <!-- P1 -->
                 <g class="dfd-seq dfd-t2">
-                  <rect x="308" y="24" width="224" height="88" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="320" y="34" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="335" y="47" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P1</text>
-                  <text x="358" y="47" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">INGESTÃO GRANULAR</text>
-                  <text x="320" y="72" fill="#ffffff" font-size="14" font-weight="800">Gravar Métricas de CPU</text>
-                  <text x="320" y="92" fill="#93e7ff" font-size="11">Núcleos, Load 1m e Top 5 procs</text>
+                  <rect x="308" y="100" width="224" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
+                  <rect x="320" y="110" width="30" height="18" rx="9" fill="#00aeef"/>
+                  <text x="335" y="123" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P1</text>
+                  <text x="358" y="123" fill="#93e7ff" font-size="9.5" font-weight="800" letter-spacing="0.06em">SCRIPT PYTHON · INGESTÃO</text>
+                  <text x="320" y="149" fill="#ffffff" font-size="14" font-weight="800">Gravar Métricas de CPU</text>
+                  <text x="320" y="171" fill="#93e7ff" font-size="10.5">Grava no MySQL (núcleos, GHz, Top 5)</text>
                 </g>
 
                 <!-- P1 -> D1 -->
                 <g class="dfd-seq-flow dfd-t3">
-                  <path d="M 532 68 L 620 68" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
-                  <rect x="537" y="30" width="78" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="44" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Ciclos +</text><text x="576" y="56" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">data/hora</text>
+                  <path d="M 532 146 L 616 146" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
+                  <rect x="536" y="106" width="80" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="120" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Capturas +</text><text x="576" y="132" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">data/hora</text>
+                </g>
+
+                <!-- P1 -> E3 (Slack) -->
+                <g class="dfd-seq-flow dfd-t3">
+                  <circle cx="420" cy="100" r="3.8" fill="#00aeef"/>
+                  <path d="M 420 100 L 420 66 L 1052 66 L 1052 96" stroke="#00aeef" stroke-width="2.3" fill="none" marker-end="url(#dfdArrowOut5)"/>
+                  <rect x="448" y="34" width="236" height="24" rx="7" fill="#0a2763" stroke="#00aeef"/><text x="566" y="50" text-anchor="middle" fill="#e0f7ff" font-size="10.2" font-weight="700">Alertas e Relatórios Automáticos</text>
                 </g>
 
                 <!-- D1: Banco de Dados -->
                 <g class="dfd-seq dfd-t3">
-                  <path d="M 858 24 L 624 24 L 624 112 L 858 112" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
-                  <line x1="629" y1="24" x2="629" y2="112" stroke="#00aeef" stroke-width="3"/>
-                  <line x1="635" y1="24" x2="635" y2="112" stroke="#7dd3ff" stroke-width="1.5"/>
-                  <text x="646" y="45" fill="#38bdf8" font-size="9.8" font-weight="800" letter-spacing="0.06em">D1 · BANCO DE DADOS (MYSQL)</text>
-                  <text x="646" y="69" fill="#ffffff" font-size="14.2" font-weight="800">Histórico e Alertas CPU</text>
-                  <text x="646" y="90" fill="#bae6fd" font-size="11">Tabelas captura e alerta</text>
+                  <path d="M 860 100 L 620 100 L 620 192 L 860 192" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
+                  <line x1="625" y1="100" x2="625" y2="192" stroke="#00aeef" stroke-width="3"/>
+                  <line x1="631" y1="100" x2="631" y2="192" stroke="#7dd3ff" stroke-width="1.5"/>
+                  <text x="642" y="122" fill="#38bdf8" font-size="9.8" font-weight="800" letter-spacing="0.06em">D1 · BANCO DE DADOS (MYSQL)</text>
+                  <text x="642" y="148" fill="#ffffff" font-size="14" font-weight="800">Histórico e Alertas CPU</text>
+                  <text x="642" y="170" fill="#bae6fd" font-size="11">Tabelas captura e alerta</text>
                 </g>
+
+                <!-- E3: Slack -->
+                <g class="dfd-seq dfd-t3">
+                  <rect x="956" y="100" width="192" height="92" rx="4" fill="#071336" stroke="#38bdf8" stroke-width="2"/>
+                  <text x="968" y="119" fill="#7dd3fc" font-size="9.5" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA · SAÍDA</text>
+                  <text x="968" y="143" fill="#ffffff" font-size="15.5" font-weight="800">Slack</text>
+                  <text x="968" y="162" fill="#bae6fd" font-size="11" font-weight="700">Alertas Automáticos</text>
+                  <text x="968" y="178" fill="#bae6fd" font-size="11" font-weight="700">Relatórios Automáticos</text>
+                </g>
+
                 <!-- D2: Banco de Dados -->
                 <g class="dfd-seq dfd-t3">
-                  <path d="M 224 204 L 12 204 L 12 292 L 224 292" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
-                  <line x1="17" y1="204" x2="17" y2="292" stroke="#00aeef" stroke-width="3"/>
-                  <line x1="23" y1="204" x2="23" y2="292" stroke="#7dd3ff" stroke-width="1.5"/>
-                  <text x="33" y="225" fill="#38bdf8" font-size="9.6" font-weight="800" letter-spacing="0.05em">D2 · BANCO DE DADOS (MYSQL)</text>
-                  <text x="33" y="249" fill="#ffffff" font-size="13.5" font-weight="800">Componentes de CPU</text>
-                  <text x="33" y="270" fill="#bae6fd" font-size="9.8">servidor · cpu_detalhada · limites</text>
+                  <path d="M 224 306 L 12 306 L 12 398 L 224 398" fill="#082252" stroke="#00aeef" stroke-width="2.2"/>
+                  <line x1="17" y1="306" x2="17" y2="398" stroke="#00aeef" stroke-width="3"/>
+                  <line x1="23" y1="306" x2="23" y2="398" stroke="#7dd3ff" stroke-width="1.5"/>
+                  <text x="33" y="327" fill="#38bdf8" font-size="9.6" font-weight="800" letter-spacing="0.05em">D2 · BANCO DE DADOS (MYSQL)</text>
+                  <text x="33" y="352" fill="#ffffff" font-size="13.5" font-weight="800">Componentes de CPU</text>
+                  <text x="33" y="374" fill="#bae6fd" font-size="9.8">servidor · cpu_detalhada · limites</text>
                 </g>
 
                 <!-- D1 -> P2 & D2 -> P2 -->
                 <g class="dfd-seq-flow dfd-t3">
-                  <path d="M 741 112 L 741 146 L 420 146 L 420 200" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
-                  <rect x="461" y="135" width="238" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="580" y="150" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Ciclos da última 1h + alertas registrados</text>
+                  <path d="M 740 192 L 740 232 L 420 232 L 420 302" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
+                  <rect x="466" y="202" width="212" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="572" y="217" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Leituras armazenadas + alertas</text>
 
-                  <path d="M 224 250 L 304 250" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
-                  <rect x="228" y="208" width="72" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="264" y="222" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Specs GHz</text><text x="264" y="234" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">+ limites</text>
+                  <path d="M 224 352 L 304 352" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
+                  <rect x="228" y="312" width="76" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="266" y="326" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Especs GHz</text><text x="266" y="338" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">+ limites</text>
                 </g>
 
                 <!-- E2 (Analista Pedro) -> P2 -->
                 <g class="dfd-seq-flow dfd-t4">
-                  <path d="M 960 176 L 502 176 L 502 200" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
-                  <rect x="729" y="165" width="178" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="818" y="180" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Servidor + janela ativa de 1h</text>
+                  <path d="M 1052 306 L 1052 276 L 500 276 L 500 302" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
+                  <rect x="716" y="246" width="184" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="808" y="261" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Servidor + período escolhido</text>
                 </g>
 
                 <!-- P2 -->
                 <g class="dfd-seq dfd-t4">
-                  <rect x="308" y="204" width="224" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="320" y="214" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="335" y="227" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P2</text>
-                  <text x="358" y="227" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">MODEL / API CPU</text>
-                  <text x="320" y="252" fill="#ffffff" font-size="14" font-weight="800">Agrupar Ciclos &amp; Núcleos</text>
-                  <text x="320" y="272" fill="#93e7ff" font-size="11">/cpu/servidores · /cpu/dashboard</text>
+                  <rect x="308" y="306" width="224" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
+                  <rect x="320" y="316" width="30" height="18" rx="9" fill="#00aeef"/>
+                  <text x="335" y="329" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P2</text>
+                  <text x="358" y="329" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">MODEL / API CPU</text>
+                  <text x="320" y="354" fill="#ffffff" font-size="14" font-weight="800">Agrupar Capturas</text>
+                  <text x="320" y="375" fill="#93e7ff" font-size="11">/cpu/servidores · /cpu/dashboard</text>
                 </g>
 
                 <!-- P2 -> P3 -->
                 <g class="dfd-seq-flow dfd-t4">
-                  <path d="M 532 250 L 620 250" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
-                  <rect x="537" y="208" width="78" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="222" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Ciclos por</text><text x="576" y="234" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">horário</text>
+                  <path d="M 532 352 L 616 352" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
+                  <rect x="536" y="312" width="80" height="32" rx="7" fill="#061338" stroke="#2563eb"/><text x="576" y="326" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">Capturas</text><text x="576" y="338" text-anchor="middle" fill="#e0f2fe" font-size="9.8" font-weight="700">agrupadas</text>
                 </g>
 
                 <!-- P3 -->
                 <g class="dfd-seq dfd-t4">
-                  <rect x="624" y="204" width="234" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="636" y="214" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="651" y="227" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P3</text>
-                  <text x="674" y="227" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">DISCRETIZAÇÃO</text>
-                  <text x="636" y="252" fill="#ffffff" font-size="14" font-weight="800">Avaliar Núcleos &amp; Top Procs</text>
-                  <text x="636" y="272" fill="#93e7ff" font-size="10.8">cpu-discretizacao · analise-cpu.js</text>
+                  <rect x="620" y="306" width="240" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
+                  <rect x="632" y="316" width="30" height="18" rx="9" fill="#00aeef"/>
+                  <text x="647" y="329" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P3</text>
+                  <text x="670" y="329" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">DISCRETIZAÇÃO</text>
+                  <text x="632" y="354" fill="#ffffff" font-size="12.4" font-weight="800">Discretizar Núcleos e Processos</text>
+                  <text x="632" y="375" fill="#93e7ff" font-size="10.6">cpu-discretizacao · analise-cpu.js</text>
                 </g>
 
-                <!-- P3 -> E2 & P3 -> P4 -->
+                <!-- P3 -> E2 -->
                 <g class="dfd-seq-flow dfd-t5">
-                  <path d="M 858 222 L 956 222" stroke="#00aeef" stroke-width="2.4" fill="none" marker-end="url(#dfdArrowOut5)"/>
-                  <rect x="863" y="206" width="90" height="32" rx="7" fill="#0a2763" stroke="#00aeef"/><text x="908" y="220" text-anchor="middle" fill="#e0f7ff" font-size="9.8" font-weight="700">Núcleos >80%</text><text x="908" y="232" text-anchor="middle" fill="#e0f7ff" font-size="9.8" font-weight="700">+ Top 5</text>
-
-                  <path d="M 716 296 L 716 370 L 956 370" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#dfdArrow5)"/>
-                  <rect x="739" y="359" width="194" height="22" rx="6" fill="#061338" stroke="#2563eb"/><text x="836" y="374" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Estatísticas consolidadas (1h)</text>
-                </g>
-
-                <!-- P4 -->
-                <g class="dfd-seq dfd-t5">
-                  <rect x="960" y="324" width="184" height="92" rx="18" fill="#0d2e8a" stroke="#3b82f6" stroke-width="2"/>
-                  <rect x="972" y="334" width="30" height="18" rx="9" fill="#00aeef"/>
-                  <text x="987" y="347" text-anchor="middle" fill="#04102e" font-size="10.5" font-weight="900">P4</text>
-                  <text x="1010" y="347" fill="#93e7ff" font-size="10" font-weight="800" letter-spacing="0.06em">RELATÓRIO 1H</text>
-                  <text x="972" y="372" fill="#ffffff" font-size="13.5" font-weight="800">Gerar Relatório CPU</text>
-                  <text x="972" y="392" fill="#93e7ff" font-size="10.8">cpu-relatorio-analista.js</text>
-                </g>
-
-                <!-- P4 -> E2 -->
-                <g class="dfd-seq-flow dfd-t6">
-                  <path d="M 1052 324 L 1052 246" stroke="#00aeef" stroke-width="2.4" fill="none" marker-end="url(#dfdArrowOut5)"/>
-                  <rect x="972" y="274" width="160" height="22" rx="6" fill="#0a2763" stroke="#00aeef"/><text x="1052" y="289" text-anchor="middle" fill="#e0f7ff" font-size="10" font-weight="700">Relatório 1h (PDF / JSON)</text>
+                  <path d="M 860 352 L 952 352" stroke="#00aeef" stroke-width="2.4" fill="none" marker-end="url(#dfdArrowOut5)"/>
+                  <rect x="864" y="312" width="88" height="32" rx="7" fill="#0a2763" stroke="#00aeef"/><text x="908" y="326" text-anchor="middle" fill="#e0f7ff" font-size="9.8" font-weight="700">Núcleos &gt;80%</text><text x="908" y="338" text-anchor="middle" fill="#e0f7ff" font-size="9.8" font-weight="700">+ Top 5 etc.</text>
                 </g>
 
                 <!-- E2: Analista Pedro -->
                 <g class="dfd-seq dfd-t6">
-                  <rect x="960" y="136" width="184" height="106" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
-                  <text x="972" y="156" fill="#bae6fd" font-size="10" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA</text>
-                  <text x="972" y="182" fill="#ffffff" font-size="15.5" font-weight="800">Analista Pedro</text>
-                  <text x="972" y="203" fill="#cbd5e1" font-size="11.2">Analista de Infraestrutura</text>
-                  <text x="972" y="220" fill="#cbd5e1" font-size="11.2">Investiga núcleos e processos</text>
+                  <rect x="956" y="306" width="192" height="92" rx="4" fill="#071336" stroke="#93c5fd" stroke-width="2"/>
+                  <text x="968" y="325" fill="#bae6fd" font-size="9.5" font-weight="800" letter-spacing="0.08em">ENTIDADE EXTERNA</text>
+                  <text x="968" y="349" fill="#ffffff" font-size="15.5" font-weight="800">Analista Pedro</text>
+                  <text x="968" y="368" fill="#cbd5e1" font-size="11">Analista de Infraestrutura</text>
+                  <text x="968" y="384" fill="#cbd5e1" font-size="10.4">Investiga núcleos e processos</text>
                 </g>
               </svg>
             </div>
@@ -6410,7 +6571,7 @@
             <div class="dfd-legend-bar">
               <div class="dfd-legend-items">
                 <span class="dfd-leg-item"><span class="dfd-glyph-entity"></span> Entidade Externa</span>
-                <span class="dfd-leg-item"><span class="dfd-glyph-process"></span> Processo (P1–P4)</span>
+                <span class="dfd-leg-item"><span class="dfd-glyph-process"></span> Processo (P1–P3)</span>
                 <span class="dfd-leg-item"><span class="dfd-glyph-store"></span> Banco de Dados (D1–D2)</span>
                 <span class="dfd-leg-item"><span class="dfd-glyph-flow"></span> Fluxo de Dados</span>
               </div>
@@ -6421,7 +6582,7 @@
 
         <footer class="slide-footer">
           <span class="section-num" data-morph="footer-num" data-morph-mode="translate">05.</span>
-          <span class="footer-meta">analiseCpu-Jose.html · POST /cpu/dashboard · cpuModel.js · cpu-discretizacao.js · cpu-relatorio-analista.js</span>
+          <span class="footer-meta">Script_Capturas_Cpu.py · Slack · analiseCpu-Jose.html · POST /cpu/dashboard · cpuModel.js · cpu-discretizacao.js · cpu-relatorio-analista.js</span>
         </footer>
       </div>
     </section>
