@@ -3661,7 +3661,7 @@
           <div class="cftv-theater reveal d-3">
             <div class="cftv-stage-head">
               <div class="cftv-stage-title">
-                <span class="pill-tag pill-cyan" id="cftvStageBadge">Etapa 1 de 6</span>
+                <span class="pill-tag pill-cyan" id="cftvStageBadge">Etapa 1 de 5</span>
                 <h3 id="cftvStageHeading">1. Captura: Luz convertida em sinal digital</h3>
               </div>
               <span class="cftv-stage-caption" id="cftvStageCaption">Câmera + Sensor CMOS</span>
@@ -3920,116 +3920,78 @@
                 </svg>
               </div>
 
-              <!-- PANEL 5: ARMAZENAMENTO NO NVR -->
+              <!-- PANEL 5: E É AÍ QUE NASCE A OPTIKUS -->
               <div class="cftv-panel" data-cftv-panel="4">
-                <svg viewBox="0 0 880 220" role="img" aria-label="Animação do NVR gravando fluxos de vídeo nos discos de armazenamento">
-                  <!-- NVR Rack -->
-                  <rect x="30" y="34" width="265" height="152" rx="16" fill="#0c1b4d" stroke="#00aeef" stroke-width="1.8"/>
-                  <text x="50" y="60" fill="#7ee3ff" font-size="12" font-weight="800">NVR (GRAVADOR DE VÍDEO)</text>
-                  <rect x="50" y="74" width="225" height="34" rx="6" fill="#071236" stroke="#3b82f6" stroke-opacity="0.4"/>
-                  <circle cx="66" cy="91" r="5" fill="#22c55e" class="anim-rec-blink"/>
-                  <text x="80" y="95" fill="#fff" font-size="11" font-weight="700">Ingestão · 48 canais IP</text>
-                  <rect x="50" y="118" width="225" height="48" rx="8" fill="#071236"/>
-                  <text x="62" y="137" fill="#cbd5e1" font-size="10">Buffer em RAM → Escrita contínua</text>
-                  <text x="62" y="153" fill="#00aeef" font-size="10" font-weight="700">Retenção configurada: 30 dias</text>
-
-                  <!-- Conexão I/O para os discos -->
-                  <path d="M298,110 L356,110" stroke="#00aeef" stroke-width="3" stroke-dasharray="6 4"/>
-                  <polygon points="352,103 366,110 352,117" fill="#00aeef"/>
-
-                  <!-- Discos RAID com rotação animada + blocos gravados -->
-                  <rect x="372" y="24" width="484" height="172" rx="16" fill="#0a1640" stroke="#3b82f6" stroke-width="1.5"/>
-                  <text x="394" y="48" fill="#ffffff" font-size="12" font-weight="800">ARMAZENAMENTO EM DISCO (HDD / RAID)</text>
-
-                  <!-- Disco giratório 1 -->
-                  <g transform="translate(432,110)">
-                    <circle cx="0" cy="0" r="38" fill="#071236" stroke="#00aeef" stroke-width="2"/>
-                    <g class="anim-disk-spin">
-                      <circle cx="0" cy="0" r="24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="14 8"/>
-                      <line x1="0" y1="0" x2="24" y2="-10" stroke="#7ee3ff" stroke-width="2.5"/>
-                    </g>
-                    <circle cx="0" cy="0" r="7" fill="#e2e8f0"/>
-                  </g>
-
-                  <!-- Timeline de blocos gravados no disco -->
-                  <text x="500" y="78" fill="#94a3b8" font-size="11" font-weight="700">Gravação sequencial por período:</text>
-                  <rect x="500" y="88" width="330" height="28" rx="8" fill="#071236" stroke="#1e3a8a"/>
-                  <rect x="504" y="92" width="322" height="20" rx="6" fill="url(#diskBarGrad)" class="anim-disk-fill"/>
+                <svg viewBox="0 0 880 220" role="img" aria-label="E é aí que nasce a Optikus garantindo o funcionamento permanente do vídeo">
                   <defs>
-                    <linearGradient id="diskBarGrad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stop-color="#0038ff"/>
-                      <stop offset="100%" stop-color="#00aeef"/>
-                    </linearGradient>
-                  </defs>
-
-                  <g font-family="monospace" font-size="10" font-weight="700" fill="#7ee3ff">
-                    <rect x="500" y="128" width="76" height="24" rx="6" fill="#0f2568"/>
-                    <text x="515" y="144">14:00</text>
-                    <rect x="584" y="128" width="76" height="24" rx="6" fill="#0f2568"/>
-                    <text x="599" y="144">14:05</text>
-                    <rect x="668" y="128" width="76" height="24" rx="6" fill="#0f2568"/>
-                    <text x="683" y="144">14:10</text>
-                    <rect x="752" y="128" width="78" height="24" rx="6" fill="#0038ff"/>
-                    <text x="763" y="144">REC ●</text>
-                  </g>
-                  <text x="500" y="176" fill="#cbd5e1" font-size="10.5">Disco saturado ou lento = perda imediata de gravações</text>
-                </svg>
-              </div>
-
-              <!-- PANEL 6: CONSULTA E REPRODUÇÃO -->
-              <div class="cftv-panel" data-cftv-panel="5">
-                <svg viewBox="0 0 880 220" role="img" aria-label="Animação do operador consultando gravações do NVR por horário">
-                  <!-- Estação do Operador -->
-                  <rect x="26" y="22" width="375" height="176" rx="16" fill="#0c1b4d" stroke="#00aeef" stroke-width="1.8"/>
-                  <text x="44" y="46" fill="#7ee3ff" font-size="12" font-weight="800">OPERADOR · CONSULTA VMS</text>
-                  <!-- Tela reproduzindo a cena -->
-                  <defs>
-                    <clipPath id="sceneClip6">
-                      <rect x="46" y="58" width="221" height="90" rx="8"/>
+                    <clipPath id="sceneClipOpt5">
+                      <rect x="634" y="76" width="202" height="48" rx="6"/>
                     </clipPath>
                   </defs>
-                  <rect x="44" y="56" width="225" height="94" rx="10" fill="#071236" stroke="#3b82f6"/>
-                  <text x="56" y="74" fill="#22c55e" font-family="monospace" font-size="10" font-weight="700">▶ PLAYBACK · 14:05:18</text>
-                  <line x1="56" y1="132" x2="255" y2="132" stroke="#334155" stroke-width="2"/>
-                  <g clip-path="url(#sceneClip6)">
+
+                  <!-- Bloco Esquerdo: Pressão no Hardware e na Rede -->
+                  <rect x="20" y="22" width="250" height="176" rx="16" fill="#091947" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.5"/>
+                  <text x="36" y="45" fill="#fcd34d" font-size="11" font-weight="800">DESAFIOS POR TRÁS DA CÂMERA</text>
+
+                  <rect x="36" y="57" width="218" height="38" rx="8" fill="#071236" stroke="#3b82f6" stroke-opacity="0.45"/>
+                  <text x="48" y="74" fill="#ffffff" font-size="10.5" font-weight="700">Movimento intenso na cena</text>
+                  <text x="48" y="88" fill="#94a3b8" font-size="9.5">Compactação pesa no hardware</text>
+
+                  <rect x="36" y="102" width="218" height="38" rx="8" fill="#071236" stroke="#3b82f6" stroke-opacity="0.45"/>
+                  <text x="48" y="119" fill="#ffffff" font-size="10.5" font-weight="700">Tráfego contínuo na internet</text>
+                  <text x="48" y="133" fill="#94a3b8" font-size="9.5">Oscilação gera perda de vídeo</text>
+
+                  <rect x="36" y="147" width="218" height="38" rx="8" fill="#071236" stroke="#3b82f6" stroke-opacity="0.45"/>
+                  <text x="48" y="164" fill="#ffffff" font-size="10.5" font-weight="700">Operação crítica 24/7</text>
+                  <text x="48" y="178" fill="#94a3b8" font-size="9.5">Sem espaço para quedas silenciosas</text>
+
+                  <!-- Seta Esquerda -> Optikus -->
+                  <path d="M278,110 L322,110" stroke="#00aeef" stroke-width="3" stroke-dasharray="6 5"/>
+                  <polygon points="318,103 332,110 318,117" fill="#00aeef"/>
+
+                  <!-- Bloco Central: E é aí que nasce a OPTIKUS -->
+                  <rect x="340" y="18" width="216" height="184" rx="18" fill="#0c1b4d" stroke="#00aeef" stroke-width="2"/>
+                  <circle cx="448" cy="68" r="34" fill="#0038ff" fill-opacity="0.24" class="anim-beam"/>
+                  <svg x="420" y="40" width="56" height="56" viewBox="0 0 581.35 581.35" style="color:#ffffff">
+                    <use href="#optikus-eye-mark"/>
+                  </svg>
+                  <text x="448" y="120" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="800" letter-spacing="0.06em">OPTIKUS</text>
+                  <text x="448" y="138" text-anchor="middle" fill="#7ee3ff" font-size="10" font-weight="700">Monitoramento Inteligente</text>
+
+                  <g class="anim-frame-bob-2">
+                    <rect x="356" y="152" width="42" height="22" rx="6" fill="#071236" stroke="#00aeef" stroke-opacity="0.6"/>
+                    <text x="377" y="167" text-anchor="middle" fill="#93e7ff" font-size="9.5" font-weight="800">CPU</text>
+                    <rect x="403" y="152" width="42" height="22" rx="6" fill="#071236" stroke="#00aeef" stroke-opacity="0.6"/>
+                    <text x="424" y="167" text-anchor="middle" fill="#93e7ff" font-size="9.5" font-weight="800">RAM</text>
+                    <rect x="450" y="152" width="44" height="22" rx="6" fill="#071236" stroke="#00aeef" stroke-opacity="0.6"/>
+                    <text x="472" y="167" text-anchor="middle" fill="#93e7ff" font-size="9.5" font-weight="800">REDE</text>
+                    <rect x="499" y="152" width="43" height="22" rx="6" fill="#071236" stroke="#00aeef" stroke-opacity="0.6"/>
+                    <text x="520.5" y="167" text-anchor="middle" fill="#93e7ff" font-size="9.5" font-weight="800">DISCO</text>
+                  </g>
+                  <text x="448" y="190" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Vigia a saúde dos servidores</text>
+
+                  <!-- Seta Optikus -> Vídeo Permanente -->
+                  <path d="M564,110 L604,110" stroke="#22c55e" stroke-width="3"/>
+                  <polygon points="600,103 614,110 600,117" fill="#22c55e"/>
+
+                  <!-- Bloco Direito: Funcionamento Permanente do Vídeo -->
+                  <rect x="622" y="22" width="238" height="176" rx="16" fill="#06282a" stroke="#22c55e" stroke-width="1.8"/>
+                  <circle cx="642" cy="42" r="4.5" fill="#22c55e" class="anim-rec-blink"/>
+                  <text x="653" y="46" fill="#86efac" font-size="10.8" font-weight="800">VÍDEO PERMANENTE · 24/7</text>
+
+                  <rect x="634" y="58" width="214" height="72" rx="10" fill="#071236" stroke="#22c55e" stroke-opacity="0.45"/>
+                  <text x="646" y="74" fill="#7ee3ff" font-family="monospace" font-size="9.8" font-weight="700">● GRAVAÇÃO CONTÍNUA ATIVA</text>
+                  <line x1="644" y1="116" x2="838" y2="116" stroke="#334155" stroke-width="2"/>
+                  <g clip-path="url(#sceneClipOpt5)">
                     <g class="anim-car-move">
-                      <rect x="65" y="114" width="34" height="14" rx="5" fill="#00aeef"/>
-                      <circle cx="74" cy="129" r="3.5" fill="#fff"/>
-                      <circle cx="91" cy="129" r="3.5" fill="#fff"/>
+                      <rect x="652" y="98" width="36" height="14" rx="5" fill="#00aeef"/>
+                      <circle cx="661" cy="114" r="3.5" fill="#ffffff"/>
+                      <circle cx="679" cy="114" r="3.5" fill="#ffffff"/>
                     </g>
                   </g>
 
-                  <!-- Controle lateral operador -->
-                  <rect x="282" y="56" width="102" height="94" rx="10" fill="#071236"/>
-                  <text x="292" y="76" fill="#fff" font-size="10.5" font-weight="700">Filtro de Data</text>
-                  <text x="292" y="96" fill="#7ee3ff" font-family="monospace" font-size="10">Hoje · 14:05</text>
-                  <rect x="292" y="110" width="82" height="24" rx="6" fill="#0038ff"/>
-                  <text x="303" y="126" fill="#fff" font-size="10" font-weight="800">Reproduzir</text>
-
-                  <!-- Linha de busca animada (scrubber) -->
-                  <rect x="44" y="160" width="340" height="22" rx="6" fill="#071236"/>
-                  <line x1="56" y1="171" x2="372" y2="171" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-                  <g class="anim-scrubber">
-                    <circle cx="110" cy="171" r="7" fill="#00aeef"/>
-                  </g>
-
-                  <!-- Fluxo de retorno do NVR para o operador -->
-                  <path d="M675,110 L414,110" stroke="#22c55e" stroke-width="3" stroke-dasharray="8 6"/>
-                  <polygon points="418,103 404,110 418,117" fill="#22c55e"/>
-                  <g class="anim-playback-return">
-                    <rect x="625" y="96" width="58" height="28" rx="8" fill="#22c55e"/>
-                    <text x="633" y="114" fill="#05112e" font-size="10" font-weight="800">CLIP ▶</text>
-                  </g>
-
-                  <!-- NVR Storage à direita -->
-                  <rect x="685" y="34" width="170" height="152" rx="16" fill="#0a1640" stroke="#3b82f6" stroke-width="1.5"/>
-                  <text x="703" y="60" fill="#fff" font-size="11.5" font-weight="800">NVR + DISCO</text>
-                  <rect x="703" y="76" width="134" height="26" rx="6" fill="#0f2568"/>
-                  <text x="713" y="93" fill="#94a3b8" font-family="monospace" font-size="10">14:00 · Gravado</text>
-                  <rect x="703" y="108" width="134" height="26" rx="6" fill="#0038ff" stroke="#00aeef"/>
-                  <text x="713" y="125" fill="#fff" font-family="monospace" font-size="10" font-weight="700">14:05 · Lido ◀</text>
-                  <rect x="703" y="140" width="134" height="26" rx="6" fill="#0f2568"/>
-                  <text x="713" y="157" fill="#94a3b8" font-family="monospace" font-size="10">14:10 · Gravado</text>
+                  <text x="638" y="154" fill="#ffffff" font-size="10.8" font-weight="700">✓ Sem quedas silenciosas</text>
+                  <text x="638" y="174" fill="#86efac" font-size="10.8" font-weight="800">✓ Vídeo sempre pronto como resposta</text>
                 </svg>
               </div>
             </div>
@@ -4043,7 +4005,7 @@
 
         <footer class="slide-footer">
           <span class="section-num" data-morph="footer-num" data-morph-mode="translate">01.</span>
-          <span class="footer-meta">Ciclo completo: Captura → Frames → H.264/H.265 → Rede → NVR/Disco → Consulta</span>
+          <span class="footer-meta">Ciclo: Captura → Frames → Compactação (H.264/H.265) → Rede → Optikus (Funcionamento Permanente do Vídeo)</span>
         </footer>
       </div>
     </section>
@@ -7812,46 +7774,39 @@
       constructor() {
         this.steps = [
           {
-            badge: 'Etapa 1 de 6',
+            badge: 'Etapa 1 de 5',
             heading: '1. Captura: Luz convertida em sinal digital',
             caption: 'Câmera + Sensor CMOS',
             detail: 'A câmera CFTV registra a cena e o sensor transforma fótons de luz em matriz digital de pixels.',
             metric: 'Impacto Optikus: disponibilidade contínua da coleta na borda'
           },
           {
-            badge: 'Etapa 2 de 6',
+            badge: 'Etapa 2 de 5',
             heading: '2. Formação dos Frames: Imagens em sequência',
             caption: '30 quadros por segundo',
             detail: 'O vídeo nasce de fotos individuais (frames) reproduzidas em alta velocidade para representar movimento.',
             metric: 'Impacto Optikus: estabilidade de CPU evita queda de FPS'
           },
           {
-            badge: 'Etapa 3 de 6',
+            badge: 'Etapa 3 de 5',
             heading: '3. Codificação & Compressão: H.264 e H.265',
             caption: 'Espacial + Temporal',
             detail: 'Codecs eliminam repetições dentro do frame (espacial) e entre frames (temporal), reduzindo dados sem perder a cena.',
             metric: 'Impacto Optikus: compressão pesada pressiona CPU e memória RAM'
           },
           {
-            badge: 'Etapa 4 de 6',
+            badge: 'Etapa 4 de 5',
             heading: '4. Transmissão: Pacotes trafegando na rede IP',
             caption: 'Stream RTSP / TCP',
             detail: 'Os fluxos comprimidos seguem em pacotes pela rede corporativa até o servidor responsável pela gravação.',
             metric: 'Impacto Optikus: monitora Latência, Jitter, Perda e Seg. Perdidos'
           },
           {
-            badge: 'Etapa 5 de 6',
-            heading: '5. Armazenamento: NVR gravando em disco',
-            caption: 'NVR + RAID / HDD',
-            detail: 'O NVR recebe dezenas de streams simultâneos, organiza em buffers e grava continuamente os blocos no disco.',
-            metric: 'Impacto Optikus: previne disco cheio, I/O lento e perda de retenção'
-          },
-          {
-            badge: 'Etapa 6 de 6',
-            heading: '6. Consulta & Reprodução: Acesso do operador',
-            caption: 'Busca por Data/Hora',
-            detail: 'O operador consulta a linha do tempo no VMS e resgata do NVR o trecho exato para auditoria de incidentes.',
-            metric: 'Impacto Optikus: garante que o vídeo gravado esteja íntegro quando preciso'
+            badge: 'Etapa 5 de 5',
+            heading: '5. E é aí que nasce a Optikus: Funcionamento permanente do seu vídeo',
+            caption: 'Vídeo contínuo 24/7',
+            detail: 'A Optikus monitora o hardware e a rede por trás das câmeras para impedir quedas e perdas silenciosas.',
+            metric: 'Propósito Optikus: garantir o funcionamento permanente do seu vídeo'
           }
         ];
 
@@ -8234,7 +8189,7 @@
       presentation.goTo(startSlide - 1, true);
     }
     const startCftv = Number(params.get('cftv'));
-    if (Number.isInteger(startCftv) && startCftv >= 1 && startCftv <= 6) {
+    if (Number.isInteger(startCftv) && startCftv >= 1 && startCftv <= 5) {
       if (typeof cftvController.pauseAuto === 'function') cftvController.pauseAuto();
       cftvController.render(startCftv - 1);
     }
