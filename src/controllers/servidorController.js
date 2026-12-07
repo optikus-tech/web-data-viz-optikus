@@ -1,7 +1,7 @@
 var net = require("net");
 var servidorModel = require("../models/servidorModel");
 
-var RELATORIO_ESTRESSE_URL = process.env.RELATORIO_ESTRESSE_URL || "http://localhost:5051/relatorio-estresse";
+var RELATORIO_ESTRESSE_URL = process.env.RELATORIO_ESTRESSE_URL || "http://98.89.63.194:5051/relatorio-estresse";
 var RELATORIO_ESTRESSE_TIMEOUT_MS = 60000;
 
 var responsabilidadesPermitidas = [
