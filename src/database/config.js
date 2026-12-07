@@ -7,6 +7,8 @@ var mySqlConfig = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     port: process.env.DB_PORT,
+    // Garante acentos corretos (Latência, Memória) em qualquer instância
+    charset: "utf8mb4",
     allowPublicKeyRetrieval: ["localhost", "127.0.0.1", "::1"].includes(
         String(process.env.DB_HOST || "").trim().toLowerCase()
     )

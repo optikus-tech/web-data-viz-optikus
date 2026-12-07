@@ -243,7 +243,7 @@ function obterDadosRede(empresa, idServidor, intervaloMinutos) {
       AND servidor.id = ?
       AND componente.status = 'ATIVO'
       AND tipo_componente.nome = 'REDE'
-      AND componente.nome like 'Lat%'
+      AND componente.nome LIKE 'Lat%ncia'
       AND captura.criado_em >= ${inicioJanela}
       AND captura.criado_em <= CURRENT_TIMESTAMP
     ORDER BY periodo, captura.criado_em, captura.id;
