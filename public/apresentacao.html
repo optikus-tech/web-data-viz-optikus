@@ -3391,6 +3391,71 @@
             font-size: 0.72rem;
         }
     }
+
+    /* SLIDE 29: FOTO FINAL DA EQUIPE */
+    .final-photo-layout {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        align-items: center;
+        gap: clamp(1.2rem, 3vw, 2.8rem);
+        padding-right: clamp(1.2rem, 2.2vw, 2rem);
+    }
+
+    .final-photo-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: clamp(0.65rem, 1.3vh, 1.05rem);
+    }
+
+    .final-photo-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.1rem, 4.1vw, 3.4rem);
+        font-weight: 900;
+        line-height: 0.98;
+        letter-spacing: -0.025em;
+        color: var(--opt-heading);
+        text-transform: uppercase;
+    }
+
+    .final-photo-sub {
+        font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+        color: var(--opt-text);
+        line-height: 1.45;
+        max-width: 34ch;
+    }
+
+    .final-photo-frame-wrap {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .final-photo-frame {
+        position: relative;
+        padding: 8px;
+        border-radius: 22px;
+        background: linear-gradient(145deg, rgba(0, 174, 239, 0.45), rgba(0, 56, 255, 0.28));
+        box-shadow: 0 24px 60px rgba(0, 10, 40, 0.65), 0 0 42px rgba(0, 174, 239, 0.18);
+        max-height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .final-photo-frame img {
+        display: block;
+        max-height: clamp(390px, 76vh, 640px);
+        max-width: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 16px;
+    }
   </style>
 </head>
 <body>
@@ -3400,7 +3465,7 @@
   </div>
 
   <div class="deck-controls" aria-label="Controles da apresentação">
-    <span class="hud-counter" id="slideCounter">01 / 28</span>
+    <span class="hud-counter" id="slideCounter">01 / 29</span>
     <button type="button" class="hud-btn" id="linearToggleBtn" title="Alternar visão linear/impressão (L)">Visão Linear</button>
     <button type="button" class="hud-btn" id="prevSlideBtn" aria-label="Slide anterior">◀</button>
     <button type="button" class="hud-btn" id="nextSlideBtn" aria-label="Próximo slide">▶</button>
@@ -7525,6 +7590,49 @@
         </footer>
       </div>
     </section>
+
+    <!-- ===================================================
+         SLIDE 29: FOTO OFICIAL DA EQUIPE (ENCERRAMENTO)
+         =================================================== -->
+    <section class="slide" data-title="08. Equipe Optikus">
+      <div class="diamond diamond-tr decorative" aria-hidden="true"></div>
+      <div class="diamond diamond-bl decorative" aria-hidden="true"></div>
+
+      <div class="slide-content">
+        <div class="final-photo-layout">
+          <div class="final-photo-copy">
+            <div style="display:flex;align-items:center;gap:0.78rem">
+              <span class="morph-eye-anchor" data-morph="brand-eye" data-morph-mode="scale">
+                <svg width="46" height="46" viewBox="0 0 581.35 581.35" style="color:#fff" aria-hidden="true">
+                  <use href="#optikus-eye-mark" />
+                </svg>
+              </span>
+              <span class="pill-tag pill-cyan reveal d-1">Sprint 3 · 1SIS · 2026</span>
+            </div>
+
+            <h2 class="final-photo-title reveal d-2">EQUIPE<br/>OPTIKUS</h2>
+            <div class="slide-rule reveal d-2"><span></span></div>
+            <p class="final-photo-sub reveal d-3">Monitoramento inteligente de infraestrutura CFTV desenvolvido na <strong>São Paulo Tech School</strong>.</p>
+
+            <div class="reveal d-4" style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:0.25rem">
+              <button type="button" class="cftv-ctrl-btn" data-goto="0">↺ Voltar ao início</button>
+              <a href="./index.html" class="cftv-ctrl-btn primary" style="text-decoration:none">Abrir Site Optikus →</a>
+            </div>
+          </div>
+
+          <div class="final-photo-frame-wrap reveal d-2">
+            <div class="final-photo-frame">
+              <img src="./img/apresentacao/equipe-sptech.jpg" alt="Foto oficial da equipe Optikus na São Paulo Tech School" />
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span class="section-num" data-morph="footer-num" data-morph-mode="translate">08.</span>
+          <span class="footer-meta">Optikus · São Paulo Tech School · 2026</span>
+        </footer>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -7562,7 +7670,8 @@
       [84, -2, 45, 0.85, 0.92, -16, 110, 45, 0.60, 0.00, 52, 50], // 25 DFD Eryka
       [4, 97, 45, 1.05, 0.95,  106, -16, 75, 0.60, 0.00, 50, 50], // 26 Banco Eryka
       [4, 97, 45, 1.05, 0.95,  102, 50, 45, 0.68, 0.82,  50, 46], // 27 Aprendizado
-      [4, 97, 45, 1.05, 0.96,   84, -2, 45, 0.85, 0.95,  50, 45]  // 28 Obrigado
+      [4, 97, 45, 1.05, 0.96,   84, -2, 45, 0.85, 0.95,  50, 45], // 28 Obrigado
+      [-14, 102, 45, 0.85, 0.88, 92, -6, 45, 0.78, 0.86,  62, 48]  // 29 Foto da Equipe
     ];
 
     class SlidePresentation {
