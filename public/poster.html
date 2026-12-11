@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optikus · Pôster Acadêmico — Monitoramento Inteligente CFTV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --opt-deep: #071336;
+      --opt-navy: #0a1b4d;
+      --opt-royal: #0d2e8a;
+      --opt-blue: #0047ff;
+      --opt-cyan: #00aeef;
+      --opt-teal: #0284c7;
+      --opt-ice: #e0f2fe;
+      --opt-surface: #f1f5f9;
+      --opt-paper: #ffffff;
+      --opt-ink: #0f172a;
+      --opt-muted: #475569;
+      --opt-border: #cbd5e1;
+      --opt-border-soft: #e2e8f0;
+      --font-display: 'Montserrat', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --poster-scale: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 174, 239, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(0, 71, 255, 0.16), transparent 46%),
+        #0b1530;
+      color: var(--opt-ink);
+      min-height: 100vh;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =======================================================
+       BARRA SUPERIOR INTERATIVA (OCULTA NA IMPRESSÃO / PDF)
+       ======================================================= */
+    .poster-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      padding: 0.7rem 1.4rem;
+      background: rgba(7, 19, 54, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid rgba(0, 174, 239, 0.35);
+      color: #f8fafc;
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .toolbar-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .toolbar-brand-text strong {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+
+    .toolbar-brand-text span {
+      font-size: 0.75rem;
+      color: #93e7ff;
+      font-weight: 500;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-hint {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      padding: 0.32rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .tb-btn {
+      appearance: none;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.44rem 0.92rem;
+      border-radius: 999px;
+      border: 1px solid rgba(147, 197, 253, 0.42);
+      background: rgba(13, 46, 138, 0.65);
+      color: #e0f2fe;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 180ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .tb-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tb-btn.primary {
+      background: linear-gradient(135deg, var(--opt-blue), var(--opt-cyan));
+      border-color: rgba(126, 227, 255, 0.85);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 174, 239, 0.28);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tb-btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--opt-cyan);
+        background: rgba(0, 71, 255, 0.72);
+      }
+      .tb-btn.primary:hover {
+        background: linear-gradient(135deg, #1a5cff, #1cc0ff);
+      }
+    }
+
+    /* =======================================================
+       PALCO DO PÔSTER E FOLHA 3:4 (PROPORÇÃO 900mm × 1200mm)
+       ======================================================= */
+    .poster-stage {
+      width: 100%;
+      padding: 1.5rem 1rem 2.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    .poster-scale-box {
+      width: 1350px;
+      min-height: 1800px;
+      transform-origin: top center;
+      transition: transform 240ms var(--ease-out);
+    }
+
+    body.fit-screen .poster-stage {
+      overflow-x: hidden;
+    }
+
+    body.fit-screen .poster-scale-box {
+      transform: scale(var(--poster-scale));
+    }
+
+    .poster-sheet {
+      width: 1350px;
+      height: 1800px;
+      background: var(--opt-surface);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(3, 8, 28, 0.68), 0 0 0 1px rgba(0, 174, 239, 0.35);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* =======================================================
+       CABEÇALHO INSTITUCIONAL (IDENTIFICAÇÃO)
+       ======================================================= */
+    .poster-header {
+      background:
+        radial-gradient(circle at 88% 22%, rgba(0, 174, 239, 0.24), transparent 40%),
+        linear-gradient(135deg, var(--opt-deep) 0%, var(--opt-navy) 56%, var(--opt-royal) 100%);
+      color: #ffffff;
+      padding: 24px 30px 20px;
+      border-bottom: 5px solid var(--opt-cyan);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-wordmark {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-wordmark strong {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+    }
+
+    .brand-wordmark span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #7ee3ff;
+      text-transform: uppercase;
+    }
+
+    .inst-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .inst-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(126, 227, 255, 0.42);
+      color: #e0f2fe;
+    }
+
+    .inst-pill.accent {
+      background: rgba(0, 174, 239, 0.2);
+      border-color: var(--opt-cyan);
+      color: #ffffff;
+    }
+
+    .poster-title-block {
+      text-align: center;
+      padding: 2px 10px 4px;
+    }
+
+    .poster-title-block h1 {
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .poster-subtitle {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+      max-width: 98ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .authors-block {
+      background: rgba(4, 13, 38, 0.56);
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      border-radius: 10px;
+      padding: 9px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .authors-list {
+      font-size: 12.2px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.45;
+    }
+
+    .authors-list sup {
+      color: #7ee3ff;
+      font-weight: 800;
+      margin-right: 1px;
+    }
+
+    .authors-list .ra {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #93c5fd;
+      font-weight: 500;
+    }
+
+    .advisors-line {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .advisors-line .placeholder-inline {
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    /* =======================================================
+       CORPO EM 3 COLUNAS (GRID EDITORIAL ACADÊMICO)
+       ======================================================= */
+    .poster-grid {
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: 0.96fr 1.24fr 0.96fr;
+      gap: 16px;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .poster-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .section-card {
+      background: var(--opt-paper);
+      border: 1px solid var(--opt-border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+
+    .section-card.grow {
+      flex: 1 1 auto;
+    }
+
+    .section-card.accent-top {
+      border-top: 3.5px solid var(--opt-blue);
+    }
+
+    .section-card.cyan-top {
+      border-top: 3.5px solid var(--opt-cyan);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--opt-border-soft);
+      padding-bottom: 6px;
+    }
+
+    .section-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--opt-royal), var(--opt-blue));
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: 13.4px;
+      font-weight: 800;
+      color: var(--opt-deep);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .sec-tag {
+      font-size: 9.8px;
+      font-weight: 700;
+      color: var(--opt-teal);
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .prose {
+      font-size: 11.4px;
+      color: #1e293b;
+      line-height: 1.44;
+      text-align: justify;
+    }
+
+    .prose strong {
+      color: var(--opt-deep);
+    }
+
+    .callout-box {
+      background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+      border-left: 3.5px solid var(--opt-blue);
+      border-radius: 0 8px 8px 0;
+      padding: 8px 11px;
+      font-size: 11.2px;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    .callout-box strong {
+      color: var(--opt-royal);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 11.1px;
+      color: #1e293b;
+      line-height: 1.38;
+    }
+
+    .bullet-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.48em;
+      width: 6px;
+      height: 6px;
+      border-radius: 1.5px;
+      transform: rotate(45deg);
+      background: var(--opt-cyan);
+    }
+
+    /* Personas mini strip */
+    .persona-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .persona-mini {
+      background: #f8fafc;
+      border: 1px solid var(--opt-border-soft);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .persona-mini strong {
+      font-size: 10.6px;
+      color: var(--opt-deep);
+    }
+
+    .persona-mini span {
+      font-size: 9.7px;
+      color: var(--opt-muted);
+      line-height: 1.28;
+    }
+
+    /* Sprints timeline */
+    .sprint-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .sprint-step {
+      background: #f8fafc;
+      border: 1px solid var(--opt-border);
+      border-radius: 8px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sprint-step .sp-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--opt-blue);
+      text-transform: uppercase;
+    }
+
+    .sprint-step strong {
+      font-size: 10.6px;
+      color: var(--opt-ink);
+      line-height: 1.22;
+    }
+
+    .sprint-step p {
+      font-size: 9.8px;
+      color: var(--opt-muted);
+      line-height: 1.3;
+    }
+
+    /* Tecnologias stack table */
+    .tech-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tech-row {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 5.5px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--opt-border-soft);
+    }
+
+    .tech-cat {
+      font-size: 9.8px;
+      font-weight: 800;
+      color: var(--opt-royal);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tech-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .t-chip {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .t-chip.core {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+
+    /* =======================================================
+       ARTEFATOS VISUAIS DA COLUNA CENTRAL
+       ======================================================= */
+    .figure-frame {
+      background: #f8fafc;
+      border: 1px solid var(--opt-border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .figure-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .figure-caption {
+      font-size: 9.8px;
+      color: var(--opt-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .figure-caption strong {
+      color: var(--opt-deep);
+    }
+
+    .er-legend-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 9.8px;
+      font-weight: 700;
+      color: #334155;
+      padding: 4px 8px;
+      background: #ffffff;
+      border: 1px solid var(--opt-border-soft);
+      border-radius: 8px;
+      width: 100%;
+    }
+
+    .er-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .er-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Telas & Dashboards Grid (2x2) */
+    .screens-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      flex: 1;
+    }
+
+    .screen-slot {
+      background: #f8fafc;
+      border: 1px solid var(--opt-border);
+      border-radius: 9px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-out), border-color 180ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .screen-slot:hover {
+        transform: translateY(-1px);
+        border-color: var(--opt-cyan);
+      }
+    }
+
+    .screen-media {
+      width: 100%;
+      aspect-ratio: 16 / 10.8;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .screen-media.placeholder-slot {
+      background:
+        radial-gradient(circle at 1px 1px, rgba(37, 99, 235, 0.14) 1px, transparent 0),
+        linear-gradient(155deg, #f0f9ff, #eff6ff);
+      background-size: 16px 16px, 100% 100%;
+      border: 1.5px dashed #38bdf8;
+      padding: 10px;
+      text-align: center;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ph-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--opt-teal);
+      opacity: 0.9;
+    }
+
+    .ph-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--opt-royal);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ph-sub {
+      font-size: 9.2px;
+      color: #475569;
+      line-height: 1.28;
+    }
+
+    .screen-cap {
+      font-size: 9.5px;
+      color: #334155;
+      line-height: 1.28;
+      text-align: center;
+    }
+
+    .screen-cap strong {
+      color: var(--opt-deep);
+    }
+
+    .slot-file-input {
+      display: none;
+    }
+
+    /* =======================================================
+       COLUNA DIREITA: KPIs, SOLUÇÕES, DISCIPLINAS, CONCLUSÃO E REFS
+       ======================================================= */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .kpi-box {
+      background: linear-gradient(160deg, var(--opt-deep), var(--opt-royal));
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 8px 6px;
+      text-align: center;
+      border-bottom: 3px solid var(--opt-cyan);
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .kpi-lbl {
+      font-size: 8.8px;
+      font-weight: 600;
+      color: #bae6fd;
+      margin-top: 2px;
+      line-height: 1.18;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .sol-item {
+      background: #f8fafc;
+      border: 1px solid var(--opt-border-soft);
+      border-left: 3px solid var(--opt-blue);
+      border-radius: 7px;
+      padding: 6.5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sol-item.cyan {
+      border-left-color: var(--opt-cyan);
+    }
+
+    .sol-item strong {
+      font-size: 10.2px;
+      color: var(--opt-deep);
+    }
+
+    .sol-item span {
+      font-size: 9.6px;
+      color: #334155;
+      line-height: 1.3;
+    }
+
+    .placeholder-banner {
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+      border-radius: 8px;
+      padding: 6.5px 9px;
+      font-size: 9.8px;
+      color: #78350f;
+      line-height: 1.35;
+    }
+
+    .placeholder-banner strong {
+      color: #92400e;
+    }
+
+    /* Disciplinas Grid */
+    .disc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .disc-card {
+      background: #f8fafc;
+      border: 1px solid var(--opt-border-soft);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .disc-card strong {
+      font-size: 10.1px;
+      color: var(--opt-royal);
+    }
+
+    .disc-card p {
+      font-size: 9.7px;
+      color: #334155;
+      line-height: 1.32;
+    }
+
+    /* Referencias ABNT */
+    .refs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 7.9px;
+      color: #334155;
+      line-height: 1.24;
+      overflow-wrap: anywhere;
+    }
+
+    .refs-list p strong {
+      color: var(--opt-deep);
+    }
+
+    .refs-list .ph-ref {
+      color: #92400e;
+      background: #fffbeb;
+      border-left: 2.5px solid #d97706;
+      padding: 3px 6px;
+      border-radius: 0 5px 5px 0;
+    }
+
+    /* =======================================================
+       RODAPÉ INSTITUCIONAL
+       ======================================================= */
+    .poster-footer {
+      background: var(--opt-deep);
+      color: #cbd5e1;
+      padding: 10px 26px;
+      border-top: 3px solid var(--opt-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .poster-footer strong {
+      color: #ffffff;
+    }
+
+    /* =======================================================
+       RESPONSIVIDADE PARA TELAS MENORES (APENAS SCREEN)
+       ======================================================= */
+    @media screen and (max-width: 1080px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+      .poster-toolbar {
+        padding: 0.6rem 0.75rem;
+        gap: 0.5rem;
+      }
+      .toolbar-brand {
+        min-width: 0;
+        flex: 1 1 100%;
+      }
+      .toolbar-brand-text span {
+        white-space: normal;
+      }
+      .poster-stage {
+        padding: 0.65rem;
+        overflow-x: hidden;
+      }
+      .poster-scale-box,
+      body.fit-screen .poster-scale-box {
+        width: 100%;
+        max-width: 100%;
+        min-height: 0;
+        transform: none !important;
+      }
+      .poster-sheet {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .poster-header {
+        padding: 14px 14px 12px;
+        min-width: 0;
+      }
+      .header-top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .inst-badges {
+        justify-content: flex-start;
+      }
+      .poster-title-block {
+        padding: 2px 0;
+      }
+      .poster-title-block h1 {
+        font-size: clamp(1.05rem, 4.4vw, 1.65rem);
+        overflow-wrap: break-word;
+      }
+      .poster-subtitle,
+      .authors-list,
+      .advisors-line,
+      .prose,
+      .callout-box,
+      .bullet-list li {
+        overflow-wrap: anywhere;
+      }
+      .poster-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+        gap: 12px;
+      }
+      .poster-col,
+      .section-card {
+        min-width: 0;
+      }
+      .section-head {
+        flex-wrap: wrap;
+      }
+      .persona-mini-grid,
+      .sprint-steps,
+      .solutions-grid,
+      .disc-grid,
+      .screens-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tech-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+      .poster-footer {
+        flex-direction: column;
+        text-align: center;
+        padding: 10px 12px;
+      }
+      .toolbar-hint {
+        display: none;
+      }
+    }
+
+    /* =======================================================
+       REDUCED MOTION
+       ======================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* =======================================================
+       IMPRESSÃO E EXPORTAÇÃO PDF (PROPORÇÃO 900mm × 1200mm)
+       ======================================================= */
+    @page {
+      size: 900mm 1200mm;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 900mm !important;
+        height: 1200mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #f1f5f9 !important;
+        overflow: hidden !important;
+      }
+
+      .poster-toolbar {
+        display: none !important;
+      }
+
+      .poster-stage {
+        width: 900mm !important;
+        height: 1200mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        display: block !important;
+      }
+
+      .poster-scale-box,
+      body.fit-screen .poster-scale-box {
+        width: 1350px !important;
+        height: 1800px !important;
+        min-height: 0 !important;
+        transform-origin: top left !important;
+        transform: scale(2.519685) !important;
+        margin: 0 !important;
+      }
+
+      .poster-sheet {
+        width: 1350px !important;
+        height: 1800px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .poster-grid {
+        grid-template-columns: 0.96fr 1.24fr 0.96fr !important;
+      }
+
+      .screen-slot:hover {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="fit-screen">
+  <!-- Símbolo oficial Optikus -->
+  <svg width="0" height="0" style="position:absolute;opacity:0;pointer-events:none" aria-hidden="true">
+    <defs>
+      <g id="optikus-eye-mark">
+        <path fill="currentColor" d="M419.33,227.11c-2.37,8.69-6.96,16.9-13.79,23.73-20.9,20.9-54.78,20.9-75.67,0-20.9-20.9-20.9-54.78,0-75.67,6.71-6.71,14.76-11.26,23.29-13.66-53.43-25.85-119.57-16.62-163.92,27.73-56.03,56.03-56.03,146.85,0,202.88,56.03,56.03,146.85,56.03,202.88,0,44.64-44.64,53.71-111.37,27.21-165Z"/>
+        <path fill="currentColor" d="M109.42,309.15H0c4.25,68.29,32.45,135.38,84.64,187.56,52.19,52.19,119.27,80.39,187.56,84.64v-109.42c-41.64-4.14-80.48-22.45-110.41-52.37-29.92-29.92-48.23-68.77-52.37-110.41Z"/>
+        <path fill="currentColor" d="M149.58,175.86l-77.4-77.4C27.95,148.51,3.89,210.14,0,272.78h109.42c3.54-35.63,17.46-69.21,40.15-96.91Z"/>
+        <path fill="currentColor" d="M456.24,216.21c10.48,23.23,16.02,48.63,16.02,74.75,0,48.42-19.03,94.35-53.27,128.6-29.93,29.93-68.77,48.23-110.41,52.37v109.42c68.29-4.25,135.38-32.45,187.56-84.64,90.7-90.7,109-226.38,54.9-335.24l-94.81,54.73Z"/>
+        <path fill="currentColor" d="M290.39,109.1c48.42,0,94.35,19.03,128.59,53.27,6.99,6.99,13.35,14.47,19.04,22.36l94.81-54.74c-10.52-15.81-22.75-30.83-36.69-44.77C386.83-24.1,212.19-28.23,97.91,72.77l77.38,77.38c32.37-26.52,72.78-41.05,115.1-41.05Z"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Barra de ferramentas para visualização e exportação em PDF -->
+  <nav class="poster-toolbar" aria-label="Controles do pôster acadêmico">
+    <div class="toolbar-brand">
+      <svg width="28" height="28" viewBox="0 0 581.35 581.35" style="color:#00aeef" aria-hidden="true">
+        <use href="#optikus-eye-mark" />
+      </svg>
+      <div class="toolbar-brand-text">
+        <strong>OPTIKUS · PÔSTER ACADÊMICO</strong>
+        <span>Proporção 3:4 (900mm × 1200mm) · Modelo Grupo + Adições Individuais</span>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <span class="toolbar-hint">Dica: clique nos quadros de prints para inserir imagens reais</span>
+      <button type="button" class="tb-btn" id="toggleZoomBtn">Tamanho real (100%)</button>
+      <button type="button" class="tb-btn primary" id="printPosterBtn">Imprimir / Salvar PDF</button>
+    </div>
+  </nav>
+
+  <div class="poster-stage">
+    <div class="poster-scale-box" id="posterScaleBox">
+      <article class="poster-sheet" id="posterSheet">
+
+        <!-- =====================================================
+             1. IDENTIFICAÇÃO E TÍTULO
+             ===================================================== -->
+        <header class="poster-header">
+          <div class="header-top-bar">
+            <div class="brand-lockup">
+              <svg width="42" height="42" viewBox="0 0 581.35 581.35" style="color:#ffffff" aria-hidden="true">
+                <use href="#optikus-eye-mark" />
+              </svg>
+              <div class="brand-wordmark">
+                <strong>OPTIKUS</strong>
+                <span>Monitoramento Inteligente CFTV</span>
+              </div>
+            </div>
+
+            <div class="inst-badges">
+              <span class="inst-pill">São Paulo Tech School · SPTech</span>
+              <span class="inst-pill">1SIS · Sistemas de Informação</span>
+              <span class="inst-pill accent">Sprint 3 · 2026</span>
+            </div>
+          </div>
+
+          <div class="poster-title-block">
+            <h1>OPTIKUS: MONITORAMENTO INTELIGENTE E ANÁLISE PREDITIVA PARA INFRAESTRUTURA DE CFTV</h1>
+            <p class="poster-subtitle">Plataforma web de observabilidade em tempo real, simulação de capacidade NVR/IA e diagnóstico proativo para sistemas de videomonitoramento contínuo 24/7</p>
+          </div>
+
+          <div class="authors-block">
+            <p class="authors-list">
+              <sup>1</sup>Bruna Marcelino ·
+              <sup>2</sup>Daniel Rocha ·
+              <sup>3</sup>Eryka Lima ·
+              <sup>4</sup>Giulia Bortoletto ·
+              <sup>5</sup>José Daniel ·
+              <sup>6</sup>Lucas Galvão
+            </p>
+            <p class="advisors-line">
+              Orientadora: <strong>Fernanda Caramico</strong> ·
+              <sup>1–6</sup>Alunos de Sistemas de Informação (1º Semestre) – SPTech – São Paulo – SP
+            </p>
+          </div>
+        </header>
+
+        <!-- =====================================================
+             CORPO PRINCIPAL EM 3 COLUNAS
+             ===================================================== -->
+        <main class="poster-grid">
+
+          <!-- ========== COLUNA 1: CONTEXTO, PROBLEMA & DESENVOLVIMENTO ========== -->
+          <div class="poster-col">
+
+            <section class="section-card accent-top" aria-labelledby="sec-problema">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">01</span>
+                  <h2 id="sec-problema">Introdução &amp; Problema</h2>
+                </div>
+                <span class="sec-tag">Contexto CFTV</span>
+              </div>
+
+              <p class="prose">
+                Sistemas urbanos e corporativos de Circuito Fechado de Televisão (CFTV), como o programa <strong>SmartSampa</strong> (que supera <strong>50.000 câmeras</strong> segundo o Contrato N.º 032/SMSU/2023), operam em regime contínuo <strong>24/7</strong>, no qual o vídeo atua como resposta crítica a incidentes e auditorias.
+              </p>
+
+              <div class="callout-box">
+                <strong>Dor Central — Software vs. Hardware:</strong> Configurações de resolução, taxa de quadros (FPS), compactação (H.264/H.265) e movimentação na cena alteram dinamicamente a pressão sobre <strong>CPU, RAM, Disco e Rede</strong>. Sem observabilidade, ocorrem quedas silenciosas, perda de frames e perda de pacotes sem aviso prévio.
+              </div>
+
+              <ul class="bullet-list">
+                <li><strong>Objetivo Geral:</strong> Monitorar continuamente os servidores CFTV para evitar interrupções invisíveis e garantir a disponibilidade permanente do vídeo.</li>
+                <li><strong>Objetivos Específicos:</strong> Antecipar saturação de recursos, simular expansão de câmeras/IA, mensurar continuidade de rede, detectar <em>memory leaks</em>, auditar núcleos de CPU e avaliar a postura de cibersegurança.</li>
+              </ul>
+
+              <div class="persona-mini-grid" aria-label="Perfis atendidos pela solução">
+                <div class="persona-mini">
+                  <strong>Gestora Mariana</strong>
+                  <span>Planeja capacidade NVR/IA e antecipa gargalos de frota.</span>
+                </div>
+                <div class="persona-mini">
+                  <strong>Analista Pedro</strong>
+                  <span>Investiga CPU, RAM, rede (ICR) e incidentes críticos.</span>
+                </div>
+                <div class="persona-mini">
+                  <strong>Admin Lucas</strong>
+                  <span>Calibra limites, perfis técnicos e acessos por empresa.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="section-card cyan-top" aria-labelledby="sec-metodo">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">02</span>
+                  <h2 id="sec-metodo">Método de Desenvolvimento</h2>
+                </div>
+                <span class="sec-tag">3 Sprints</span>
+              </div>
+
+              <p class="prose">
+                O projeto foi conduzido de forma incremental com práticas ágeis (Scrum em 3 Sprints), combinando mapeamento de personas, Diagramas de Fluxo de Dados (DFD) por módulo, modelagem relacional compartilhada e implantação distribuída na nuvem.
+              </p>
+
+              <div class="sprint-steps">
+                <div class="sprint-step">
+                  <span class="sp-badge">Sprint 1 · 100%</span>
+                  <strong>Descoberta &amp; Base</strong>
+                  <p>Levantamento do ciclo CFTV, proto-personas, personas e schema inicial.</p>
+                </div>
+                <div class="sprint-step">
+                  <span class="sp-badge">Sprint 2 · 100%</span>
+                  <strong>Nuvem &amp; Coleta</strong>
+                  <p>Instâncias AWS EC2, containers Docker e agentes Python, Java e Node.js.</p>
+                </div>
+                <div class="sprint-step">
+                  <span class="sp-badge">Sprint 3 · 100%</span>
+                  <strong>Dashboards &amp; IA</strong>
+                  <p>6 soluções analíticas integradas, evolução do banco e alertas no Slack.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="section-card grow accent-top" aria-labelledby="sec-tech">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">03</span>
+                  <h2 id="sec-tech">Tecnologias &amp; Métricas</h2>
+                </div>
+                <span class="sec-tag">Stack Real</span>
+              </div>
+
+              <div class="tech-groups">
+                <div class="tech-row">
+                  <span class="tech-cat">Coleta (Borda)</span>
+                  <div class="tech-chips">
+                    <span class="t-chip core">Python (psutil)</span>
+                    <span class="t-chip core">Java (ICMP / Jitter)</span>
+                    <span class="t-chip">Node.js (os)</span>
+                  </div>
+                </div>
+                <div class="tech-row">
+                  <span class="tech-cat">Banco de Dados</span>
+                  <div class="tech-chips">
+                    <span class="t-chip core">MySQL 8.4</span>
+                    <span class="t-chip">Triggers SQL</span>
+                    <span class="t-chip">Views</span>
+                    <span class="t-chip">PK / FK Integridade</span>
+                  </div>
+                </div>
+                <div class="tech-row">
+                  <span class="tech-cat">Back-end &amp; PDF</span>
+                  <div class="tech-chips">
+                    <span class="t-chip core">Node.js 22</span>
+                    <span class="t-chip core">Express</span>
+                    <span class="t-chip">mysql2</span>
+                    <span class="t-chip">Python Flask</span>
+                    <span class="t-chip">ReportLab</span>
+                  </div>
+                </div>
+                <div class="tech-row">
+                  <span class="tech-cat">Front-end</span>
+                  <div class="tech-chips">
+                    <span class="t-chip core">HTML5</span>
+                    <span class="t-chip core">CSS3</span>
+                    <span class="t-chip core">JavaScript</span>
+                    <span class="t-chip">Chart.js</span>
+                  </div>
+                </div>
+                <div class="tech-row">
+                  <span class="tech-cat">Cloud &amp; Alertas</span>
+                  <div class="tech-chips">
+                    <span class="t-chip core">AWS EC2</span>
+                    <span class="t-chip core">Docker</span>
+                    <span class="t-chip">Slack Bolt SDK</span>
+                  </div>
+                </div>
+              </div>
+
+              <ul class="bullet-list" style="margin-top:2px;">
+                <li><strong>CPU &amp; Processos:</strong> Uso %, frequência relativa (GHz), núcleos &gt;80%, Top 5 processos e regressão linear (R² até 90%).</li>
+                <li><strong>Memória RAM &amp; Rede:</strong> Crescimento horário (+p.p./h), tempo em criticidade, Latência, Jitter, Perda de Pacotes e ICR (%).</li>
+                <li><strong>Capacidade &amp; Segurança:</strong> Ocupação NVR/IA (câmeras, operadores, pessoas/min, TB, GPU) e matriz de risco em 12 domínios.</li>
+              </ul>
+            </section>
+          </div>
+
+          <!-- ========== COLUNA 2: ARQUITETURA, MODELAGEM TOTAL & DASHBOARDS ========== -->
+          <div class="poster-col">
+
+            <section class="section-card cyan-top" aria-labelledby="sec-arq">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">04</span>
+                  <h2 id="sec-arq">Diagrama de Solução Técnica</h2>
+                </div>
+                <span class="sec-tag">AWS EC2 · Docker</span>
+              </div>
+
+              <div class="figure-frame">
+                <svg class="figure-svg" viewBox="0 0 920 290" role="img" aria-label="Diagrama da arquitetura distribuída Optikus em AWS EC2 e Docker">
+                  <defs>
+                    <marker id="pArrBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                      <path d="M1 1.5 L9 5 L1 8.5Z" fill="#1d4ed8"/>
+                    </marker>
+                    <marker id="pArrCyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                      <path d="M1 1.5 L9 5 L1 8.5Z" fill="#0284c7"/>
+                    </marker>
+                  </defs>
+
+                  <!-- Zona 1: 6 Instancias -->
+                  <rect x="8" y="64" width="214" height="218" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="5 3"/>
+                  <rect x="18" y="73" width="56" height="16" rx="8" fill="#0284c7"/>
+                  <text x="46" y="84" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">AWS EC2</text>
+                  <text x="80" y="84" fill="#1e3a8a" font-size="9" font-weight="800">6 INSTÂNCIAS (PONTA)</text>
+                  <text x="18" y="98" fill="#64748b" font-size="8.5" font-weight="600">Coletores Python + Java por integrante</text>
+
+                  <g font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#0f172a">
+                    <rect x="18" y="106" width="194" height="24" rx="5" fill="#f8fafc" stroke="#93c5fd"/><text x="26" y="122">Bruna · Daniel · Eryka</text>
+                    <rect x="18" y="135" width="194" height="24" rx="5" fill="#f8fafc" stroke="#93c5fd"/><text x="26" y="151">Giulia · José · Lucas</text>
+                    <rect x="18" y="168" width="194" height="46" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+                    <text x="26" y="185" fill="#1e3a8a" font-size="9.2" font-weight="800">MÉTRICAS COLETADAS</text>
+                    <text x="26" y="199" fill="#334155" font-size="8.8">CPU, núcleos, RAM, Disco e Rede</text>
+                    <rect x="18" y="222" width="194" height="48" rx="6" fill="#f0f9ff" stroke="#0284c7"/>
+                    <text x="26" y="239" fill="#0369a1" font-size="9.2" font-weight="800">ROBO / NOTIFICAÇÕES</text>
+                    <text x="26" y="253" fill="#334155" font-size="8.8">Alertas Python e relatórios automáticos</text>
+                  </g>
+
+                  <!-- Zona 2: Slack Unico -->
+                  <rect x="376" y="10" width="234" height="52" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+                  <text x="493" y="26" text-anchor="middle" fill="#0369a1" font-size="8.5" font-weight="800">CANAL ÚNICO DO GRUPO</text>
+                  <text x="493" y="42" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Slack (Alertas &amp; Relatórios)</text>
+                  <text x="493" y="55" text-anchor="middle" fill="#475569" font-size="8.5">Integração contínua Python &amp; Java</text>
+
+                  <!-- Zona 3: EC2 Principal -->
+                  <rect x="314" y="114" width="388" height="168" rx="14" fill="#eff6ff" stroke="#0284c7" stroke-width="1.8"/>
+                  <rect x="326" y="124" width="56" height="16" rx="8" fill="#0284c7"/>
+                  <text x="354" y="135" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">AWS EC2</text>
+                  <text x="388" y="135" fill="#0c4a6e" font-size="9.2" font-weight="800">INSTÂNCIA PRINCIPAL DO GRUPO (DOCKER)</text>
+
+                  <!-- Container MySQL -->
+                  <rect x="328" y="152" width="166" height="116" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+                  <line x1="334" y1="152" x2="334" y2="268" stroke="#0284c7" stroke-width="2.2"/>
+                  <line x1="339" y1="152" x2="339" y2="268" stroke="#38bdf8" stroke-width="1.3"/>
+                  <text x="348" y="172" fill="#0284c7" font-size="8.5" font-weight="800">CONTAINER MYSQL 8.4</text>
+                  <text x="348" y="194" fill="#0f172a" font-size="14" font-weight="800">Banco Central</text>
+                  <text x="348" y="213" fill="#334155" font-size="9">17 tabelas consolidadas</text>
+                  <text x="348" y="227" fill="#334155" font-size="9">(Grupo + Daniel + Eryka)</text>
+                  <text x="348" y="247" fill="#0369a1" font-size="8.4" font-weight="700">Triggers · Views · FKs</text>
+
+                  <!-- Container Web-data-viz -->
+                  <rect x="526" y="152" width="162" height="116" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+                  <text x="538" y="172" fill="#0284c7" font-size="8.5" font-weight="800">CONTAINER WEB</text>
+                  <text x="538" y="194" fill="#0f172a" font-size="13.5" font-weight="800">Web-data-viz</text>
+                  <text x="538" y="213" fill="#1e3a8a" font-size="9" font-weight="700">Node.js · Express · Chart.js</text>
+                  <text x="538" y="228" fill="#334155" font-size="9">APIs REST + Dashboards</text>
+                  <text x="538" y="247" fill="#0369a1" font-size="8.4" font-weight="700">+ Flask / ReportLab (PDF)</text>
+
+                  <!-- Zona 4: Perfis -->
+                  <g>
+                    <text x="762" y="106" fill="#1e3a8a" font-size="9" font-weight="800">PERFIS DE ACESSO</text>
+                    <rect x="762" y="114" width="148" height="48" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="772" y="132" fill="#0f172a" font-size="11.5" font-weight="800">Admin / RH</text>
+                    <text x="772" y="148" fill="#475569" font-size="8.6">Perfis, acessos e limites</text>
+
+                    <rect x="762" y="172" width="148" height="48" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="772" y="190" fill="#0f172a" font-size="11.5" font-weight="800">Gestor (Mariana)</text>
+                    <text x="772" y="206" fill="#475569" font-size="8.6">Previsão CPU &amp; Simulador</text>
+
+                    <rect x="762" y="230" width="148" height="48" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="772" y="248" fill="#0f172a" font-size="11.5" font-weight="800">Analista (Pedro)</text>
+                    <text x="772" y="264" fill="#475569" font-size="8.6">Rede, RAM, CPU e Ciber</text>
+                  </g>
+
+                  <!-- Fluxos -->
+                  <path d="M115 64 V36 H372" stroke="#0284c7" stroke-width="2" fill="none" marker-end="url(#pArrCyan)"/>
+                  <rect x="150" y="22" width="164" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+                  <text x="232" y="34" text-anchor="middle" fill="#0c4a6e" font-size="8.6" font-weight="700">Alertas / relatórios (Python)</text>
+
+                  <path d="M222 210 H324" stroke="#1d4ed8" stroke-width="2.2" fill="none" marker-end="url(#pArrBlue)"/>
+                  <rect x="232" y="182" width="76" height="24" rx="5" fill="#eff6ff" stroke="#2563eb"/>
+                  <text x="270" y="197" text-anchor="middle" fill="#1e3a8a" font-size="8.5" font-weight="700">INSERT dados</text>
+
+                  <path d="M526 210 H498" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#pArrBlue)"/>
+                  <text x="512" y="202" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-weight="800">SQL</text>
+
+                  <path d="M607 152 V66" stroke="#0284c7" stroke-width="2" fill="none" marker-end="url(#pArrCyan)"/>
+                  <rect x="540" y="82" width="134" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+                  <text x="607" y="94" text-anchor="middle" fill="#0c4a6e" font-size="8.4" font-weight="700">Relatórios automáticos (Java)</text>
+
+                  <path d="M762 138 H738 V254 H762 M762 196 H738 M738 210 H692" stroke="#0284c7" stroke-width="2" fill="none" marker-end="url(#pArrCyan)"/>
+                  <rect x="706" y="184" width="46" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7"/>
+                  <text x="729" y="195" text-anchor="middle" fill="#0c4a6e" font-size="8" font-weight="800">HTTPS</text>
+                </svg>
+                <p class="figure-caption"><strong>Diagrama de Solução Técnica –</strong> Arquitetura distribuída em AWS EC2 e Docker. Fonte: Elaborado pelos autores (2026).</p>
+              </div>
+            </section>
+
+            <!-- MODELAGEM COMPLETA: GRUPO (11) + DANIEL (3) + ERYKA (3) = 17 TABELAS -->
+            <section class="section-card accent-top" aria-labelledby="sec-er">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">05</span>
+                  <h2 id="sec-er">Modelagem Completa do Banco de Dados</h2>
+                </div>
+                <span class="sec-tag">17 Tabelas · Grupo + Individuais</span>
+              </div>
+
+              <div class="figure-frame">
+                <div class="er-legend-strip">
+                  <span class="er-leg-item"><span class="er-swatch" style="background:#1e3a8a;"></span> Modelo Base do Grupo (11 tabelas)</span>
+                  <span class="er-leg-item"><span class="er-swatch" style="background:#0047ff;"></span> Extensão Daniel · Simulador NVR &amp; IA (3 tabelas)</span>
+                  <span class="er-leg-item"><span class="er-swatch" style="background:#0284c7;"></span> Extensão Eryka · Cibersegurança (3 tabelas)</span>
+                </div>
+
+                <svg class="figure-svg" viewBox="0 0 980 622" role="img" aria-label="Diagrama Entidade-Relacionamento completo com as 11 tabelas base do grupo, 3 tabelas do Simulador de Daniel e 3 tabelas de Cibersegurança de Eryka">
+                  <defs>
+                    <marker id="erArrBase" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                      <path d="M1 1.5 L9 5 L1 8.5Z" fill="#64748b"/>
+                    </marker>
+                    <marker id="erArrDan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+                      <path d="M1 1.5 L9 5 L1 8.5Z" fill="#0047ff"/>
+                    </marker>
+                    <marker id="erArrEry" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+                      <path d="M1 1.5 L9 5 L1 8.5Z" fill="#0284c7"/>
+                    </marker>
+                  </defs>
+
+                  <!-- CONEXÕES BASE DO GRUPO -->
+                  <g fill="none" stroke="#64748b" stroke-width="1.35">
+                    <!-- localidade -> empresa -->
+                    <path d="M 105 98 V 126" marker-end="url(#erArrBase)"/>
+                    <!-- localidade -> servidor -->
+                    <path d="M 194 46 H 460" marker-end="url(#erArrBase)"/>
+                    <!-- empresa -> equipamento -->
+                    <path d="M 194 166 H 236" marker-end="url(#erArrBase)"/>
+                    <!-- equipamento -> servidor -->
+                    <path d="M 420 144 H 438 V 86 H 460" marker-end="url(#erArrBase)"/>
+                    <!-- empresa -> cargo -->
+                    <path d="M 105 214 V 242" marker-end="url(#erArrBase)"/>
+                    <!-- cargo -> usuario -->
+                    <path d="M 105 322 V 348" marker-end="url(#erArrBase)"/>
+                    <!-- empresa -> usuario (corredor esquerdo) -->
+                    <path d="M 16 172 H 6 V 390 H 16" marker-end="url(#erArrBase)"/>
+                    <!-- servidor -> componente (desce pelo corredor x=444) -->
+                    <path d="M 462 124 H 444 V 468 H 460" marker-end="url(#erArrBase)"/>
+                    <!-- tipo_componente -> componente -->
+                    <path d="M 544 402 V 426" marker-end="url(#erArrBase)"/>
+                    <!-- componente -> captura -->
+                    <path d="M 668 454 H 696 V 376 H 732" marker-end="url(#erArrBase)"/>
+                    <!-- componente -> parametro_limite -->
+                    <path d="M 668 492 H 732" marker-end="url(#erArrBase)"/>
+                    <!-- parametro_limite -> captura -->
+                    <path d="M 850 448 V 422" marker-end="url(#erArrBase)"/>
+                    <!-- alerta -> parametro_limite -->
+                    <path d="M 850 562 V 540" marker-end="url(#erArrBase)"/>
+                  </g>
+
+                  <!-- CONEXÕES ADIÇÃO DANIEL -->
+                  <g fill="none" stroke="#0047ff" stroke-width="1.7">
+                    <!-- modelo_servidor -> servidor -->
+                    <path d="M 734 62 H 670" marker-end="url(#erArrDan)"/>
+                    <!-- modelo_servidor -> padrao_modelo -->
+                    <path d="M 850 128 V 150" marker-end="url(#erArrDan)"/>
+                    <!-- servidor -> perfil_servidor -->
+                    <path d="M 565 150 V 176" marker-end="url(#erArrDan)"/>
+                    <!-- empresa -> perfil_servidor -->
+                    <path d="M 194 196 H 214 V 230 H 460" marker-end="url(#erArrDan)"/>
+                  </g>
+
+                  <!-- CONEXÕES ADIÇÃO ERYKA -->
+                  <g fill="none" stroke="#0284c7" stroke-width="1.7">
+                    <!-- empresa -> barramento ciber -->
+                    <path d="M 194 206 H 204 V 468 H 212"/>
+                    <path d="M 212 468 H 84 V 496" marker-end="url(#erArrEry)"/>
+                    <path d="M 212 468 V 496" marker-end="url(#erArrEry)"/>
+                    <path d="M 212 468 H 352 V 496" marker-end="url(#erArrEry)"/>
+                  </g>
+
+                  <!-- ================= TABELAS BASE (11) ================= -->
+                  <!-- 1. localidade -->
+                  <g>
+                    <rect x="16" y="14" width="178" height="84" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="16" y="14" width="178" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="24" y="28" fill="#ffffff" font-size="9.5" font-weight="800">localidade</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="24" y="45" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="24" y="57">cep CHAR(8) · logradouro</text>
+                      <text x="24" y="69">bairro · cidade · estado(2)</text>
+                      <text x="24" y="81">complemento · timestamps</text>
+                    </g>
+                  </g>
+
+                  <!-- 2. empresa -->
+                  <g>
+                    <rect x="16" y="126" width="178" height="88" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="16" y="126" width="178" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="24" y="140" fill="#ffffff" font-size="9.5" font-weight="800">empresa</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="24" y="157" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="24" y="169">razao_social · cnpj(14)</text>
+                      <text x="24" y="181">status ENUM('ATIVA','INAT.')</text>
+                      <text x="24" y="193" font-weight="700" fill="#1e3a8a">FK localidadeId → localidade</text>
+                      <text x="24" y="205">criado_em · atualizado_em</text>
+                    </g>
+                  </g>
+
+                  <!-- 3. equipamento -->
+                  <g>
+                    <rect x="238" y="126" width="182" height="74" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="238" y="126" width="182" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="246" y="140" fill="#ffffff" font-size="9.5" font-weight="800">equipamento</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="246" y="157" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="246" y="169">numero_serie · mac_address</text>
+                      <text x="246" y="181" font-weight="700" fill="#1e3a8a">FK id_empresa → empresa</text>
+                      <text x="246" y="193">criado_em DATETIME</text>
+                    </g>
+                  </g>
+
+                  <!-- 4. cargo -->
+                  <g>
+                    <rect x="16" y="244" width="178" height="78" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="16" y="244" width="178" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="24" y="258" fill="#ffffff" font-size="9.5" font-weight="800">cargo</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="24" y="275" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="24" y="287">nome · descricao</text>
+                      <text x="24" y="299">nivel_acesso INT</text>
+                      <text x="24" y="311" font-weight="700" fill="#1e3a8a">FK EmpresaId → empresa</text>
+                    </g>
+                  </g>
+
+                  <!-- 5. usuario -->
+                  <g>
+                    <rect x="16" y="350" width="178" height="92" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="16" y="350" width="178" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="24" y="364" fill="#ffffff" font-size="9.5" font-weight="800">usuario</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="24" y="381" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="24" y="393">nome · cpf · email · senha</text>
+                      <text x="24" y="405">telefone · status</text>
+                      <text x="24" y="417" font-weight="700" fill="#1e3a8a">FK id_empresa → empresa</text>
+                      <text x="24" y="429" font-weight="700" fill="#1e3a8a">FK id_cargo → cargo</text>
+                    </g>
+                  </g>
+
+                  <!-- 6. servidor -->
+                  <g>
+                    <rect x="462" y="14" width="206" height="136" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.5"/>
+                    <rect x="462" y="14" width="206" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="470" y="28" fill="#ffffff" font-size="9.5" font-weight="800">servidor</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="470" y="45" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="470" y="57" font-weight="700" fill="#1e3a8a">FK id_equipamento (UQ)</text>
+                      <text x="470" y="69">hostname · ip · status</text>
+                      <text x="470" y="81">sistema_operacional · versao</text>
+                      <text x="470" y="93">responsabilidade · ultima_com</text>
+                      <text x="470" y="105" font-weight="700" fill="#1e3a8a">FK id_local → localidade</text>
+                      <text x="470" y="119" font-weight="700" fill="#0047ff">+FK id_modelo_servidor</text>
+                      <text x="470" y="133" font-size="7.2" fill="#475569">Trigger: trg_servidor_componentes</text>
+                    </g>
+                  </g>
+
+                  <!-- 7. tipo_componente -->
+                  <g>
+                    <rect x="462" y="330" width="206" height="72" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="462" y="330" width="206" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="470" y="344" fill="#ffffff" font-size="9.5" font-weight="800">tipo_componente</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="470" y="361" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="470" y="374">nome VARCHAR(50) UNIQUE</text>
+                      <text x="470" y="387">criado_em · atualizado_em</text>
+                    </g>
+                  </g>
+
+                  <!-- 8. componente -->
+                  <g>
+                    <rect x="462" y="428" width="206" height="114" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="462" y="428" width="206" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="470" y="442" fill="#ffffff" font-size="9.5" font-weight="800">componente</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="470" y="459" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="470" y="471">nome · fabricante · modelo</text>
+                      <text x="470" y="483">capacidade · unidade_medida</text>
+                      <text x="470" y="495">status ENUM('ATIVO','INATIVO')</text>
+                      <text x="470" y="509" font-weight="700" fill="#1e3a8a">FK id_servidor → servidor</text>
+                      <text x="470" y="523" font-weight="700" fill="#1e3a8a">FK id_tipo → tipo_componente</text>
+                    </g>
+                  </g>
+
+                  <!-- 9. captura -->
+                  <g>
+                    <rect x="734" y="330" width="230" height="90" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="734" y="330" width="230" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="742" y="344" fill="#ffffff" font-size="9.5" font-weight="800">captura</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="742" y="361" font-weight="700" fill="#0f172a">PK id BIGINT</text>
+                      <text x="742" y="373">valor DECIMAL(12,2) · criado_em</text>
+                      <text x="742" y="387" font-weight="700" fill="#1e3a8a">FK id_componente → componente</text>
+                      <text x="742" y="401" font-weight="700" fill="#1e3a8a">FK parametroId → parametro_lim</text>
+                    </g>
+                  </g>
+
+                  <!-- 10. parametro_limite -->
+                  <g>
+                    <rect x="734" y="448" width="230" height="90" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="734" y="448" width="230" height="20" rx="6" fill="#1e3a8a"/>
+                    <text x="742" y="462" fill="#ffffff" font-size="9.5" font-weight="800">parametro_limite</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="742" y="479" font-weight="700" fill="#0f172a">PK id INT</text>
+                      <text x="742" y="491">valor_minimo · valor_maximo</text>
+                      <text x="742" y="503">criticidade ENUM · ativo</text>
+                      <text x="742" y="517" font-weight="700" fill="#1e3a8a">FK id_componente → componente</text>
+                      <text x="742" y="529" font-weight="700" fill="#1e3a8a">FK alertaId → alerta</text>
+                    </g>
+                  </g>
+
+                  <!-- 11. alerta + View note -->
+                  <g>
+                    <rect x="734" y="562" width="230" height="54" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <rect x="734" y="562" width="230" height="19" rx="6" fill="#1e3a8a"/>
+                    <text x="742" y="575" fill="#ffffff" font-size="9.5" font-weight="800">alerta</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.8" fill="#334155">
+                      <text x="742" y="592" font-weight="700" fill="#0f172a">PK id INT · nivel (BAIXO..CRIT)</text>
+                      <text x="742" y="605">status (ABERTO/RES.) · vwCapturaAlerta</text>
+                    </g>
+                  </g>
+
+                  <!-- ================= ADIÇÃO DANIEL (3 TABELAS) ================= -->
+                  <!-- 12. modelo_servidor -->
+                  <g>
+                    <rect x="734" y="14" width="230" height="114" rx="6" fill="#eff6ff" stroke="#0047ff" stroke-width="1.7"/>
+                    <rect x="734" y="14" width="230" height="20" rx="6" fill="#0047ff"/>
+                    <text x="742" y="28" fill="#ffffff" font-size="9.3" font-weight="800">modelo_servidor · DANIEL</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.6" fill="#1e293b">
+                      <text x="742" y="45" font-weight="700">PK id INT</text>
+                      <text x="742" y="57">fabricante · modelo · respons.</text>
+                      <text x="742" y="69">canais_video · cpu_cores_total</text>
+                      <text x="742" y="81">ram_total_gb · armaz_total_tb</text>
+                      <text x="742" y="93">rede_rx/tx_mbps · gpu_tflops</text>
+                      <text x="742" y="105">fonte_especificacao · url · ativo</text>
+                    </g>
+                  </g>
+
+                  <!-- 13. simulador_perfil_capacidade_padrao_modelo -->
+                  <g>
+                    <rect x="734" y="152" width="230" height="116" rx="6" fill="#eff6ff" stroke="#0047ff" stroke-width="1.7"/>
+                    <rect x="734" y="152" width="230" height="20" rx="6" fill="#0047ff"/>
+                    <text x="742" y="166" fill="#ffffff" font-size="8.6" font-weight="800">simulador_perfil_capacidade_padrao</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.5" fill="#1e293b">
+                      <text x="742" y="183" font-weight="700" fill="#0047ff">PK/FK id_modelo_servidor</text>
+                      <text x="742" y="195">cameras_base · operadores_base</text>
+                      <text x="742" y="207">cpu_cores · ram_gb (por câm/op)</text>
+                      <text x="742" y="219">bitrate_mbps · retencao_dias</text>
+                      <text x="742" y="231">rede_rx/tx · overhead · margem</text>
+                      <text x="742" y="243">gpu_tflops · ia_pessoas_min · etc.</text>
+                    </g>
+                  </g>
+
+                  <!-- 14. simulador_perfil_capacidade_servidor -->
+                  <g>
+                    <rect x="462" y="178" width="242" height="114" rx="6" fill="#eff6ff" stroke="#0047ff" stroke-width="1.7"/>
+                    <rect x="462" y="178" width="242" height="20" rx="6" fill="#0047ff"/>
+                    <text x="470" y="192" fill="#ffffff" font-size="8.7" font-weight="800">simulador_perfil_capacidade_servidor</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.5" fill="#1e293b">
+                      <text x="470" y="209" font-weight="700" fill="#0047ff">PK/FK id_empresa · id_servidor</text>
+                      <text x="470" y="221">cameras_base · operadores_base</text>
+                      <text x="470" y="233">cpu_cores · ram_gb (por câm/op)</text>
+                      <text x="470" y="245">armaz_tb · bitrate · retencao_dias</text>
+                      <text x="470" y="257">gpu_uso_pct · gpu_tflops</text>
+                      <text x="470" y="269">ia_pessoas_min · ia_cpu/ram/armaz</text>
+                    </g>
+                  </g>
+
+                  <!-- ================= ADIÇÃO ERYKA (3 TABELAS) ================= -->
+                  <rect x="12" y="476" width="414" height="140" rx="9" fill="#f0f9ff" fill-opacity="0.65" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <text x="22" y="490" fill="#0369a1" font-size="8.3" font-weight="800">EXTENSÃO ERYKA · CIBERSEGURANÇA (FK id_empresa → empresa)</text>
+
+                  <!-- 15. ciber_dominio -->
+                  <g>
+                    <rect x="20" y="498" width="126" height="110" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+                    <rect x="20" y="498" width="126" height="19" rx="6" fill="#0284c7"/>
+                    <text x="27" y="511" fill="#ffffff" font-size="8.8" font-weight="800">ciber_dominio</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.4" fill="#1e293b">
+                      <text x="27" y="529" font-weight="700">PK id INT</text>
+                      <text x="27" y="542" font-weight="700" fill="#0284c7">FK id_empresa</text>
+                      <text x="27" y="555">nome VARCHAR(80)</text>
+                      <text x="27" y="568">pontuacao (0..100)</text>
+                      <text x="27" y="581">ordem TINYINT</text>
+                      <text x="27" y="594">timestamps</text>
+                    </g>
+                  </g>
+
+                  <!-- 16. ciber_vulnerabilidade -->
+                  <g>
+                    <rect x="154" y="498" width="134" height="110" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+                    <rect x="154" y="498" width="134" height="19" rx="6" fill="#0284c7"/>
+                    <text x="161" y="511" fill="#ffffff" font-size="8.4" font-weight="800">ciber_vulnerabilidade</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.4" fill="#1e293b">
+                      <text x="161" y="529" font-weight="700">PK id INT</text>
+                      <text x="161" y="542" font-weight="700" fill="#0284c7">FK id_empresa</text>
+                      <text x="161" y="555">mes DATE (dia 1)</text>
+                      <text x="161" y="568">criticidade ENUM</text>
+                      <text x="161" y="581">quantidade INT</text>
+                      <text x="161" y="594">UQ (emp,mes,crit)</text>
+                    </g>
+                  </g>
+
+                  <!-- 17. ciber_zona_risco -->
+                  <g>
+                    <rect x="296" y="498" width="122" height="110" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+                    <rect x="296" y="498" width="122" height="19" rx="6" fill="#0284c7"/>
+                    <text x="303" y="511" fill="#ffffff" font-size="8.8" font-weight="800">ciber_zona_risco</text>
+                    <g font-family="JetBrains Mono, monospace" font-size="7.4" fill="#1e293b">
+                      <text x="303" y="529" font-weight="700">PK id INT</text>
+                      <text x="303" y="542" font-weight="700" fill="#0284c7">FK id_empresa</text>
+                      <text x="303" y="555">nome VARCHAR(80)</text>
+                      <text x="303" y="568">pontuacao (0..100)</text>
+                      <text x="303" y="581">ordem TINYINT</text>
+                      <text x="303" y="594">timestamps</text>
+                    </g>
+                  </g>
+                </svg>
+                <p class="figure-caption"><strong>Modelo Relacional (ER) –</strong> Modelagem completa (11 tabelas base do grupo + 6 tabelas das extensões individuais em <code>script-tabelas.sql</code>). Fonte: Elaborado pelos autores (2026).</p>
+              </div>
+            </section>
+
+            <!-- TELAS DA APLICAÇÃO (PRINTS REAIS + ESPAÇOS RESERVADOS) -->
+            <section class="section-card grow cyan-top" aria-labelledby="sec-telas">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">06</span>
+                  <h2 id="sec-telas">Telas da Aplicação &amp; Dashboards</h2>
+                </div>
+                <span class="sec-tag">Prints Reais</span>
+              </div>
+
+              <div class="screens-grid">
+                <div class="screen-slot" data-slot="0" title="Clique para substituir esta imagem">
+                  <div class="screen-media">
+                    <img src="./img/poster/pagina-inicial-optikus.png" alt="Página inicial da plataforma web Optikus" />
+                  </div>
+                  <p class="screen-cap"><strong>Figura 1 –</strong> Página inicial da plataforma web Optikus.</p>
+                  <input type="file" accept="image/*" class="slot-file-input" />
+                </div>
+
+                <div class="screen-slot" data-slot="1" title="Clique para substituir esta imagem">
+                  <div class="screen-media">
+                    <img src="./img/poster/gestor-overview.png" alt="Painel Overview do Gestor na plataforma Optikus" />
+                  </div>
+                  <p class="screen-cap"><strong>Figura 2 –</strong> Painel Overview do Gestor (status, histórico e alertas).</p>
+                  <input type="file" accept="image/*" class="slot-file-input" />
+                </div>
+
+                <div class="screen-slot" data-slot="2" title="Clique para substituir esta imagem">
+                  <div class="screen-media">
+                    <img src="./img/poster/admin-servidores.png" alt="Tela de Gestão de Servidores CFTV no workspace Admin" />
+                  </div>
+                  <p class="screen-cap"><strong>Figura 3 –</strong> Gestão de Servidores CFTV e perfis técnicos (Admin).</p>
+                  <input type="file" accept="image/*" class="slot-file-input" />
+                </div>
+
+                <div class="screen-slot" data-slot="3" title="Clique para substituir esta imagem">
+                  <div class="screen-media">
+                    <img src="./img/poster/admin-usuarios.png" alt="Tela de Gestão de Usuários e permissões no workspace Admin" />
+                  </div>
+                  <p class="screen-cap"><strong>Figura 4 –</strong> Gestão de Usuários e permissões no workspace (Admin).</p>
+                  <input type="file" accept="image/*" class="slot-file-input" />
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ========== COLUNA 3: RESULTADOS, APRENDIZADOS, CONCLUSÃO & REFS ========== -->
+          <div class="poster-col">
+
+            <section class="section-card accent-top" aria-labelledby="sec-resultados">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">07</span>
+                  <h2 id="sec-resultados">Resultados &amp; Aplicação</h2>
+                </div>
+                <span class="sec-tag">6 Módulos</span>
+              </div>
+
+              <div class="kpi-strip" aria-label="Indicadores estruturais da plataforma">
+                <div class="kpi-box">
+                  <div class="kpi-val">6</div>
+                  <div class="kpi-lbl">Módulos Analíticos</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-val">17</div>
+                  <div class="kpi-lbl">Tabelas MySQL</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-val">3</div>
+                  <div class="kpi-lbl">Perfis Atendidos</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-val">24/7</div>
+                  <div class="kpi-lbl">Coleta + Slack</div>
+                </div>
+              </div>
+
+              <p class="prose">
+                A plataforma consolidou seis painéis especializados sobre uma base relacional unificada, transformando telemetria bruta em diagnósticos acionáveis para gestores, analistas e administradores:
+              </p>
+
+              <div class="solutions-grid">
+                <div class="sol-item">
+                  <strong>Lucas Galvão · Previsão CPU</strong>
+                  <span>Regressão linear em janela de 30 min vs. histórico 30d estimando tempo até 90% (R²).</span>
+                </div>
+                <div class="sol-item">
+                  <strong>Daniel Rocha · Simulador NVR/IA</strong>
+                  <span>Projeta CPU, RAM, Disco (TB), Rede e GPU para expansão de câmeras e IA.</span>
+                </div>
+                <div class="sol-item cyan">
+                  <strong>Giulia Bortoletto · Rede ICR</strong>
+                  <span>Converte perda de pacotes em segundos comprometidos e Índice de Continuidade (%).</span>
+                </div>
+                <div class="sol-item cyan">
+                  <strong>Bruna Marcelino · RAM</strong>
+                  <span>Calcula taxa de crescimento (+p.p./h) e envia relatórios periódicos via Slack.</span>
+                </div>
+                <div class="sol-item">
+                  <strong>José Daniel · Análise CPU</strong>
+                  <span>Discretiza núcleos &gt;80%, clock (GHz), Top 5 processos e alertas automáticos.</span>
+                </div>
+                <div class="sol-item cyan">
+                  <strong>Eryka Lima · Cibersegurança</strong>
+                  <span>Avalia 12 domínios, 8 zonas de risco, vulnerabilidades e gera laudo técnico em PDF.</span>
+                </div>
+              </div>
+
+              <div class="placeholder-banner">
+                <strong>[Placeholder — Métricas de Validação em Campo]:</strong> Inserir resultados quantitativos reais medidos após período de operação assistida (ex.: redução de chamados reativos, MTTD e acurácia das projeções).
+              </div>
+            </section>
+
+            <section class="section-card cyan-top" aria-labelledby="sec-aprendizados">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">08</span>
+                  <h2 id="sec-aprendizados">Aprendizados &amp; Disciplinas</h2>
+                </div>
+                <span class="sec-tag">SPTech 1SIS</span>
+              </div>
+
+              <div class="disc-grid">
+                <div class="disc-card">
+                  <strong>Arquitetura Comp. &amp; S.O.</strong>
+                  <p>Compreensão prática de como compactação de vídeo, I/O de disco e processos concorrentes saturam hardware real.</p>
+                </div>
+                <div class="disc-card">
+                  <strong>Banco de Dados</strong>
+                  <p>Normalização, integridade referencial com FKs, triggers de provisionamento, views analíticas e evolução segura do schema.</p>
+                </div>
+                <div class="disc-card">
+                  <strong>Web, APIs &amp; Cloud</strong>
+                  <p>Integração full stack com Node.js/Express, Python, Java, conteinerização Docker e implantação em nuvem AWS EC2.</p>
+                </div>
+                <div class="disc-card">
+                  <strong>Eng. Software &amp; P.I.</strong>
+                  <p>Entregas iterativas via Scrum, design centrado em personas, modelagem DFD e comunicação técnica orientada a negócios.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="section-card grow accent-top" aria-labelledby="sec-conclusao">
+              <div class="section-head">
+                <div class="section-head-left">
+                  <span class="sec-num">09</span>
+                  <h2 id="sec-conclusao">Conclusão &amp; Referências</h2>
+                </div>
+                <span class="sec-tag">Síntese &amp; ABNT</span>
+              </div>
+
+              <p class="prose">
+                A <strong>Optikus</strong> comprova que garantir o funcionamento permanente de ambientes CFTV exige observar o hardware sob a ótica da carga de software. O grupo atingiu os objetivos propostos ao unificar coleta distribuída, modelagem relacional estendida (17 tabelas), alertas automáticos e seis painéis analíticos especializados, consolidando competências essenciais para engenharia de sistemas confiáveis.
+              </p>
+
+              <div class="refs-list">
+                <p><strong>Referências Bibliográficas:</strong></p>
+                <p><strong>[1] GINEAD.</strong> <em>Apostila Técnica de Treinamento em CFTV e Segurança Eletrônica.</em> Disponível em: &lt;https://www.ginead.com.br/storage/import/material/5191269952985.pdf&gt;. Acesso em: 30 set. 2026.</p>
+                <p><strong>[2] UNIVERSIDADE FEDERAL DE UBERLÂNDIA (UFU).</strong> <em>Segurança em Câmeras IP: Análise de Vulnerabilidades e Riscos em Infraestruturas de Monitoramento.</em> Disponível em: &lt;https://repositorio.ufu.br/bitstream/123456789/26148/3/Seguran%C3%A7aC%C3%A2merasIP.pdf&gt;. Acesso em: 30 set. 2026.</p>
+                <p><strong>[3] CONSELHO REGIONAL DE ENGENHARIA E AGRONOMIA DO PARANÁ (CREA-PR).</strong> <em>Caderno Técnico de Segurança Eletrônica e Engenharia de Sistemas de CFTV.</em> Disponível em: &lt;https://www.crea-pr.org.br/ws/wp-content/uploads/2016/12/seguran%C3%A7a-eletr%C3%B4nica.pdf&gt;. Acesso em: 30 set. 2026.</p>
+                <p><strong>[4] PONTIFÍCIA UNIVERSIDADE CATÓLICA DE MINAS GERAIS (PUC-MINAS).</strong> <em>Análise e Avaliação de Segurança Cibernética em Dispositivos de Vídeo Digital e Câmeras IP.</em> Biblioteca Digital PUC Minas. Disponível em: &lt;https://bib.pucminas.br/pergamumweb/vinculos/0000bb/0000bb7e.pdf&gt;. Acesso em: 30 set. 2026.</p>
+                <p><strong>[5] PREFEITURA MUNICIPAL DE CENTENÁRIO/RS.</strong> <em>Projeto Executivo de Videomonitoramento e Especificação Técnico-Operacional de Equipamentos de CFTV.</em> Disponível em: &lt;https://www.centenario.rs.gov.br/editais/09-10-21-131257-projetovideomonitoramento-centenriors.pdf&gt;. Acesso em: 30 set. 2026.</p>
+                <p><strong>[6] VERZANI &amp; SANDRINI.</strong> <em>Monitoramento por Câmeras e Métodos de Proteção Física e Logística.</em> Blog Institucional. Disponível em: &lt;https://www.verzani.com.br/blog/monitoramento-por-cameras/&gt;. Acesso em: 30 set. 2026.</p>
+                <p><strong>[7] REVISTA SCIENTIFIC ELECTRONIC ARCHIVES / REVISTA FT.</strong> <em>Artigos de Tecnologia da Informação e Monitoramento de Sistemas.</em> Disponível em: &lt;https://www.revistaft.com/ft/article/view/1831&gt;. Acesso em: 30 set. 2026.</p>
+                <p><strong>[8] RODOLA, Giampaolo.</strong> <em>psutil: Cross-platform process and system utilities module for Python.</em> Documentação Oficial. Disponível em: &lt;https://psutil.io/&gt;. Acesso em: 30 set. 2026.</p>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- =====================================================
+             RODAPÉ INSTITUCIONAL
+             ===================================================== -->
+        <footer class="poster-footer">
+          <span><strong>São Paulo Tech School (SPTech)</strong> · Rua Haddock Lobo, 595 – Cerqueira César – São Paulo – SP</span>
+          <span><strong>Projeto Integrador Optikus</strong> · Curso de Sistemas de Informação (1SIS) · 2026</span>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const body = document.body;
+      const scaleBox = document.getElementById("posterScaleBox");
+      const toggleZoomBtn = document.getElementById("toggleZoomBtn");
+      const printPosterBtn = document.getElementById("printPosterBtn");
+      const DESIGN_W = 1350;
+      const DESIGN_H = 1800;
+
+      function updateFitScale() {
+        if (!scaleBox) return;
+        const isSmall = window.innerWidth <= 1080;
+        if (isSmall || !body.classList.contains("fit-screen")) {
+          document.documentElement.style.setProperty("--poster-scale", "1");
+          scaleBox.style.height = "";
+          return;
+        }
+        const availW = Math.max(320, window.innerWidth - 48);
+        const scale = Math.min(1, availW / DESIGN_W);
+        document.documentElement.style.setProperty("--poster-scale", scale.toFixed(4));
+        scaleBox.style.height = Math.round(DESIGN_H * scale) + "px";
+      }
+
+      if (toggleZoomBtn) {
+        toggleZoomBtn.addEventListener("click", () => {
+          const isFit = body.classList.toggle("fit-screen");
+          toggleZoomBtn.textContent = isFit ? "Tamanho real (100%)" : "Ajustar à tela";
+          updateFitScale();
+        });
+      }
+
+      if (printPosterBtn) {
+        printPosterBtn.addEventListener("click", () => {
+          window.print();
+        });
+      }
+
+      // Permite carregar prints locais nos quadros 3–6 antes de exportar o PDF
+      document.querySelectorAll(".screen-slot").forEach((slot) => {
+        const input = slot.querySelector(".slot-file-input");
+        const media = slot.querySelector(".screen-media");
+        if (!input || !media) return;
+
+        slot.addEventListener("click", () => input.click());
+        input.addEventListener("change", (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            media.classList.remove("placeholder-slot");
+            media.innerHTML = "";
+            const img = document.createElement("img");
+            img.src = String(e.target.result || "");
+            img.alt = file.name;
+            media.appendChild(img);
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      window.addEventListener("resize", updateFitScale);
+      updateFitScale();
+    })();
+  </script>
+</body>
+</html>
